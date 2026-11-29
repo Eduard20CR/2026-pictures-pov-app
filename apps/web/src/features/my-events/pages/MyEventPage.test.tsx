@@ -12,6 +12,9 @@ import { useZipExport } from '../hooks/useZipExport'
 import { useRequestZipExport } from '../hooks/useRequestZipExport'
 import type { ZipExport } from '../types'
 import { ApiError } from '../../../api/ApiError'
+import { useModerators } from '../hooks/useModerators'
+import { useRemoveModerator } from '../hooks/useRemoveModerator'
+import type { Invitation } from '../types'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useInviteModerator')
@@ -19,6 +22,8 @@ vi.mock('../hooks/useRenameEvent')
 vi.mock('../qr/eventQrCode')
 vi.mock('../hooks/useZipExport')
 vi.mock('../hooks/useRequestZipExport')
+vi.mock('../hooks/useModerators')
+vi.mock('../hooks/useRemoveModerator')
 
 const mutate = vi.fn()
 
@@ -79,9 +84,28 @@ function givenZipRequest(state: Partial<ReturnType<typeof useRequestZipExport>>)
     )
 }
 
+const removeModerator = vi.fn()
+
+function givenModerators(moderators: Invitation[]) {
+    vi.mocked(useModerators).mockReturnValue(
+        { data: moderators, isPending: false, isError: false } as unknown as ReturnType<typeof useModerators>,
+    )
+}
+
+function givenRemoval(state: Partial<ReturnType<typeof useRemoveModerator>>) {
+    vi.mocked(useRemoveModerator).mockReturnValue(
+        { mutate: removeModerator, isPending: false, isError: false, ...state } as unknown as ReturnType<typeof useRemoveModerator>,
+    )
+}
+
+const beto: Invitation = { id: '7', email: 'beto@example.com', role: 'MODERATOR', status: 'ACCEPTED' }
+const carla: Invitation = { id: '8', email: 'carla@example.com', role: 'MODERATOR', status: 'PENDING' }
+
 beforeEach(() => {
     vi.clearAllMocks()
     givenInvite({})
+    givenModerators([])
+    givenRemoval({})
     givenRename({})
     givenZip(null)
     givenZipRequest({})
@@ -355,4 +379,62 @@ test('a moderator cannot edit the event name', () => {
     renderPage()
 
     expect(screen.queryByRole('button', { name: 'Editar nombre' })).toBeNull()
+})
+
+test('as organizer I see each moderator and pending invitation with its status', () => {
+    givenEvent(myEvent)
+    givenModerators([beto, carla])
+
+    renderPage()
+
+    expect(useModerators).toHaveBeenCalledWith('1')
+    const items = screen.getAllByRole('listitem').map((item) => item.textContent)
+    expect(items[0]).toContain('beto@example.com')
+    expect(items[0]).toContain('Aceptada')
+    expect(items[1]).toContain('carla@example.com')
+    expect(items[1]).toContain('Pendiente')
+})
+
+test('as organizer I remove a moderator after confirming', () => {
+    givenEvent(myEvent)
+    givenModerators([beto])
+    const confirm = vi.fn().mockReturnValue(true)
+    vi.stubGlobal('confirm', confirm)
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar beto@example.com' }))
+
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(useRemoveModerator).toHaveBeenCalledWith('1')
+    expect(removeModerator).toHaveBeenCalledWith('7')
+})
+
+test('nothing is removed when the organizer does not confirm', () => {
+    givenEvent(myEvent)
+    givenModerators([beto])
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(false))
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar beto@example.com' }))
+
+    expect(removeModerator).not.toHaveBeenCalled()
+})
+
+test('says the moderator could not be removed', () => {
+    givenEvent(myEvent)
+    givenModerators([beto])
+    givenRemoval({ isError: true })
+
+    renderPage()
+
+    expect(screen.getByRole('alert').textContent).toBe('No se pudo quitar al moderador. Intenta de nuevo.')
+})
+
+test('a moderator does not see the moderators and never asks for them', () => {
+    givenEvent({ ...myEvent, role: 'MODERATOR' })
+
+    renderPage()
+
+    expect(screen.queryByRole('heading', { name: 'Moderadores' })).toBeNull()
+    expect(useModerators).not.toHaveBeenCalled()
 })

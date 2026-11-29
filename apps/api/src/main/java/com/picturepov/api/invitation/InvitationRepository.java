@@ -11,6 +11,10 @@ public interface InvitationRepository extends JpaRepository<Invitation, UUID> {
 
     boolean existsByEventIdAndEmail(UUID eventId, String email);
 
+    List<Invitation> findByEventIdAndRoleOrderByCreatedAt(UUID eventId, InvitationRole role);
+
+    Optional<Invitation> findByIdAndEventIdAndRole(UUID id, UUID eventId, InvitationRole role);
+
     /** The joins on Event apply its soft-delete filter: invitations to a deleted event are left out. */
     @Query("""
         SELECT i

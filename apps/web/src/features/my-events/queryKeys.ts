@@ -7,6 +7,7 @@ export const myEventsKeys = {
     event: (userId: string | undefined, eventId: string) => [...myEventsKeys.list(userId), eventId],
     review: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'review'],
     zipExport: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'zip-export'],
+    moderators: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'moderators'],
 }
 
 export const myInvitationsKeys = {
