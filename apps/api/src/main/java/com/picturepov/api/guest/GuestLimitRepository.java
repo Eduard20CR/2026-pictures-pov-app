@@ -71,19 +71,47 @@ class GuestLimitRepository {
                 .update();
     }
 
+    boolean isBanned(UUID eventId, UUID guestId) {
+        return jdbc.sql("""
+                SELECT EXISTS (
+                    SELECT 1 FROM guest_limits
+                    WHERE event_id = :eventId AND guest_id = :guestId AND banned_at IS NOT NULL)
+                """)
+                .param("eventId", eventId)
+                .param("guestId", guestId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    /** Bans or unbans the device from the event; uploads and name stay as they are (RN-03). */
+    void setBanned(UUID eventId, UUID guestId, boolean banned) {
+        jdbc.sql("""
+                INSERT INTO guest_limits (id, event_id, guest_id, banned_at)
+                VALUES (gen_random_uuid(), :eventId, :guestId, CASE WHEN :banned THEN now() END)
+                ON CONFLICT (event_id, guest_id)
+                DO UPDATE SET banned_at  = CASE WHEN :banned THEN coalesce(guest_limits.banned_at, now()) END,
+                              updated_at = now()
+                """)
+                .param("eventId", eventId)
+                .param("guestId", guestId)
+                .param("banned", banned)
+                .update();
+    }
+
     /** One row per device with photos in the event, by name A-Z (case-insensitive), unnamed last. */
     List<EventGuestResponse> findGuestsWithPhotos(UUID eventId) {
         return jdbc.sql("""
-                SELECT i.guest_id, g.guest_name, count(*) AS photo_count
+                SELECT i.guest_id, g.guest_name, g.banned_at IS NOT NULL AS banned, count(*) AS photo_count
                 FROM images i
                 LEFT JOIN guest_limits g ON g.event_id = i.event_id AND g.guest_id = i.guest_id
                 WHERE i.event_id = :eventId
-                GROUP BY i.guest_id, g.guest_name
+                GROUP BY i.guest_id, g.guest_name, g.banned_at
                 ORDER BY g.guest_name IS NULL, lower(g.guest_name), i.guest_id
                 """)
                 .param("eventId", eventId)
                 .query((rs, row) -> new EventGuestResponse(
-                        rs.getObject("guest_id", UUID.class), rs.getString("guest_name"), rs.getInt("photo_count")))
+                        rs.getObject("guest_id", UUID.class), rs.getString("guest_name"), rs.getInt("photo_count"),
+                        rs.getBoolean("banned")))
                 .list();
     }
 }

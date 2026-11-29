@@ -2,6 +2,7 @@ package com.picturepov.api.guest;
 
 import com.picturepov.api.common.error.ConflictException;
 import com.picturepov.api.common.error.ErrorCode;
+import com.picturepov.api.common.error.ForbiddenException;
 import com.picturepov.api.event.Event;
 import com.picturepov.api.event.EventFixtures;
 import com.picturepov.api.event.EventStatus;
@@ -43,6 +44,52 @@ class GuestQuotaServiceTest {
 
         // Act
         Throwable thrown = catchThrowable(() -> sut.reserveUploadSlot(event.getId(), UUID.randomUUID(), 1));
+
+        // Assert
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void bannedDeviceCannotReserveAndKeepsItsQuota() {
+        // Arrange
+        Event event = EventFixtures.openEvent(5);
+        GuestQuotaService sut = serviceFor(event);
+        sut.reserveUploadSlot(event.getId(), guestId, 5);
+        guestLimits.setBanned(event.getId(), guestId, true);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.reserveUploadSlot(event.getId(), guestId, 5));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(ForbiddenException.class)
+                .extracting("code").isEqualTo(ErrorCode.GUEST_BANNED);
+        assertThat(guestLimits.countUploadsByGuest(event.getId(), guestId)).isEqualTo(1);
+    }
+
+    @Test
+    void unbannedDeviceUploadsAgain() {
+        // Arrange
+        Event event = EventFixtures.openEvent(5);
+        GuestQuotaService sut = serviceFor(event);
+        guestLimits.setBanned(event.getId(), guestId, true);
+        guestLimits.setBanned(event.getId(), guestId, false);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.reserveUploadSlot(event.getId(), guestId, 5));
+
+        // Assert
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void banOnAnotherEventDoesNotApply() {
+        // Arrange
+        Event event = EventFixtures.openEvent(5);
+        GuestQuotaService sut = serviceFor(event);
+        guestLimits.setBanned(UUID.randomUUID(), guestId, true);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.reserveUploadSlot(event.getId(), guestId, 5));
 
         // Assert
         assertThat(thrown).isNull();

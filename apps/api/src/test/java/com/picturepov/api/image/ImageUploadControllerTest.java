@@ -1,5 +1,7 @@
 package com.picturepov.api.image;
 
+import com.picturepov.api.common.error.ErrorCode;
+import com.picturepov.api.common.error.ForbiddenException;
 import com.picturepov.api.configuration.WebLayerTestConfiguration;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
@@ -60,5 +62,23 @@ class ImageUploadControllerTest {
         result.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST_BODY"));
         verifyNoInteractions(imageUploadService);
+    }
+
+    @Test
+    void bannedDeviceGets403WithItsCode() throws Exception {
+        // Arrange
+        UUID guestId = UUID.randomUUID();
+        when(imageUploadService.createPresignedUpload("abc", guestId, new PresignedUploadRequest("image/jpeg", 1000)))
+                .thenThrow(new ForbiddenException(ErrorCode.GUEST_BANNED, "This device can no longer upload to this event"));
+
+        // Act
+        ResultActions result = mockMvc.perform(post("/events/{code}/uploads", "abc").servletPath("/events/abc/uploads")
+                .cookie(new Cookie("guest_id", guestId.toString()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{ \"contentType\": \"image/jpeg\", \"sizeBytes\": 1000 }"));
+
+        // Assert
+        result.andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("GUEST_BANNED"));
     }
 }

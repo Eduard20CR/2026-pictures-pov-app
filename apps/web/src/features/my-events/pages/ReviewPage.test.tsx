@@ -12,6 +12,7 @@ import { getImageDownloadUrl } from '../api/getImageDownloadUrl'
 import { setImageHidden } from '../api/setImageHidden'
 import { deleteImage } from '../api/deleteImage'
 import { getImageViewUrl } from '../api/getImageViewUrl'
+import { setGuestBanned } from '../api/setGuestBanned'
 import type { EventGuest, MyEvent, ReviewImage } from '../types'
 
 vi.mock('../hooks/useMyEvent')
@@ -21,6 +22,7 @@ vi.mock('../api/getImageDownloadUrl')
 vi.mock('../api/setImageHidden')
 vi.mock('../api/deleteImage')
 vi.mock('../api/getImageViewUrl')
+vi.mock('../api/setGuestBanned')
 vi.mock('react-oidc-context')
 
 const fetchNextPage = vi.fn()
@@ -59,8 +61,8 @@ function givenGuestPhotos(byGuest: Record<string, ReviewImage[]>) {
     }) as unknown as ReturnType<typeof useReviewImages>)
 }
 
-const ana: EventGuest = { guestId: 'g1', name: 'Ana', photoCount: 2 }
-const pedro: EventGuest = { guestId: 'g2', name: 'Pedro', photoCount: 1 }
+const ana: EventGuest = { guestId: 'g1', name: 'Ana', photoCount: 2, banned: false }
+const pedro: EventGuest = { guestId: 'g2', name: 'Pedro', photoCount: 1, banned: false }
 
 function renderPage(path = '/my-events/1/review') {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
@@ -444,10 +446,10 @@ test('the review opens on All photos', () => {
 
 test('By guest lists one heading per device with its name and photo count, and loads no photos', () => {
     givenGuests([
-        { guestId: 'g1', name: 'Ana', photoCount: 3 },
-        { guestId: 'g2', name: 'Pedro', photoCount: 1 },
-        { guestId: 'g3', name: 'Pedro', photoCount: 2 },
-        { guestId: 'g4', name: null, photoCount: 1 },
+        { guestId: 'g1', name: 'Ana', photoCount: 3, banned: false },
+        { guestId: 'g2', name: 'Pedro', photoCount: 1, banned: false },
+        { guestId: 'g3', name: 'Pedro', photoCount: 2, banned: false },
+        { guestId: 'g4', name: null, photoCount: 1, banned: false },
     ])
     renderPage()
 
@@ -557,4 +559,52 @@ test('the viewer moves only among the photos of the group it was opened from', (
     fireEvent.click(within(screen.getByRole('list', { name: 'Fotos de Ana' })).getByRole('button', { name: 'Ver foto 2' }))
 
     expect(screen.getByRole('dialog', { name: 'Foto 2 de 2' })).toBeTruthy()
+})
+
+test('I ban a device after confirming, and the guests refresh', async () => {
+    givenGuests([ana])
+    const confirm = vi.fn().mockReturnValue(true)
+    vi.stubGlobal('confirm', confirm)
+    vi.mocked(setGuestBanned).mockResolvedValue()
+    const queryClient = renderPage('/my-events/1/review?view=guests')
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Banear a Ana' }))
+
+    expect(confirm).toHaveBeenCalledOnce()
+    await waitFor(() => expect(setGuestBanned).toHaveBeenCalledWith('token', '1', 'g1', true))
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['my-events', 'u1', '1', 'guests'] }))
+})
+
+test('nothing is banned when I do not confirm', () => {
+    givenGuests([ana])
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(false))
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Banear a Ana' }))
+
+    expect(setGuestBanned).not.toHaveBeenCalled()
+})
+
+test('a banned device is marked and I can unban it', async () => {
+    givenGuests([{ ...ana, banned: true }])
+    vi.mocked(setGuestBanned).mockResolvedValue()
+    renderPage('/my-events/1/review?view=guests')
+
+    expect(screen.getByText('Baneado')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Banear a Ana' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Desbanear a Ana' }))
+
+    await waitFor(() => expect(setGuestBanned).toHaveBeenCalledWith('token', '1', 'g1', false))
+})
+
+test('says banning failed so I can try again', async () => {
+    givenGuests([ana])
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
+    vi.mocked(setGuestBanned).mockRejectedValue(new Error('HTTP_500'))
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Banear a Ana' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('No se pudo cambiar el baneo. Intenta de nuevo.')
 })

@@ -32,7 +32,7 @@ class EventGuestsServiceTest {
     void organizerAndModeratorSeeTheEventsGuests(InvitationRole role) {
         // Arrange
         EventGuestsService sut = serviceFor(role);
-        List<EventGuestResponse> guests = List.of(new EventGuestResponse(UUID.randomUUID(), "Ana", 3));
+        List<EventGuestResponse> guests = List.of(new EventGuestResponse(UUID.randomUUID(), "Ana", 3, false));
         when(guestLimitRepository.findGuestsWithPhotos(eventId)).thenReturn(guests);
 
         // Act
@@ -49,6 +49,51 @@ class EventGuestsServiceTest {
 
         // Act
         Throwable thrown = catchThrowable(() -> sut.listGuests(eventId, UUID.randomUUID()));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(NotFoundException.class)
+                .extracting("code").isEqualTo(ErrorCode.EVENT_NOT_FOUND);
+        verifyNoInteractions(guestLimitRepository);
+    }
+
+    @ParameterizedTest
+    @EnumSource(InvitationRole.class)
+    void organizerAndModeratorBanADeviceFromUploading(InvitationRole role) {
+        // Arrange
+        InMemoryGuestLimits guestLimits = new InMemoryGuestLimits();
+        EventGuestsService sut = new EventGuestsService(EventFixtures.eventAccess(eventId, userId, role), guestLimits);
+        UUID guestId = UUID.randomUUID();
+
+        // Act
+        sut.setBanned(eventId, guestId, userId, true);
+
+        // Assert
+        assertThat(guestLimits.isBanned(eventId, guestId)).isTrue();
+    }
+
+    @Test
+    void unbanningLetsTheDeviceUploadAgain() {
+        // Arrange
+        InMemoryGuestLimits guestLimits = new InMemoryGuestLimits();
+        EventGuestsService sut = new EventGuestsService(
+                EventFixtures.eventAccess(eventId, userId, InvitationRole.MODERATOR), guestLimits);
+        UUID guestId = UUID.randomUUID();
+        sut.setBanned(eventId, guestId, userId, true);
+
+        // Act
+        sut.setBanned(eventId, guestId, userId, false);
+
+        // Assert
+        assertThat(guestLimits.isBanned(eventId, guestId)).isFalse();
+    }
+
+    @Test
+    void userWithoutAnAcceptedInvitationCannotBan() {
+        // Arrange
+        EventGuestsService sut = serviceFor(InvitationRole.OWNER);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.setBanned(eventId, UUID.randomUUID(), UUID.randomUUID(), true));
 
         // Assert
         assertThat(thrown).isInstanceOf(NotFoundException.class)
