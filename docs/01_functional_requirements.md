@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Ready |
 | Date | 2026-11-29 |
 | Owner | Oscar |
@@ -32,6 +32,7 @@
 | 1.7 | 2026-11-29 | Retired P-03: an event has no total photo limit, only the per-device limit (RN-01). |
 | 1.8 | 2026-11-29 | P-12 covers viewing an original at full size as well as downloading it. |
 | 1.9 | 2026-11-29 | RF-INV-06: the guest name is required before the first upload and can be changed. |
+| 1.10 | 2026-11-29 | Added RF-ORG-25, RF-MOD-08 and RN-11: ban a device from uploading to an event. |
 
 ---
 
@@ -81,6 +82,7 @@ Identifier format `RN-<NN>`, never reused.
 | RN-08 | Original photos, thumbnails and ZIP files are accessible only through signed, temporary links (P-07, P-12, P-13). ZIP generation per event is limited by P-08. |
 | RN-09 | Blocking an organizer does not affect guests: their events remain accessible. |
 | RN-10 | A user who is the organizer of an event that is not Archived cannot be deleted until it is reassigned or deleted. Deleting a user removes their MODERATOR invitations. |
+| RN-11 | A ban applies to one device on one event: it stops new uploads only, keeps the device's photos and quota (RN-03), and can be lifted. It is a deterrent: a new device identifier is not banned (RN-02). |
 
 ### 3.2 Parameters
 
@@ -195,6 +197,7 @@ The **gallery** shows an event's visible photos; the **review** shows all of the
 | RF-ORG-17 | The system must allow the organizer to **show again** a hidden photo. | M |
 | RF-ORG-18 | The system must allow the organizer to **delete** a photo. | M |
 | RF-ORG-19 | The system must allow the organizer to **hide or delete all photos from a device** in a single action. | S |
+| RF-ORG-25 | The system must allow the organizer to **ban a device** from uploading to the event and **lift the ban** (RN-11). | S |
 | RF-ORG-20 | The system must allow the organizer to choose between **post-moderation**, in which photos enter the gallery when uploaded, and **pre-moderation**, in which they start hidden until shown. | C |
 
 ### 6.5 Moderators
@@ -219,6 +222,7 @@ A moderator can do only what this section lists, and only on events where they h
 | RF-MOD-05 | The system must allow the moderator to **get the event link and download its QR code** (as in RF-ORG-02 and RF-ORG-03). | M |
 | RF-MOD-06 | The system must allow the moderator to **hide** a photo and **show again** a hidden photo (as in RF-ORG-16 and RF-ORG-17). | M |
 | RF-MOD-07 | *Retired.* | — |
+| RF-MOD-08 | The system must allow the moderator to **ban a device** and **lift the ban** (as in RF-ORG-25). | S |
 
 ---
 

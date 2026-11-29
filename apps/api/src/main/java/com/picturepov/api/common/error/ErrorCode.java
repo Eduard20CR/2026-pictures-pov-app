@@ -3,6 +3,7 @@ package com.picturepov.api.common.error;
 public enum ErrorCode {
     EVENT_NOT_FOUND,
     UPLOAD_LIMIT_REACHED,
+    GUEST_BANNED,
     GUEST_NAME_REQUIRED,
     UNSUPPORTED_CONTENT_TYPE,
     FILE_TOO_LARGE,

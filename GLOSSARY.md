@@ -31,6 +31,10 @@ Attendee of an event. Has no account in the system. Gives a name per event and d
 **Device**:
 Browser identified by a unique identifier stored in a cookie. One cookie serves every event, so the same identifier links a browser across events. It is not a verified identity (RN-02).
 
+**Banned device**:
+Device that can no longer upload to one event; its photos stay. "Ban" applies to devices only.
+_Avoid_: Blocked device (blocking applies to users)
+
 ### Events
 
 **Event**:

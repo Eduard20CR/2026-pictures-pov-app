@@ -326,6 +326,13 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: "GUEST_BANNED: the device was banned from uploading to this\
+            \ event"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
         "404":
           description: "Event does not exist, is archived or was deleted"
           content:
@@ -677,6 +684,59 @@ paths:
         "404":
           description: "No Accepted invitation to the event, it does not exist or\
             \ was deleted, or the photo is not the event's"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+  /me/events/{id}/guests/{guestId}:
+    patch:
+      tags:
+      - event-guests-controller
+      operationId: updateGuest
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: guestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGuestRequest"
+        required: true
+      responses:
+        "204":
+          description: "Banned from uploading to this event, or the ban lifted; its\
+            \ photos and quota stay as they are"
+        "400":
+          description: banned missing
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "No Accepted invitation to the event, or it does not exist\
+            \ or was deleted"
           content:
             application/problem+json:
               schema:
@@ -1121,6 +1181,7 @@ components:
           enum:
           - EVENT_NOT_FOUND
           - UPLOAD_LIMIT_REACHED
+          - GUEST_BANNED
           - GUEST_NAME_REQUIRED
           - UNSUPPORTED_CONTENT_TYPE
           - FILE_TOO_LARGE
@@ -1383,6 +1444,15 @@ components:
           description: true hides the photo from the gallery; false shows it again
       required:
       - hidden
+    UpdateGuestRequest:
+      type: object
+      properties:
+        banned:
+          type: boolean
+          description: true bans the device from uploading to this event; false lifts
+            the ban
+      required:
+      - banned
     CurrentUserResponse:
       type: object
       properties:
@@ -1486,7 +1556,11 @@ components:
           type: integer
           format: int32
           description: "Photos in the review, hidden ones included"
+        banned:
+          type: boolean
+          description: true if the device can no longer upload to this event
       required:
+      - banned
       - guestId
       - name
       - photoCount

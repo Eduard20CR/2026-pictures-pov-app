@@ -3,16 +3,19 @@ package com.picturepov.api.guest;
 import com.picturepov.api.event.GuestEventService;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
-/** guest_limits in memory (names included), with the SQL's rule: a slot is reserved while the count is below the limit (GuestLimitRepositoryTest). */
+/** guest_limits in memory (names and bans included), with the SQL's rule: a slot is reserved while the count is below the limit (GuestLimitRepositoryTest). */
 public class InMemoryGuestLimits extends GuestLimitRepository {
 
     private final Map<List<UUID>, Integer> counts = new HashMap<>();
     private final Map<List<UUID>, String> names = new HashMap<>();
+    private final Set<List<UUID>> bans = new HashSet<>();
 
     public InMemoryGuestLimits() {
         super(null);
@@ -54,5 +57,19 @@ public class InMemoryGuestLimits extends GuestLimitRepository {
     @Override
     void saveGuestName(UUID eventId, UUID guestId, String name) {
         names.put(List.of(eventId, guestId), name);
+    }
+
+    @Override
+    boolean isBanned(UUID eventId, UUID guestId) {
+        return bans.contains(List.of(eventId, guestId));
+    }
+
+    @Override
+    void setBanned(UUID eventId, UUID guestId, boolean banned) {
+        if (banned) {
+            bans.add(List.of(eventId, guestId));
+        } else {
+            bans.remove(List.of(eventId, guestId));
+        }
     }
 }

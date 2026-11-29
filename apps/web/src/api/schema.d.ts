@@ -132,6 +132,22 @@ export interface paths {
         patch: operations["updateImage"];
         trace?: never;
     };
+    "/me/events/{id}/guests/{guestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateGuest"];
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -310,7 +326,7 @@ export interface components {
             /** Format: uri */
             instance?: string;
             /** @enum {string} */
-            code: "EVENT_NOT_FOUND" | "UPLOAD_LIMIT_REACHED" | "GUEST_NAME_REQUIRED" | "UNSUPPORTED_CONTENT_TYPE" | "FILE_TOO_LARGE" | "INVALID_FILE_SIZE" | "EVENT_CLOSED" | "MALFORMED_REQUEST_BODY" | "VALIDATION_FAILED" | "INVITATION_ALREADY_EXISTS" | "INVITATION_NOT_FOUND" | "INVALID_CURSOR" | "IMAGE_NOT_FOUND" | "NO_PHOTOS_TO_EXPORT" | "ZIP_LIMIT_REACHED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "INTERNAL_ERROR";
+            code: "EVENT_NOT_FOUND" | "UPLOAD_LIMIT_REACHED" | "GUEST_BANNED" | "GUEST_NAME_REQUIRED" | "UNSUPPORTED_CONTENT_TYPE" | "FILE_TOO_LARGE" | "INVALID_FILE_SIZE" | "EVENT_CLOSED" | "MALFORMED_REQUEST_BODY" | "VALIDATION_FAILED" | "INVITATION_ALREADY_EXISTS" | "INVITATION_NOT_FOUND" | "INVALID_CURSOR" | "IMAGE_NOT_FOUND" | "NO_PHOTOS_TO_EXPORT" | "ZIP_LIMIT_REACHED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "INTERNAL_ERROR";
             /** @description Invalid fields; only with VALIDATION_FAILED */
             errors?: components["schemas"]["FieldError"][];
         };
@@ -442,6 +458,10 @@ export interface components {
             /** @description true hides the photo from the gallery; false shows it again */
             hidden: boolean;
         };
+        UpdateGuestRequest: {
+            /** @description true bans the device from uploading to this event; false lifts the ban */
+            banned: boolean;
+        };
         CurrentUserResponse: {
             /** Format: uuid */
             id: string;
@@ -492,6 +512,8 @@ export interface components {
              * @description Photos in the review, hidden ones included
              */
             photoCount: number;
+            /** @description true if the device can no longer upload to this event */
+            banned: boolean;
         };
         GuestEventResponse: {
             publicCode: string;
@@ -944,6 +966,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
+            /** @description GUEST_BANNED: the device was banned from uploading to this event */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Event does not exist, is archived or was deleted */
             404: {
                 headers: {
@@ -1380,6 +1411,67 @@ export interface operations {
                 };
             };
             /** @description No Accepted invitation to the event, it does not exist or was deleted, or the photo is not the event's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    updateGuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                guestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGuestRequest"];
+            };
+        };
+        responses: {
+            /** @description Banned from uploading to this event, or the ban lifted; its photos and quota stay as they are */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description banned missing */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 14
+      author: "Oscar Vasquez"
+      comment: "RF-ORG-25, RF-MOD-08: when the device was banned from the event (#336). Null while not banned."
+      changes:
+        - addColumn:
+            tableName: guest_limits
+            columns:
+              - column:
+                  name: banned_at
+                  type: timestamptz
+      rollback:
+        - dropColumn:
+            tableName: guest_limits
+            columnName: banned_at

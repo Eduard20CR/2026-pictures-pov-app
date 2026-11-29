@@ -112,4 +112,57 @@ public class GuestLimitRepositoryTest {
         assertThat(guests).extracting(EventGuestResponse::guestId, EventGuestResponse::photoCount)
                 .containsExactlyInAnyOrder(tuple(ana, 1), tuple(pedro, 2), tuple(otherPedro, 1), tuple(unnamed, 1));
     }
+
+    @Test
+    void banningKeepsTheUploadsAndNameAndAppliesToThisEventOnly() {
+        // Arrange
+        TestData data = new TestData(jdbc);
+        UUID otherEvent = data.event();
+        sut.saveGuestName(eventId, guestId, "Ana");
+        sut.tryReserveUploadSlot(eventId, guestId, 2);
+
+        // Act
+        sut.setBanned(eventId, guestId, true);
+
+        // Assert
+        assertThat(sut.isBanned(eventId, guestId)).isTrue();
+        assertThat(sut.isBanned(otherEvent, guestId)).isFalse();
+        assertThat(sut.countUploadsByGuest(eventId, guestId)).isEqualTo(1);
+        assertThat(sut.findGuestName(eventId, guestId)).contains("Ana");
+    }
+
+    @Test
+    void unbanningLiftsTheBan() {
+        // Arrange
+        sut.setBanned(eventId, guestId, true);
+
+        // Act
+        sut.setBanned(eventId, guestId, false);
+
+        // Assert
+        assertThat(sut.isBanned(eventId, guestId)).isFalse();
+    }
+
+    @Test
+    void aDeviceWithoutARowIsNotBanned() {
+        // Act & Assert
+        assertThat(sut.isBanned(eventId, guestId)).isFalse();
+    }
+
+    @Test
+    void theGuestListShowsWhichDevicesAreBanned() {
+        // Arrange
+        TestData data = new TestData(jdbc);
+        UUID banned = UUID.randomUUID();
+        data.photoBy(eventId, banned, false);
+        data.photoBy(eventId, guestId, false);
+        sut.setBanned(eventId, banned, true);
+
+        // Act
+        List<EventGuestResponse> guests = sut.findGuestsWithPhotos(eventId);
+
+        // Assert
+        assertThat(guests).extracting(EventGuestResponse::guestId, EventGuestResponse::banned)
+                .containsExactlyInAnyOrder(tuple(banned, true), tuple(guestId, false));
+    }
 }

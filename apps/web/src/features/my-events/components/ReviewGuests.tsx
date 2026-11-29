@@ -1,14 +1,23 @@
 import { useState } from 'react'
 import { useEventGuests } from '../hooks/useEventGuests'
+import { useSetGuestBanned } from '../hooks/useSetGuestBanned'
 import { ReviewPhotos } from './ReviewPhotos'
 
 type Props = { eventId: string, isOrganizer: boolean }
 
 // The review's By guest tab: one group per device, names and counts only (RF-ORG-12, RF-MOD-03).
 // A group loads its photos only once expanded, so opening the tab loads none.
+// Banning a device stops its uploads to this event only (RF-ORG-25, RF-MOD-08).
 export function ReviewGuests({ eventId, isOrganizer }: Props) {
     const guests = useEventGuests(eventId)
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
+    const setBanned = useSetGuestBanned(eventId)
+
+    function ban(guestId: string, name: string) {
+        if (window.confirm(`¿Banear a ${name}? Ya no podrá subir fotos a este evento; sus fotos se mantienen.`)) {
+            setBanned.mutate({ guestId, banned: true })
+        }
+    }
 
     function toggle(guestId: string) {
         setExpanded((current) => {
@@ -25,6 +34,7 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
             {guests.isPending && <p>Cargando invitados...</p>}
             {guests.isError && <p role="alert">No se pudieron cargar los invitados. Intenta de nuevo.</p>}
             {guests.data?.length === 0 && <p>Este evento aún no tiene fotos.</p>}
+            {setBanned.isError && <p role="alert">No se pudo cambiar el baneo. Intenta de nuevo.</p>}
 
             <ul className="flex flex-col gap-2">
                 {guests.data?.map((guest) => {
@@ -32,12 +42,22 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
                     const isExpanded = expanded.has(guest.guestId)
                     return (
                         <li key={guest.guestId} className="flex flex-col gap-2 rounded border p-3">
-                            <h2 className="font-semibold">
-                                <button type="button" aria-expanded={isExpanded} onClick={() => toggle(guest.guestId)}
-                                        className="w-full text-left">
-                                    {name} · {guest.photoCount} {guest.photoCount === 1 ? 'foto' : 'fotos'}
+                            <div className="flex items-center gap-2">
+                                <h2 className="flex-1 font-semibold">
+                                    <button type="button" aria-expanded={isExpanded} onClick={() => toggle(guest.guestId)}
+                                            className="w-full text-left">
+                                        {name} · {guest.photoCount} {guest.photoCount === 1 ? 'foto' : 'fotos'}
+                                    </button>
+                                </h2>
+                                {guest.banned && <span className="rounded border px-2 text-sm">Baneado</span>}
+                                <button type="button" disabled={setBanned.isPending}
+                                        aria-label={`${guest.banned ? 'Desbanear' : 'Banear'} a ${name}`}
+                                        onClick={() => guest.banned
+                                            ? setBanned.mutate({ guestId: guest.guestId, banned: false })
+                                            : ban(guest.guestId, name)}>
+                                    {guest.banned ? 'Desbanear' : 'Banear'}
                                 </button>
-                            </h2>
+                            </div>
                             {isExpanded && (
                                 <ReviewPhotos eventId={eventId} isOrganizer={isOrganizer} label={`Fotos de ${name}`}
                                               emptyText="Este invitado ya no tiene fotos."
