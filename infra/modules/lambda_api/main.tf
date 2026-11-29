@@ -68,6 +68,23 @@ resource "aws_iam_role_policy" "photos_view" {
   policy = data.aws_iam_policy_document.photos_view.json
 }
 
+# The organizer deletes a photo: original and thumbnail go at once (RF-ORG-18, RN-07).
+data "aws_iam_policy_document" "photos_delete" {
+  statement {
+    actions = ["s3:DeleteObject"]
+    resources = [
+      "${var.photos_bucket_arn}/originals/*",
+      "${var.photos_bucket_arn}/thumbs/*",
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "photos_delete" {
+  name   = "${var.name}-photos-delete"
+  role   = aws_iam_role.this.id
+  policy = data.aws_iam_policy_document.photos_delete.json
+}
+
 # Queues ZIP requests for the worker (ADR 0008).
 data "aws_iam_policy_document" "zip_export_send" {
   statement {

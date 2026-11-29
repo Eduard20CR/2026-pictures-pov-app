@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.5 |
+| Version | 1.6 |
 | Status | Ready |
 | Date | 2026-11-24 |
 | Owner | Oscar |
@@ -28,6 +28,7 @@
 | 1.3 | 2026-11-18 | RN-03: a rejected or abandoned upload restores quota. Section 10 cites RF-AUT-06 for account creation. |
 | 1.4 | 2026-11-24 | Guests only upload photos: they no longer view or delete the photos they uploaded. Retired RF-INV-08 and RF-INV-13. Updated sections 1.1, 8 and 10. |
 | 1.5 | 2026-11-24 | Added P-13, validity of a thumbnail view link; RN-08 cites it. |
+| 1.6 | 2026-11-29 | RN-07: a deleted photo's original, thumbnail and record are removed at once; P-04 applies only to a deleted event's files. |
 
 ---
 
@@ -73,7 +74,7 @@ Identifier format `RN-<NN>`, never reused.
 | RN-04 | A user accesses an event only through an *Accepted* invitation whose email matches their verified email. Each email maps to one account. |
 | RN-05 | The permissions of each role are fixed (administrator, organizer, moderator; section 7 for the moderator) and are checked on the server for every request. |
 | RN-06 | An event is Open, Closed or Archived, and is created Open; only Open accepts guests. The organizer closes and reopens uploads; the upload window, if set, opens them at its start and closes them at its end, and a manual change in between stands. When P-05 elapses after the event date, the event becomes Archived and its photos are deleted; Archived is final. An administrator can delete an event in any state; it then disappears for everyone (RN-07). |
-| RN-07 | Deletion takes effect for users immediately; the file is physically removed after P-04. |
+| RN-07 | Deletion takes effect for users immediately. Deleting a photo removes its original, thumbnail and record at once; a deleted event's files are physically removed after P-04. |
 | RN-08 | Original photos, thumbnails and ZIP files are accessible only through signed, temporary links (P-07, P-12, P-13). ZIP generation per event is limited by P-08. |
 | RN-09 | Blocking an organizer does not affect guests: their events remain accessible. |
 | RN-10 | A user who is the organizer of an event that is not Archived cannot be deleted until it is reassigned or deleted. Deleting a user removes their MODERATOR invitations. |
@@ -87,7 +88,7 @@ Identifier format `P-<NN>`, never reused.
 | P-01 | Default per-device photo limit | 10 photos |
 | P-02 | Maximum file size | 20 MB |
 | P-03 | Maximum photos per event | 2,000 photos |
-| P-04 | Grace period before a deleted file is physically removed | 7 days |
+| P-04 | Grace period before a deleted event's files are physically removed | 7 days |
 | P-05 | Photo retention after the event date | 90 days |
 | P-06 | Lead time of the notice before automatic deletion | 7 days |
 | P-07 | Validity of a ZIP download link | 24 hours |

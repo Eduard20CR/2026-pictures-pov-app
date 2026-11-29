@@ -3,6 +3,7 @@ import { useMyEvent } from '../hooks/useMyEvent'
 import { useReviewImages } from '../hooks/useReviewImages'
 import { useDownloadImage } from '../hooks/useDownloadImage'
 import { useSetImageHidden } from '../hooks/useSetImageHidden'
+import { useDeleteImage } from '../hooks/useDeleteImage'
 
 // Private page: RequireAuth guarantees there is a session here.
 // The review: every photo of the event, hidden ones included (RF-ORG-10, RF-MOD-02).
@@ -14,8 +15,9 @@ export default function ReviewPage() {
     const downloadImage = useDownloadImage(id)
     // Organizer and moderator alike (RF-ORG-16, RF-ORG-17, RF-MOD-06).
     const setHidden = useSetImageHidden(id)
-    // Downloading originals is the organizer's only (RN-05); a photo still processing has none to offer yet.
-    const canDownload = event.data?.role === 'OWNER'
+    const deletePhoto = useDeleteImage(id)
+    // Downloading and deleting are the organizer's only (RN-05); a photo still processing can be neither yet.
+    const isOrganizer = event.data?.role === 'OWNER'
 
     return (
         <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-4">
@@ -37,6 +39,7 @@ export default function ReviewPage() {
                     {photos.isError && <p role="alert">No se pudieron cargar las fotos. Intenta de nuevo.</p>}
                     {downloadImage.isError && <p role="alert">No se pudo descargar la foto. Intenta de nuevo.</p>}
                     {setHidden.isError && <p role="alert">No se pudo cambiar la foto. Intenta de nuevo.</p>}
+                    {deletePhoto.isError && <p role="alert">No se pudo eliminar la foto. Intenta de nuevo.</p>}
                     {photos.data && items.length === 0 && <p>Este evento aún no tiene fotos.</p>}
 
                     <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
@@ -61,11 +64,23 @@ export default function ReviewPage() {
                                         className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 py-0.5 text-xs font-semibold">
                                     {photo.hidden ? 'Mostrar' : 'Ocultar'}
                                 </button>
-                                {canDownload && photo.thumbnailUrl && (
+                                {isOrganizer && photo.thumbnailUrl && (
                                     <button type="button" onClick={() => downloadImage.mutate(photo.id)}
                                             aria-label={`Descargar foto ${index + 1}`}
                                             className="absolute bottom-1 right-1 rounded bg-white/90 px-1.5 py-0.5 text-xs font-semibold">
                                         Descargar
+                                    </button>
+                                )}
+                                {isOrganizer && photo.thumbnailUrl && (
+                                    <button type="button" disabled={deletePhoto.isPending}
+                                            onClick={() => {
+                                                if (window.confirm('¿Eliminar esta foto? No se puede deshacer.')) {
+                                                    deletePhoto.mutate(photo.id)
+                                                }
+                                            }}
+                                            aria-label={`Eliminar foto ${index + 1}`}
+                                            className="absolute right-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-xs font-semibold text-red-700">
+                                        Eliminar
                                     </button>
                                 )}
                             </li>

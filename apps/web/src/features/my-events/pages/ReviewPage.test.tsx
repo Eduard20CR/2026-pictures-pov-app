@@ -9,12 +9,14 @@ import { useMyEvent } from '../hooks/useMyEvent'
 import { useReviewImages } from '../hooks/useReviewImages'
 import { getImageDownloadUrl } from '../api/getImageDownloadUrl'
 import { setImageHidden } from '../api/setImageHidden'
+import { deleteImage } from '../api/deleteImage'
 import type { MyEvent, ReviewImage } from '../types'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useReviewImages')
 vi.mock('../api/getImageDownloadUrl')
 vi.mock('../api/setImageHidden')
+vi.mock('../api/deleteImage')
 vi.mock('react-oidc-context')
 
 const fetchNextPage = vi.fn()
@@ -204,4 +206,58 @@ test('says hiding or showing failed so I can try again', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ocultar foto 1' }))
 
     expect((await screen.findByRole('alert')).textContent).toBe('No se pudo cambiar la foto. Intenta de nuevo.')
+})
+
+test('the organizer deletes a photo after confirming', async () => {
+    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenPhotos([[photo('p1')]])
+    const confirm = vi.fn().mockReturnValue(true)
+    vi.stubGlobal('confirm', confirm)
+    vi.mocked(deleteImage).mockResolvedValue()
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar foto 1' }))
+
+    expect(confirm).toHaveBeenCalledOnce()
+    await waitFor(() => expect(deleteImage).toHaveBeenCalledWith('token', '1', 'p1'))
+})
+
+test('nothing is deleted when the organizer does not confirm', () => {
+    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenPhotos([[photo('p1')]])
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(false))
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar foto 1' }))
+
+    expect(deleteImage).not.toHaveBeenCalled()
+})
+
+test('a moderator is not offered the delete', () => {
+    givenPhotos([[photo('p1')]])
+
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: /Eliminar/ })).toBeNull()
+})
+
+test('a photo still processing cannot be deleted yet', () => {
+    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenPhotos([[photo('p1', { thumbnailUrl: null })]])
+
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: /Eliminar/ })).toBeNull()
+})
+
+test('says the delete failed so I can try again', async () => {
+    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenPhotos([[photo('p1')]])
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
+    vi.mocked(deleteImage).mockRejectedValue(new Error('HTTP_500'))
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar foto 1' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('No se pudo eliminar la foto. Intenta de nuevo.')
 })
