@@ -14,6 +14,7 @@ public enum ErrorCode {
     INVALID_CURSOR,
     IMAGE_NOT_FOUND,
     NO_PHOTOS_TO_EXPORT,
+    ZIP_LIMIT_REACHED,
     // Generic codes, for errors without a specific one.
     BAD_REQUEST,
     UNAUTHENTICATED,

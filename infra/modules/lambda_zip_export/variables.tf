@@ -26,7 +26,7 @@ variable "environment_variables" {
 
 variable "photos_bucket_arn" {
   type        = string
-  description = "ARN of the photos bucket: the function reads originals/ and writes zips/."
+  description = "ARN of the photos bucket: the function reads originals/, writes zips/ and deletes older ZIPs there."
 }
 
 variable "max_receive_count" {

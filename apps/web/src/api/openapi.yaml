@@ -91,7 +91,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
         "409":
-          description: "NO_PHOTOS_TO_EXPORT: the event has no processed photo"
+          description: "NO_PHOTOS_TO_EXPORT: the event has no processed photo; ZIP_LIMIT_REACHED:\
+            \ the event already had P-08 generations this UTC day"
           content:
             application/problem+json:
               schema:
@@ -695,6 +696,7 @@ components:
           - INVALID_CURSOR
           - IMAGE_NOT_FOUND
           - NO_PHOTOS_TO_EXPORT
+          - ZIP_LIMIT_REACHED
           - BAD_REQUEST
           - UNAUTHENTICATED
           - FORBIDDEN
@@ -748,7 +750,17 @@ components:
           type: string
           description: "Temporary signed link that downloads the ZIP, valid for P-07\
             \ (RNF-SEG-05); only when AVAILABLE"
+        generationsLeftToday:
+          type: integer
+          format: int32
+          description: "ZIPs the event can still generate today (P-08, UTC day)"
+        generationsPerDay:
+          type: integer
+          format: int32
+          description: ZIP generations per event per day (P-08)
       required:
+      - generationsLeftToday
+      - generationsPerDay
       - requestedAt
       - status
     InviteModeratorRequest:

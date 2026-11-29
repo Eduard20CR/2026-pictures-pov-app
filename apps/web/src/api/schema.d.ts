@@ -226,7 +226,7 @@ export interface components {
             /** Format: uri */
             instance?: string;
             /** @enum {string} */
-            code: "EVENT_NOT_FOUND" | "UPLOAD_LIMIT_REACHED" | "UNSUPPORTED_CONTENT_TYPE" | "FILE_TOO_LARGE" | "INVALID_FILE_SIZE" | "EVENT_CLOSED" | "MALFORMED_REQUEST_BODY" | "VALIDATION_FAILED" | "INVITATION_ALREADY_EXISTS" | "INVITATION_NOT_FOUND" | "INVALID_CURSOR" | "IMAGE_NOT_FOUND" | "NO_PHOTOS_TO_EXPORT" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "INTERNAL_ERROR";
+            code: "EVENT_NOT_FOUND" | "UPLOAD_LIMIT_REACHED" | "UNSUPPORTED_CONTENT_TYPE" | "FILE_TOO_LARGE" | "INVALID_FILE_SIZE" | "EVENT_CLOSED" | "MALFORMED_REQUEST_BODY" | "VALIDATION_FAILED" | "INVITATION_ALREADY_EXISTS" | "INVITATION_NOT_FOUND" | "INVALID_CURSOR" | "IMAGE_NOT_FOUND" | "NO_PHOTOS_TO_EXPORT" | "ZIP_LIMIT_REACHED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNSUPPORTED_MEDIA_TYPE" | "INTERNAL_ERROR";
             /** @description Invalid fields; only with VALIDATION_FAILED */
             errors?: components["schemas"]["FieldError"][];
         };
@@ -254,6 +254,16 @@ export interface components {
             sizeBytes?: number;
             /** @description Temporary signed link that downloads the ZIP, valid for P-07 (RNF-SEG-05); only when AVAILABLE */
             downloadUrl?: string;
+            /**
+             * Format: int32
+             * @description ZIPs the event can still generate today (P-08, UTC day)
+             */
+            generationsLeftToday: number;
+            /**
+             * Format: int32
+             * @description ZIP generations per event per day (P-08)
+             */
+            generationsPerDay: number;
         };
         InviteModeratorRequest: {
             /**
@@ -518,7 +528,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
-            /** @description NO_PHOTOS_TO_EXPORT: the event has no processed photo */
+            /** @description NO_PHOTOS_TO_EXPORT: the event has no processed photo; ZIP_LIMIT_REACHED: the event already had P-08 generations this UTC day */
             409: {
                 headers: {
                     [name: string]: unknown;

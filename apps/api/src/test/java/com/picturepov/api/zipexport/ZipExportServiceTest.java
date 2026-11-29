@@ -21,6 +21,8 @@ import org.springframework.transaction.support.DefaultTransactionStatus;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,6 +31,7 @@ import static com.picturepov.api.zipexport.ZipExportFixtures.zipExport;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -42,6 +45,7 @@ class ZipExportServiceTest {
 
     static final Duration MAX_RUN = Duration.ofMinutes(48);
     static final Duration DOWNLOAD_URL_TTL = Duration.ofHours(24);
+    static final int DAILY_LIMIT = 3;
 
     @Mock ZipExportRepository zipExportRepository;
     @Mock ZipExportQueue queue;
@@ -103,6 +107,57 @@ class ZipExportServiceTest {
         assertThat(response.status()).isEqualTo(ZipExportResponse.State.IN_PROGRESS);
         verify(queue).send(any(UUID.class));
         verify(queue, never()).send(previous.getId());
+    }
+
+    @Test
+    void newZipSaysHowManyGenerationsAreLeftToday() {
+        // Arrange: one generation earlier today
+        ZipExportService sut = serviceFor(InvitationRole.OWNER);
+        when(zipExportRepository.findFirstByEventIdOrderByCreatedAtDesc(eventId)).thenReturn(Optional.empty());
+        when(zipExportRepository.hasProcessedPhotos(eventId)).thenReturn(true);
+        when(zipExportRepository.countByEventIdAndCreatedAtGreaterThanEqual(any(), any())).thenReturn(1L);
+        when(zipExportRepository.saveAndFlush(any(ZipExport.class))).thenAnswer(call -> call.getArgument(0));
+
+        // Act
+        ZipExportResponse response = sut.request(eventId, userId);
+
+        // Assert: this one is the second of three
+        assertThat(response.generationsLeftToday()).isEqualTo(1);
+        assertThat(response.generationsPerDay()).isEqualTo(3);
+    }
+
+    @Test
+    void newGenerationAtTheDailyLimitGets409AndNothingStarts() {
+        // Arrange
+        ZipExportService sut = serviceFor(InvitationRole.OWNER);
+        when(zipExportRepository.findFirstByEventIdOrderByCreatedAtDesc(eventId)).thenReturn(Optional.of(readyZipExport()));
+        when(zipExportRepository.hasProcessedPhotos(eventId)).thenReturn(true);
+        when(zipExportRepository.countByEventIdAndCreatedAtGreaterThanEqual(any(), any())).thenReturn((long) DAILY_LIMIT);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.request(eventId, userId));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo(ErrorCode.ZIP_LIMIT_REACHED);
+        verify(zipExportRepository, never()).saveAndFlush(any(ZipExport.class));
+        verifyNoInteractions(queue);
+    }
+
+    @Test
+    void dailyLimitCountsTheEventsGenerationsSinceTheStartOfTheUtcDay() {
+        // Arrange
+        ZipExportService sut = serviceFor(InvitationRole.OWNER);
+        when(zipExportRepository.findFirstByEventIdOrderByCreatedAtDesc(eventId)).thenReturn(Optional.of(readyZipExport()));
+        ArgumentCaptor<Instant> since = ArgumentCaptor.forClass(Instant.class);
+
+        // Act
+        sut.latest(eventId, userId);
+
+        // Assert
+        verify(zipExportRepository).countByEventIdAndCreatedAtGreaterThanEqual(eq(eventId), since.capture());
+        assertThat(since.getValue().atOffset(ZoneOffset.UTC).toLocalTime()).isEqualTo(LocalTime.MIDNIGHT);
+        assertThat(since.getValue()).isBetween(Instant.now().minus(Duration.ofDays(1)), Instant.now());
     }
 
     @Test
@@ -223,6 +278,20 @@ class ZipExportServiceTest {
     }
 
     @Test
+    void latestZipSaysNoGenerationIsLeftOnceTheLimitIsReached() {
+        // Arrange
+        ZipExportService sut = serviceFor(InvitationRole.OWNER);
+        when(zipExportRepository.findFirstByEventIdOrderByCreatedAtDesc(eventId)).thenReturn(Optional.of(readyZipExport()));
+        when(zipExportRepository.countByEventIdAndCreatedAtGreaterThanEqual(any(), any())).thenReturn((long) DAILY_LIMIT);
+
+        // Act
+        ZipExportResponse response = sut.latest(eventId, userId).orElseThrow();
+
+        // Assert
+        assertThat(response.generationsLeftToday()).isZero();
+    }
+
+    @Test
     void availableZipComesWithASignedDownloadLinkValidForP07() {
         // Arrange
         ZipExportService sut = serviceFor(InvitationRole.OWNER);
@@ -277,7 +346,7 @@ class ZipExportServiceTest {
     private ZipExportService serviceFor(InvitationRole role) {
         return new ZipExportService(EventFixtures.eventAccess(eventId, userId, role), zipExportRepository, queue,
                 mock(JdbcClient.class, RETURNS_DEEP_STUBS), new NoDatabaseTransactions(), MAX_RUN,
-                ImageFixtures.photoLinkSigner(), DOWNLOAD_URL_TTL);
+                ImageFixtures.photoLinkSigner(), DOWNLOAD_URL_TTL, DAILY_LIMIT);
     }
 
     /** Runs the service's transaction callbacks with no database behind them. */

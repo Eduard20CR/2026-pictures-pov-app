@@ -57,8 +57,11 @@ function givenZip(zip: ZipExport | null) {
     )
 }
 
-function availableZip(downloadUrl: string): ZipExport {
-    return { status: 'AVAILABLE', requestedAt: '2026-11-25T10:00:00Z', imageCount: 12, sizeBytes: 3_400_000, downloadUrl }
+function availableZip(downloadUrl: string, generationsLeftToday = 2): ZipExport {
+    return {
+        status: 'AVAILABLE', requestedAt: '2026-11-25T10:00:00Z', imageCount: 12, sizeBytes: 3_400_000, downloadUrl,
+        generationsLeftToday, generationsPerDay: 3,
+    }
 }
 
 function givenZipRequest(state: Partial<ReturnType<typeof useRequestZipExport>>) {
@@ -182,7 +185,7 @@ test('as organizer I request the ZIP of all the photos', () => {
 
 test('a ZIP in progress says so and cannot be requested again', () => {
     givenEvent(myEvent)
-    givenZip({ status: 'IN_PROGRESS', requestedAt: '2026-11-25T10:00:00Z' })
+    givenZip({ status: 'IN_PROGRESS', requestedAt: '2026-11-25T10:00:00Z', generationsLeftToday: 2, generationsPerDay: 3 })
 
     renderPage()
 
@@ -230,7 +233,7 @@ test('when the ZIP cannot be read again, its old link is not used', async () => 
 
 test('a failed ZIP says so and can be requested again', () => {
     givenEvent(myEvent)
-    givenZip({ status: 'FAILED', requestedAt: '2026-11-25T10:00:00Z' })
+    givenZip({ status: 'FAILED', requestedAt: '2026-11-25T10:00:00Z', generationsLeftToday: 2, generationsPerDay: 3 })
 
     renderPage()
 
@@ -245,6 +248,36 @@ test('says the event has no photos to put in the ZIP yet', () => {
     renderPage()
 
     expect(screen.getByRole('alert').textContent).toBe('El evento aún no tiene fotos para descargar.')
+})
+
+test('says how many ZIP generations are left today', () => {
+    givenEvent(myEvent)
+    givenZip(availableZip(OLD_LINK, 2))
+
+    renderPage()
+
+    expect(screen.getByText('Te quedan 2 de 3 generaciones de ZIP hoy.')).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Generar ZIP de nuevo' }) as HTMLButtonElement).disabled).toBe(false)
+})
+
+test('with no generation left today, says to wait until tomorrow and cannot request', () => {
+    givenEvent(myEvent)
+    givenZip(availableZip(OLD_LINK, 0))
+
+    renderPage()
+
+    expect(screen.getByText('Ya usaste las 3 generaciones de ZIP de hoy. Podrás generar otro mañana.')).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Generar ZIP de nuevo' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('when the server refuses for the daily limit, says to wait until tomorrow', () => {
+    givenEvent(myEvent)
+    givenZip(availableZip(OLD_LINK))
+    givenZipRequest({ isError: true, error: new ZipExportError('ZIP_LIMIT_REACHED') })
+
+    renderPage()
+
+    expect(screen.getByRole('alert').textContent).toBe('Ya usaste las generaciones de ZIP de hoy. Podrás generar otro mañana.')
 })
 
 test('a moderator does not see the ZIP and never asks for it', () => {
