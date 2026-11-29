@@ -11,6 +11,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -101,6 +103,80 @@ class InvitationServiceTest {
         // Assert
         assertThat(thrown).isInstanceOf(NotFoundException.class)
                 .extracting("code").isEqualTo(ErrorCode.EVENT_NOT_FOUND);
+        verifyNoInteractions(invitationRepository);
+    }
+
+    @Test
+    void organizerSeesTheEventsModeratorsAndPendingInvitations() {
+        // Arrange
+        InvitationService sut = serviceFor(InvitationRole.OWNER);
+        Invitation pending = Invitation.createModerator(eventId, "beto@example.com");
+        when(invitationRepository.findByEventIdAndRoleOrderByCreatedAt(eventId, InvitationRole.MODERATOR))
+                .thenReturn(List.of(pending));
+
+        // Act
+        List<InvitationResponse> moderators = sut.listModerators(eventId, userId);
+
+        // Assert
+        assertThat(moderators).containsExactly(new InvitationResponse(
+                pending.getId(), "beto@example.com", InvitationRole.MODERATOR, InvitationStatus.PENDING));
+    }
+
+    @Test
+    void moderatorCannotListModerators() {
+        // Arrange
+        InvitationService sut = serviceFor(InvitationRole.MODERATOR);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.listModerators(eventId, userId));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(invitationRepository);
+    }
+
+    @Test
+    void organizerRemovesAModeratorInvitation() {
+        // Arrange: deleting the row ends the moderator's access and frees the email for a new invitation
+        InvitationService sut = serviceFor(InvitationRole.OWNER);
+        Invitation moderator = Invitation.createModerator(eventId, "beto@example.com");
+        when(invitationRepository.findByIdAndEventIdAndRole(moderator.getId(), eventId, InvitationRole.MODERATOR))
+                .thenReturn(Optional.of(moderator));
+
+        // Act
+        sut.removeModerator(eventId, moderator.getId(), userId);
+
+        // Assert
+        verify(invitationRepository).delete(moderator);
+    }
+
+    @Test
+    void ownerInvitationOrOneOfAnotherEventIsNotFound() {
+        // Arrange: the lookup is limited to the event's MODERATOR invitations
+        InvitationService sut = serviceFor(InvitationRole.OWNER);
+        UUID invitationId = UUID.randomUUID();
+        when(invitationRepository.findByIdAndEventIdAndRole(invitationId, eventId, InvitationRole.MODERATOR))
+                .thenReturn(Optional.empty());
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.removeModerator(eventId, invitationId, userId));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(NotFoundException.class)
+                .extracting("code").isEqualTo(ErrorCode.INVITATION_NOT_FOUND);
+        verify(invitationRepository, never()).delete(any(Invitation.class));
+    }
+
+    @Test
+    void moderatorCannotRemoveModerators() {
+        // Arrange
+        InvitationService sut = serviceFor(InvitationRole.MODERATOR);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.removeModerator(eventId, UUID.randomUUID(), userId));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(AccessDeniedException.class);
         verifyNoInteractions(invitationRepository);
     }
 

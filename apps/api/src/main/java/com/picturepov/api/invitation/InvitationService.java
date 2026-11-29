@@ -2,11 +2,13 @@ package com.picturepov.api.invitation;
 
 import com.picturepov.api.common.error.ConflictException;
 import com.picturepov.api.common.error.ErrorCode;
+import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.event.EventAccess;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -37,6 +39,27 @@ public class InvitationService {
         } catch (DataIntegrityViolationException e) {
             throw invitationAlreadyExists();
         }
+    }
+
+    /** Organizer only (RN-05): every MODERATOR invitation of the event, Pending or Accepted (RF-ORG-23). */
+    @Transactional(readOnly = true)
+    List<InvitationResponse> listModerators(UUID eventId, UUID userId) {
+        eventAccess.requireOrganizer(eventId, userId);
+        return invitationRepository.findByEventIdAndRoleOrderByCreatedAt(eventId, InvitationRole.MODERATOR).stream()
+                .map(InvitationResponse::from)
+                .toList();
+    }
+
+    /**
+     * Organizer only (RN-05). Deletes a MODERATOR invitation, Pending or Accepted (RF-ORG-23): EventAccess reads it on every
+     * request, so access ends at once, and the email can be invited again. The OWNER invitation is not reachable here.
+     */
+    @Transactional
+    void removeModerator(UUID eventId, UUID invitationId, UUID userId) {
+        eventAccess.requireOrganizer(eventId, userId);
+        Invitation invitation = invitationRepository.findByIdAndEventIdAndRole(invitationId, eventId, InvitationRole.MODERATOR)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.INVITATION_NOT_FOUND, "Invitation not found"));
+        invitationRepository.delete(invitation);
     }
 
     private static ConflictException invitationAlreadyExists() {

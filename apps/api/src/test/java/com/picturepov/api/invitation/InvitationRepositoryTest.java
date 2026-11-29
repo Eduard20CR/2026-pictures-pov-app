@@ -46,6 +46,23 @@ class InvitationRepositoryTest {
     }
 
     @Test
+    void removedInvitationFreesTheEmailForANewOne() {
+        // Arrange: InvitationService.removeModerator deletes the row
+        UUID event = data.event();
+        Invitation removed = sut.saveAndFlush(Invitation.createModerator(event, "beto@example.com"));
+        sut.delete(removed);
+        sut.flush();
+
+        // Act
+        Throwable thrown = catchThrowable(() ->
+                sut.saveAndFlush(Invitation.createModerator(event, "beto@example.com")));
+
+        // Assert
+        assertThat(thrown).isNull();
+        assertThat(sut.existsByEventIdAndEmail(event, "beto@example.com")).isTrue();
+    }
+
+    @Test
     void anInvitationExistsOnlyForItsOwnEvent() {
         // Arrange
         UUID event = data.event();
