@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { ROLE_LABELS, STATUS_LABELS } from '../labels'
 import InviteModeratorForm from '../components/InviteModeratorForm'
+import EventTitle from '../components/EventTitle'
 import CopyEventLinkButton from '../components/CopyEventLinkButton'
 import DownloadEventQrButtons from '../components/DownloadEventQrButtons'
 import EventZipExport from '../components/EventZipExport'
@@ -22,7 +23,7 @@ export default function MyEventPage() {
             {event.data === null && <h1 className="text-2xl font-bold">Evento no encontrado</h1>}
             {event.data && (
                 <>
-                    <h1 className="text-2xl font-bold">{event.data.name}</h1>
+                    <EventTitle eventId={event.data.id} name={event.data.name} canEdit={event.data.role === 'OWNER'} />
                     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                         <dt className="font-semibold">Fecha</dt>
                         <dd>{event.data.eventDate}</dd>

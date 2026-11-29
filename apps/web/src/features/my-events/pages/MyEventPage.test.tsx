@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import MyEventPage from './MyEventPage'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useInviteModerator } from '../hooks/useInviteModerator'
+import { useRenameEvent } from '../hooks/useRenameEvent'
 import { InviteModeratorError } from '../api/InviteModeratorError'
 import type { MyEvent } from '../types'
 import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
@@ -15,6 +16,7 @@ import type { ZipExport } from '../types'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useInviteModerator')
+vi.mock('../hooks/useRenameEvent')
 vi.mock('../qr/eventQrCode')
 vi.mock('../hooks/useZipExport')
 vi.mock('../hooks/useRequestZipExport')
@@ -24,6 +26,14 @@ const mutate = vi.fn()
 function givenInvite(state: Partial<ReturnType<typeof useInviteModerator>>) {
     vi.mocked(useInviteModerator).mockReturnValue(
         { mutate, isPending: false, isError: false, error: null, data: undefined, ...state } as unknown as ReturnType<typeof useInviteModerator>,
+    )
+}
+
+const rename = vi.fn()
+
+function givenRename(state: Partial<ReturnType<typeof useRenameEvent>>) {
+    vi.mocked(useRenameEvent).mockReturnValue(
+        { mutate: rename, reset: vi.fn(), isPending: false, isError: false, ...state } as unknown as ReturnType<typeof useRenameEvent>,
     )
 }
 
@@ -73,6 +83,7 @@ function givenZipRequest(state: Partial<ReturnType<typeof useRequestZipExport>>)
 beforeEach(() => {
     vi.clearAllMocks()
     givenInvite({})
+    givenRename({})
     givenZip(null)
     givenZipRequest({})
     vi.stubGlobal('location', { ...window.location, assign })
@@ -287,4 +298,52 @@ test('a moderator does not see the ZIP and never asks for it', () => {
 
     expect(screen.queryByRole('button', { name: 'Generar ZIP' })).toBeNull()
     expect(useZipExport).not.toHaveBeenCalled()
+})
+
+test('as organizer I edit the event name next to the title and accept it', () => {
+    givenEvent(myEvent)
+    rename.mockImplementation((_name: string, options: { onSuccess: () => void }) => options.onSuccess())
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
+    const input = screen.getByLabelText('Nombre del evento') as HTMLInputElement
+    expect(input.value).toBe('Boda Ana y Luis')
+    fireEvent.change(input, { target: { value: 'Boda de Ana' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Aceptar' }))
+
+    expect(useRenameEvent).toHaveBeenCalledWith('1')
+    expect(rename).toHaveBeenCalledWith('Boda de Ana', expect.anything())
+    expect(screen.queryByLabelText('Nombre del evento')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Boda Ana y Luis' })).toBeTruthy()
+})
+
+test('cancelling the name edit shows the title again and saves nothing', () => {
+    givenEvent(myEvent)
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
+    fireEvent.change(screen.getByLabelText('Nombre del evento'), { target: { value: 'Boda de Ana' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(rename).not.toHaveBeenCalled()
+    expect(screen.queryByLabelText('Nombre del evento')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Boda Ana y Luis' })).toBeTruthy()
+})
+
+test('says the name could not be saved', () => {
+    givenEvent(myEvent)
+    givenRename({ isError: true })
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
+
+    expect(screen.getByRole('alert').textContent).toBe('No se pudo guardar el nombre. Intenta de nuevo.')
+})
+
+test('a moderator cannot edit the event name', () => {
+    givenEvent({ ...myEvent, role: 'MODERATOR' })
+
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: 'Editar nombre' })).toBeNull()
 })
