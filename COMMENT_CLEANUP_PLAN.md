@@ -47,25 +47,42 @@ Generated `apps/web/src/api/`, `openapi.yaml`, `db/` (migrations), lockfiles, `m
 
 One subagent per module; verify, review diff, commit `refactor(<module>): ...`, tick here.
 
-- [ ] `apps/api` main
-- [ ] `apps/api` test
-- [ ] `apps/web`
-- [ ] `apps/image-processor`
-- [ ] `apps/upload-cleanup`
-- [ ] `apps/zip-export`
-- [ ] `infra/`
-- [ ] `scripts/`
-- [ ] Final report + PR
+- [x] `apps/api` main
+- [x] `apps/api` test
+- [x] `apps/web`
+- [x] `apps/image-processor` (no changes)
+- [x] `apps/upload-cleanup` (no changes)
+- [x] `apps/zip-export`
+- [x] `infra/`
+- [x] `scripts/`
+- [x] Final report + PR
 
 ## Results
 
 | Module | Removed | Kept | Main refactors | Commit |
 |---|---|---|---|---|
+| `apps/api` main | 3 | ~85 | `ERROR_MESSAGE_COLUMN_LENGTH` in `ZipExportService` | `eada91a` |
+| `apps/api` test | 5 (3 relabelled to AAA) | ~50 + all AAA | `GlobalExceptionHandlerTest` uses AAA labels | `87c7f99` |
+| `apps/web` | 7 | ~113 | `PDF_EVENT_NAME_AREA_MM` in `eventQrCode.ts` | `c201940` |
+| `apps/image-processor` | 0 | ~45 | — | — |
+| `apps/upload-cleanup` | 0 | 24 | — | — |
+| `apps/zip-export` | 3 | ~46 | — | `52b39f4` |
+| `infra/` | 25 | ~28 | — | `80243d9` |
+| `scripts/` | 10 (4 shortened) | headers | — | `fcbeea4` |
 
 ## Pending TODOs
 
-None so far.
+None: the codebase had no TODOs.
 
 ## Doubtful, left untouched
 
-None so far.
+| Where | Why |
+|---|---|
+| `apps/upload-cleanup/src/images.ts` `LIMIT 100` | Moving it to a named constant needs a SQL parameter; no test runs the query against Postgres. Reverted. |
+| `// Actor N:` / `// Script:` in Lambda tests | Partly restate mock setup, but a convention shared by the three Lambdas. |
+| Lambda tests have no AAA comments | CLAUDE.md requires AAA for API tests only; adding them is out of scope. |
+| `apps/api` `application.properties` `#DB`/`#AWS`/`#Security` | Section headers; `#DB` also holds the Cognito properties. |
+| `CognitoSettingsTest.java:10` `// API-17` | Not a known ID format (RF/RN/RNF/#issue). |
+| `apps/web` "Private page: RequireAuth guarantees..." (3 pages) | Half restates the routes, but tells the reader the page is protected. |
+| `apps/web` gateway-error fallback comment ×4 | Valid why; removing the repetition needs a shared helper. |
+| `infra/environments/dev/data/.terraform` | Local provider symlink breaks `init` in place; validated with a scratch `TF_DATA_DIR`. |
