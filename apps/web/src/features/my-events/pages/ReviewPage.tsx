@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useReviewImages } from '../hooks/useReviewImages'
 import { useDownloadImage } from '../hooks/useDownloadImage'
 import { useSetImageHidden } from '../hooks/useSetImageHidden'
 import { useDeleteImage } from '../hooks/useDeleteImage'
+import { PhotoViewer } from '../components/PhotoViewer'
 
 // Private page: RequireAuth guarantees there is a session here.
 // The review: every photo of the event, hidden ones included (RF-ORG-10, RF-MOD-02).
@@ -12,6 +14,19 @@ export default function ReviewPage() {
     const event = useMyEvent(id)
     const photos = useReviewImages(id)
     const items = photos.data?.pages.flatMap((page) => page.items) ?? []
+    // Only processed photos have an original to show; the viewer moves among them.
+    const viewable = items.filter((photo) => photo.thumbnailUrl)
+    const [openPhotoId, setOpenPhotoId] = useState<string | null>(null)
+    const openIndex = viewable.findIndex((photo) => photo.id === openPhotoId)
+    const { hasNextPage, isFetchingNextPage, fetchNextPage } = photos
+    const atLastLoadedPhoto = openIndex >= 0 && openIndex === viewable.length - 1
+
+    // So the viewer never dead-ends while the event has more photos.
+    useEffect(() => {
+        if (atLastLoadedPhoto && hasNextPage && !isFetchingNextPage) {
+            fetchNextPage()
+        }
+    }, [atLastLoadedPhoto, hasNextPage, isFetchingNextPage, fetchNextPage])
     const downloadImage = useDownloadImage(id)
     // Organizer and moderator alike (RF-ORG-16, RF-ORG-17, RF-MOD-06).
     const setHidden = useSetImageHidden(id)
@@ -46,8 +61,11 @@ export default function ReviewPage() {
                         {items.map((photo, index) => (
                             <li key={photo.id} className="relative aspect-square overflow-hidden rounded bg-gray-200">
                                 {photo.thumbnailUrl ? (
-                                    <img src={photo.thumbnailUrl} alt={`Foto ${index + 1}`} loading="lazy"
-                                         className="h-full w-full object-cover" />
+                                    <button type="button" onClick={() => setOpenPhotoId(photo.id)}
+                                            aria-label={`Ver foto ${index + 1}`} className="h-full w-full">
+                                        <img src={photo.thumbnailUrl} alt={`Foto ${index + 1}`} loading="lazy"
+                                             className="h-full w-full object-cover" />
+                                    </button>
                                 ) : (
                                     <span className="flex h-full items-center justify-center p-1 text-center text-xs text-gray-600">
                                         Procesando foto
@@ -86,6 +104,12 @@ export default function ReviewPage() {
                             </li>
                         ))}
                     </ul>
+
+                    {openIndex >= 0 && (
+                        <PhotoViewer eventId={id} photos={viewable} index={openIndex}
+                                     onIndexChange={(index) => setOpenPhotoId(viewable[index].id)}
+                                     onClose={() => setOpenPhotoId(null)} />
+                    )}
 
                     {photos.hasNextPage && (
                         <button type="button" onClick={() => photos.fetchNextPage()} disabled={photos.isFetchingNextPage}
