@@ -8,8 +8,8 @@ import { PhotoViewer } from './PhotoViewer'
 type Props = { eventId: string, isOrganizer: boolean }
 
 // The review's All tab: every photo of the event, hidden ones included (RF-ORG-10, RF-MOD-02).
-export function ReviewAllPhotos({ eventId: id, isOrganizer }: Props) {
-    const photos = useReviewImages(id)
+export function ReviewAllPhotos({ eventId, isOrganizer }: Props) {
+    const photos = useReviewImages(eventId)
     const items = photos.data?.pages.flatMap((page) => page.items) ?? []
     // Only processed photos have an original to show; the viewer moves among them.
     const viewable = items.filter((photo) => photo.thumbnailUrl)
@@ -24,10 +24,10 @@ export function ReviewAllPhotos({ eventId: id, isOrganizer }: Props) {
             fetchNextPage()
         }
     }, [atLastLoadedPhoto, hasNextPage, isFetchingNextPage, fetchNextPage])
-    const downloadImage = useDownloadImage(id)
+    const downloadImage = useDownloadImage(eventId)
     // Organizer and moderator alike (RF-ORG-16, RF-ORG-17, RF-MOD-06).
-    const setHidden = useSetImageHidden(id)
-    const deletePhoto = useDeleteImage(id)
+    const setHidden = useSetImageHidden(eventId)
+    const deletePhoto = useDeleteImage(eventId)
 
     return (
         <>
@@ -87,7 +87,7 @@ export function ReviewAllPhotos({ eventId: id, isOrganizer }: Props) {
             </ul>
 
             {openIndex >= 0 && (
-                <PhotoViewer eventId={id} photos={viewable} index={openIndex}
+                <PhotoViewer eventId={eventId} photos={viewable} index={openIndex}
                              onIndexChange={(index) => setOpenPhotoId(viewable[index].id)}
                              onClose={() => setOpenPhotoId(null)} />
             )}

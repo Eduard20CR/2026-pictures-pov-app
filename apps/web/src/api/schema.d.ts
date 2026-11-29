@@ -482,7 +482,7 @@ export interface components {
         EventGuestResponse: {
             /**
              * Format: uuid
-             * @description The device's guest id; two devices with the same name are two guests
+             * @description Identifies the device the guest uploaded from
              */
             guestId: string;
             /** @description Name the device gave; null if none */
