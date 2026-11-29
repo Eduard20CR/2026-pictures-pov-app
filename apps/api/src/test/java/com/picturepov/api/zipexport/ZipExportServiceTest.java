@@ -349,7 +349,6 @@ class ZipExportServiceTest {
                 ImageFixtures.photoLinkSigner(), DOWNLOAD_URL_TTL, DAILY_LIMIT);
     }
 
-    /** Runs the service's transaction callbacks with no database behind them. */
     private static class NoDatabaseTransactions extends AbstractPlatformTransactionManager {
         @Override protected Object doGetTransaction() { return new Object(); }
         @Override protected void doBegin(Object transaction, TransactionDefinition definition) {}

@@ -15,14 +15,10 @@ locals {
   }
 }
 
-# GITHUB PROVIDES
-
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
 }
-
-# DEV
 
 data "aws_iam_policy_document" "github_trust_dev" {
   for_each = local.dev_deploy_workflows

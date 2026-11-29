@@ -25,21 +25,21 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void malformedJsonReturns400WithCode() throws Exception {
-        // run
+        // Arrange
         var request = post("/events/any-code/uploads")
                 .requestAttr(GuestIdFilter.ATTRIBUTE, UUID.randomUUID())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{ \"contentType\": ");
 
-        // run
+        // Act & Assert
         mockMvc.perform(request)
-                // check
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST_BODY"));
     }
 
     @Test
     void badQueryParameterReturnsProblemWithCode() throws Exception {
+        // Act & Assert
         mockMvc.perform(get("/admin/events").param("page", "abc")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_admins"))))
                 .andExpect(status().isBadRequest())

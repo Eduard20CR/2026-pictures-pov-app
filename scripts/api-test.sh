@@ -5,10 +5,9 @@ set -euo pipefail
 CONTAINER=pov-db
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-# Stop the container when the script exits, even if tests fail
+# Stop the container even if tests fail.
 trap 'docker stop "$CONTAINER" >/dev/null' EXIT
 
-# 1. Start Postgres (reuse the container if it already exists)
 if docker ps -a --format '{{.Names}}' | grep -qx "$CONTAINER"; then
   docker start "$CONTAINER" >/dev/null
 else
@@ -17,14 +16,12 @@ else
     postgres:17-alpine >/dev/null
 fi
 
-# 2. Wait until Postgres accepts connections
 until docker exec "$CONTAINER" pg_isready -U app >/dev/null 2>&1; do sleep 1; done
 
-# 3. Same variables as the workflow's env:
+# Same variables as the workflow's env.
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/picturepov
 export SPRING_DATASOURCE_USERNAME=app
 export SPRING_DATASOURCE_PASSWORD=app
 
-# 4. Run the tests
 cd "$REPO_ROOT/apps/api"
 ./mvnw -B verify

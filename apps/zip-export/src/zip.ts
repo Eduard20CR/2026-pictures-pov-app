@@ -22,12 +22,12 @@ export async function removeZip(bucket: string, key: string): Promise<void> {
   await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
 }
 
-// Builds one ZIP of the originals and stores it in S3. Bytes flow S3 → ZIP → S3 while it runs,
-// so memory holds only a few MB, whatever the event's size. Returns the ZIP size in bytes.
+// Bytes flow S3 → ZIP → S3 while it runs, so memory holds only a few MB, whatever the event's size.
+// Returns the ZIP size in bytes.
 export async function writeZip(bucket: string, key: string, originals: Original[]): Promise<number> {
   // Photos are already compressed: entries are stored as they are.
   const zip = new ZipArchive({ store: true });
-  // Uploads, in parts, whatever the ZIP produces. Started first: it reads the ZIP while it is written.
+  // Started first: the upload reads the ZIP while it is written.
   // Upload accepts only Node's own streams; archiver builds on the readable-stream package, so the
   // ZIP passes through an empty Node stream on its way.
   const upload = new Upload({
@@ -45,7 +45,7 @@ export async function writeZip(bucket: string, key: string, originals: Original[
       zip.append(photo, { name: fileName(original) });
       await unlessFailed(once(zip, "entry"));
     }
-    await unlessFailed(zip.finalize()); // Writes the ZIP's table of contents.
+    await unlessFailed(zip.finalize());
     await unlessFailed(uploaded);
   } catch (error) {
     // Cancel the upload, so S3 keeps no parts of a broken ZIP.

@@ -16,7 +16,6 @@ public class InMemoryGuestLimits extends GuestLimitRepository {
         super(null);
     }
 
-    /** A GuestQuotaService over an empty in-memory guest_limits. */
     public static GuestQuotaService guestQuotaService(GuestEventService guestEventService) {
         return new GuestQuotaService(new InMemoryGuestLimits(), guestEventService);
     }

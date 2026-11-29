@@ -28,7 +28,6 @@ POOL_ID="$1"
 EMAIL="$2"
 GROUP="admins"
 
-# 1. Create the user only if it does not exist yet
 if aws cognito-idp admin-get-user --user-pool-id "$POOL_ID" --username "$EMAIL" >/dev/null 2>&1; then
   echo "User $EMAIL already exists, skipping creation."
 else
@@ -40,7 +39,6 @@ else
   echo "User $EMAIL created. Cognito sent a temporary password by email."
 fi
 
-# 2. Add the user to the admins group
 aws cognito-idp admin-add-user-to-group \
   --user-pool-id "$POOL_ID" \
   --username "$EMAIL" \

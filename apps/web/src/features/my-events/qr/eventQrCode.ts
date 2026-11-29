@@ -4,6 +4,7 @@ import QRCode from 'qrcode'
 
 const QUIET_ZONE = 4 // modules of white margin required by scanners
 const PNG_MODULE_PX = 24
+const PDF_EVENT_NAME_AREA_MM = 45 // room for an event name of up to two lines
 
 // Dark/light modules of the QR code, row by row; both formats are drawn from it.
 export function eventQrMatrix(link: string): boolean[][] {
@@ -43,7 +44,7 @@ export async function downloadEventQrPdf(link: string, eventName: string, fileNa
     const moduleSide = qrSide / matrix.length
     const quietZone = QUIET_ZONE * moduleSide // text stays outside it
     const left = (pageWidth - qrSide) / 2
-    const top = 45 + quietZone // below an event name of up to two lines
+    const top = PDF_EVENT_NAME_AREA_MM + quietZone
 
     doc.setFontSize(24)
     doc.text(eventName, pageWidth / 2, 30, { align: 'center', maxWidth: pageWidth - 40 })
