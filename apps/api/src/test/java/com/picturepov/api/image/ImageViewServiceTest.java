@@ -79,7 +79,7 @@ class ImageViewServiceTest {
 
     /** userId holds the role on eventId; anyone else has no access. */
     private ImageViewService serviceFor(InvitationRole role) {
-        return new ImageViewService(EventFixtures.eventAccess(eventId, userId, role), imageRepository,
+        return new ImageViewService(EventFixtures.eventAccess(eventId, userId, role), new ReadyImages(imageRepository),
                 ImageFixtures.photoLinkSigner(), Duration.ofMinutes(15));
     }
 }

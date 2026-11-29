@@ -1,7 +1,5 @@
 package com.picturepov.api.image;
 
-import com.picturepov.api.common.error.ErrorCode;
-import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.event.EventAccess;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -15,16 +13,16 @@ import java.util.UUID;
 class ImageViewService {
 
     private final EventAccess eventAccess;
-    private final ImageRepository imageRepository;
+    private final ReadyImages readyImages;
     private final PhotoLinkSigner photoLinkSigner;
     private final Duration originalUrlTtl;
 
     ImageViewService(EventAccess eventAccess,
-                     ImageRepository imageRepository,
+                     ReadyImages readyImages,
                      PhotoLinkSigner photoLinkSigner,
                      @Value("${app.photos.original-url-ttl}") Duration originalUrlTtl) { // P-12
         this.eventAccess = eventAccess;
-        this.imageRepository = imageRepository;
+        this.readyImages = readyImages;
         this.photoLinkSigner = photoLinkSigner;
         this.originalUrlTtl = originalUrlTtl;
     }
@@ -33,8 +31,7 @@ class ImageViewService {
     @Transactional(readOnly = true)
     ImageViewResponse viewLink(UUID eventId, UUID imageId, UUID userId) {
         eventAccess.getUserRoleInEvent(eventId, userId);
-        Image image = imageRepository.findByIdAndEventIdAndStatus(imageId, eventId, ImageStatus.READY)
-                .orElseThrow(() -> new NotFoundException(ErrorCode.IMAGE_NOT_FOUND, "Image not found"));
+        Image image = readyImages.require(eventId, imageId);
         return new ImageViewResponse(photoLinkSigner.viewLink(image.getS3Key(), originalUrlTtl));
     }
 }

@@ -92,7 +92,7 @@ class ImageDownloadServiceTest {
 
     /** userId holds the role on eventId; anyone else has no access. */
     private ImageDownloadService serviceFor(InvitationRole role) {
-        return new ImageDownloadService(EventFixtures.eventAccess(eventId, userId, role), imageRepository,
+        return new ImageDownloadService(EventFixtures.eventAccess(eventId, userId, role), new ReadyImages(imageRepository),
                 ImageFixtures.photoLinkSigner(), Duration.ofMinutes(15));
     }
 
