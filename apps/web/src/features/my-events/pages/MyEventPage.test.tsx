@@ -33,7 +33,7 @@ const rename = vi.fn()
 
 function givenRename(state: Partial<ReturnType<typeof useRenameEvent>>) {
     vi.mocked(useRenameEvent).mockReturnValue(
-        { mutate: rename, isPending: false, isError: false, isSuccess: false, ...state } as unknown as ReturnType<typeof useRenameEvent>,
+        { mutate: rename, reset: vi.fn(), isPending: false, isError: false, ...state } as unknown as ReturnType<typeof useRenameEvent>,
     )
 }
 
@@ -300,26 +300,34 @@ test('a moderator does not see the ZIP and never asks for it', () => {
     expect(useZipExport).not.toHaveBeenCalled()
 })
 
-test('as organizer I save a new event name', () => {
+test('as organizer I edit the event name next to the title and accept it', () => {
     givenEvent(myEvent)
+    rename.mockImplementation((_name: string, options: { onSuccess: () => void }) => options.onSuccess())
 
     renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
     const input = screen.getByLabelText('Nombre del evento') as HTMLInputElement
     expect(input.value).toBe('Boda Ana y Luis')
     fireEvent.change(input, { target: { value: 'Boda de Ana' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar nombre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Aceptar' }))
 
     expect(useRenameEvent).toHaveBeenCalledWith('1')
-    expect(rename).toHaveBeenCalledWith('Boda de Ana')
+    expect(rename).toHaveBeenCalledWith('Boda de Ana', expect.anything())
+    expect(screen.queryByLabelText('Nombre del evento')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Boda Ana y Luis' })).toBeTruthy()
 })
 
-test('says the new name was saved', () => {
+test('cancelling the name edit shows the title again and saves nothing', () => {
     givenEvent(myEvent)
-    givenRename({ isSuccess: true })
 
     renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
+    fireEvent.change(screen.getByLabelText('Nombre del evento'), { target: { value: 'Boda de Ana' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
 
-    expect(screen.getByRole('status').textContent).toBe('Nombre guardado.')
+    expect(rename).not.toHaveBeenCalled()
+    expect(screen.queryByLabelText('Nombre del evento')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Boda Ana y Luis' })).toBeTruthy()
 })
 
 test('says the name could not be saved', () => {
@@ -327,14 +335,15 @@ test('says the name could not be saved', () => {
     givenRename({ isError: true })
 
     renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
 
     expect(screen.getByRole('alert').textContent).toBe('No se pudo guardar el nombre. Intenta de nuevo.')
 })
 
-test('a moderator cannot rename the event', () => {
+test('a moderator cannot edit the event name', () => {
     givenEvent({ ...myEvent, role: 'MODERATOR' })
 
     renderPage()
 
-    expect(screen.queryByLabelText('Nombre del evento')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Editar nombre' })).toBeNull()
 })
