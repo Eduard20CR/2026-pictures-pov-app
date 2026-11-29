@@ -3,6 +3,7 @@ package com.picturepov.api.guest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,7 +15,7 @@ class GuestLimitRepository {
         this.jdbc = jdbc;
     }
 
-        boolean tryReserveUploadSlot(UUID eventId, UUID guestId, int limit) {
+    boolean tryReserveUploadSlot(UUID eventId, UUID guestId, int limit) {
         int rows = jdbc.sql("""
                 INSERT INTO guest_limits (id, event_id, guest_id, upload_count)
                 SELECT gen_random_uuid(), :eventId, :guestId, 1
@@ -68,5 +69,21 @@ class GuestLimitRepository {
                 .param("guestId", guestId)
                 .param("name", name)
                 .update();
+    }
+
+    /** One row per device with photos in the event, by name A-Z (case-insensitive), unnamed last. */
+    List<EventGuestResponse> findGuestsWithPhotos(UUID eventId) {
+        return jdbc.sql("""
+                SELECT i.guest_id, g.guest_name, count(*) AS photo_count
+                FROM images i
+                LEFT JOIN guest_limits g ON g.event_id = i.event_id AND g.guest_id = i.guest_id
+                WHERE i.event_id = :eventId
+                GROUP BY i.guest_id, g.guest_name
+                ORDER BY g.guest_name IS NULL, lower(g.guest_name), i.guest_id
+                """)
+                .param("eventId", eventId)
+                .query((rs, row) -> new EventGuestResponse(
+                        rs.getObject("guest_id", UUID.class), rs.getString("guest_name"), rs.getInt("photo_count")))
+                .list();
     }
 }

@@ -228,6 +228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/events/{id}/guests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listGuests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{publicCode}": {
         parameters: {
             query?: never;
@@ -462,6 +478,20 @@ export interface components {
         ImageDownloadResponse: {
             /** @description Temporary signed link to the original file, served as a download (RNF-SEG-05) */
             url: string;
+        };
+        EventGuestResponse: {
+            /**
+             * Format: uuid
+             * @description The device's guest id; two devices with the same name are two guests
+             */
+            guestId: string;
+            /** @description Name the device gave; null if none */
+            name: string | null;
+            /**
+             * Format: int32
+             * @description Photos in the review, hidden ones included
+             */
+            photoCount: number;
         };
         GuestEventResponse: {
             publicCode: string;
@@ -1634,6 +1664,55 @@ export interface operations {
                 };
             };
             /** @description No Accepted invitation to the event, it does not exist or was deleted, or the photo is not the event's or is still processing */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    listGuests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One entry per device with photos in the review, by name A-Z, unnamed last. No photo links */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventGuestResponse"][];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;

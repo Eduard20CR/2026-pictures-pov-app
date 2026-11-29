@@ -8,9 +8,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.picturepov.api.TestData;
+
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
 @Transactional
@@ -78,5 +82,35 @@ public class GuestLimitRepositoryTest {
 
         // Act + Assert
         assertThat(sut.findGuestName(eventId, guestId)).isEmpty();
+    }
+
+    @Test
+    void listsOneGroupPerDeviceWithPhotosSortedByNameUnnamedLast() {
+        // Arrange
+        TestData data = new TestData(jdbc);
+        UUID pedro = UUID.randomUUID();
+        UUID otherPedro = UUID.randomUUID();
+        UUID ana = UUID.randomUUID();
+        UUID unnamed = UUID.randomUUID();
+        UUID withoutPhotos = UUID.randomUUID();
+        sut.saveGuestName(eventId, pedro, "pedro");
+        sut.saveGuestName(eventId, otherPedro, "pedro");
+        sut.saveGuestName(eventId, ana, "Ana");
+        sut.saveGuestName(eventId, withoutPhotos, "Beto");
+        data.photoBy(eventId, pedro, false);
+        data.photoBy(eventId, pedro, true);
+        data.photoBy(eventId, otherPedro, false);
+        data.photoBy(eventId, ana, false);
+        data.photoBy(eventId, unnamed, false);
+        data.photoBy(data.event(), ana, false);
+
+        // Act
+        List<EventGuestResponse> guests = sut.findGuestsWithPhotos(eventId);
+
+        // Assert
+        assertThat(guests).extracting(EventGuestResponse::name)
+                .containsExactly("Ana", "pedro", "pedro", null);
+        assertThat(guests).extracting(EventGuestResponse::guestId, EventGuestResponse::photoCount)
+                .containsExactlyInAnyOrder(tuple(ana, 1), tuple(pedro, 2), tuple(otherPedro, 1), tuple(unnamed, 1));
     }
 }

@@ -6,3 +6,4 @@ export type PendingInvitation = components['schemas']['PendingInvitationResponse
 export type ReviewImage = components['schemas']['ReviewImageResponse']
 export type ReviewImagePage = components['schemas']['ReviewImagePage']
 export type ZipExport = components['schemas']['ZipExportResponse']
+export type EventGuest = components['schemas']['EventGuestResponse']

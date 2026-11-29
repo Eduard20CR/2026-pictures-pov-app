@@ -920,6 +920,47 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /me/events/{id}/guests:
+    get:
+      tags:
+      - event-guests-controller
+      operationId: listGuests
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "One entry per device with photos in the review, by name A-Z,\
+            \ unnamed last. No photo links"
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventGuestResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "No Accepted invitation to the event, or it does not exist\
+            \ or was deleted"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /events/{publicCode}:
     get:
       tags:
@@ -1421,6 +1462,27 @@ components:
             \ (RNF-SEG-05)"
       required:
       - url
+    EventGuestResponse:
+      type: object
+      properties:
+        guestId:
+          type: string
+          format: uuid
+          description: The device's guest id; two devices with the same name are two
+            guests
+        name:
+          type:
+          - string
+          - "null"
+          description: Name the device gave; null if none
+        photoCount:
+          type: integer
+          format: int32
+          description: "Photos in the review, hidden ones included"
+      required:
+      - guestId
+      - name
+      - photoCount
     GuestEventResponse:
       type: object
       properties:
