@@ -4,9 +4,9 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.6 |
+| Version | 1.7 |
 | Status | Ready |
-| Date | 2026-11-24 |
+| Date | 2026-11-29 |
 | Owner | Oscar |
 
 ## Change history
@@ -29,6 +29,7 @@
 | 1.4 | 2026-11-24 | Guests only upload photos: they no longer view or delete the photos they uploaded. Retired RF-INV-08 and RF-INV-13. Updated sections 1.1, 8 and 10. |
 | 1.5 | 2026-11-24 | Added P-13, validity of a thumbnail view link; RN-08 cites it. |
 | 1.6 | 2026-11-29 | RN-07: a deleted photo's original, thumbnail and record are removed at once; P-04 applies only to a deleted event's files. |
+| 1.7 | 2026-11-29 | Retired P-03: an event has no total photo limit, only the per-device limit (RN-01). |
 
 ---
 
@@ -68,7 +69,7 @@ Identifier format `RN-<NN>`, never reused.
 
 | ID | Rule |
 |---|---|
-| RN-01 | A device can upload at most the event's per-device photo limit (P-01 by default), and an event at most P-03 photos in total. |
+| RN-01 | A device can upload at most the event's per-device photo limit (P-01 by default). There is no per-event total. |
 | RN-02 | A device is identified only by a cookie; it is not a verified identity. |
 | RN-03 | Hiding or deleting a photo does not restore quota. A rejected or abandoned upload does ([ADR 0021](adr/0021-rejected-upload-returns-quota.md)). |
 | RN-04 | A user accesses an event only through an *Accepted* invitation whose email matches their verified email. Each email maps to one account. |
@@ -87,7 +88,7 @@ Identifier format `P-<NN>`, never reused.
 |---|---|---|
 | P-01 | Default per-device photo limit | 10 photos |
 | P-02 | Maximum file size | 20 MB |
-| P-03 | Maximum photos per event | 2,000 photos |
+| P-03 | *Retired.* | — |
 | P-04 | Grace period before a deleted event's files are physically removed | 7 days |
 | P-05 | Photo retention after the event date | 90 days |
 | P-06 | Lead time of the notice before automatic deletion | 7 days |
