@@ -6,15 +6,13 @@ import MyEventPage from './MyEventPage'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useInviteModerator } from '../hooks/useInviteModerator'
 import { useRenameEvent } from '../hooks/useRenameEvent'
-import type { MyEvent } from '../types'
+import type { Invitation, MyEvent, ZipExport } from '../types'
 import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
 import { useZipExport } from '../hooks/useZipExport'
 import { useRequestZipExport } from '../hooks/useRequestZipExport'
-import type { ZipExport } from '../types'
 import { ApiError } from '../../../api/ApiError'
 import { useModerators } from '../hooks/useModerators'
 import { useRemoveModerator } from '../hooks/useRemoveModerator'
-import type { Invitation } from '../types'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useInviteModerator')

@@ -40,9 +40,13 @@ export default function MyEventPage() {
                         <CopyEventLinkButton publicCode={event.data.publicCode} />
                         <DownloadEventQrButtons publicCode={event.data.publicCode} eventName={event.data.name} />
                     </div>
-                    {event.data.role === 'OWNER' && <EventZipExport eventId={event.data.id} />}
-                    {event.data.role === 'OWNER' && <InviteModeratorForm eventId={event.data.id} />}
-                    {event.data.role === 'OWNER' && <EventModerators eventId={event.data.id} />}
+                    {event.data.role === 'OWNER' && (
+                        <>
+                            <EventZipExport eventId={event.data.id} />
+                            <InviteModeratorForm eventId={event.data.id} />
+                            <EventModerators eventId={event.data.id} />
+                        </>
+                    )}
                 </>
             )}
         </main>
