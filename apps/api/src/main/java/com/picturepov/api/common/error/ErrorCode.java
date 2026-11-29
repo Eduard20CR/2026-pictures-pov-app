@@ -24,7 +24,6 @@ public enum ErrorCode {
     UNSUPPORTED_MEDIA_TYPE,
     INTERNAL_ERROR;
 
-    /** The generic code for an HTTP status. */
     public static ErrorCode forStatus(int status) {
         return switch (status) {
             case 401 -> UNAUTHENTICATED;

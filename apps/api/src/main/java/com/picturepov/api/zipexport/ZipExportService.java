@@ -22,6 +22,8 @@ import java.util.UUID;
 @Service
 class ZipExportService {
 
+    private static final int ERROR_MESSAGE_COLUMN_LENGTH = 1000;
+
     private final EventAccess eventAccess;
     private final ZipExportRepository zipExportRepository;
     private final ZipExportQueue queue;
@@ -88,10 +90,9 @@ class ZipExportService {
         }
     }
 
-    /** Fits zip_exports.error_message. */
     private static String reason(RuntimeException e) {
         String reason = "Not queued: " + e.getMessage();
-        return reason.length() > 1000 ? reason.substring(0, 1000) : reason;
+        return reason.length() > ERROR_MESSAGE_COLUMN_LENGTH ? reason.substring(0, ERROR_MESSAGE_COLUMN_LENGTH) : reason;
     }
 
     @Transactional(readOnly = true)
