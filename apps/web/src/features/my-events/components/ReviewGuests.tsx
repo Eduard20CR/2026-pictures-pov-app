@@ -1,10 +1,24 @@
+import { useState } from 'react'
 import { useEventGuests } from '../hooks/useEventGuests'
+import { ReviewPhotos } from './ReviewPhotos'
 
-type Props = { eventId: string }
+type Props = { eventId: string, isOrganizer: boolean }
 
-// The review's By guest tab: one group per device, names and counts only, so no photo loads (RF-ORG-12, RF-MOD-03).
-export function ReviewGuests({ eventId }: Props) {
+// The review's By guest tab: one group per device, names and counts only (RF-ORG-12, RF-MOD-03).
+// A group loads its photos only once expanded, so opening the tab loads none.
+export function ReviewGuests({ eventId, isOrganizer }: Props) {
     const guests = useEventGuests(eventId)
+    const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
+
+    function toggle(guestId: string) {
+        setExpanded((current) => {
+            const next = new Set(current)
+            if (!next.delete(guestId)) {
+                next.add(guestId)
+            }
+            return next
+        })
+    }
 
     return (
         <>
@@ -13,13 +27,24 @@ export function ReviewGuests({ eventId }: Props) {
             {guests.data?.length === 0 && <p>Este evento aún no tiene fotos.</p>}
 
             <ul className="flex flex-col gap-2">
-                {guests.data?.map((guest) => (
-                    <li key={guest.guestId} className="rounded border p-3">
-                        <h2 className="font-semibold">
-                            {guest.name ?? 'Invitado desconocido'} · {guest.photoCount} {guest.photoCount === 1 ? 'foto' : 'fotos'}
-                        </h2>
-                    </li>
-                ))}
+                {guests.data?.map((guest) => {
+                    const name = guest.name ?? 'Invitado desconocido'
+                    const isExpanded = expanded.has(guest.guestId)
+                    return (
+                        <li key={guest.guestId} className="flex flex-col gap-2 rounded border p-3">
+                            <h2 className="font-semibold">
+                                <button type="button" aria-expanded={isExpanded} onClick={() => toggle(guest.guestId)}
+                                        className="w-full text-left">
+                                    {name} · {guest.photoCount} {guest.photoCount === 1 ? 'foto' : 'fotos'}
+                                </button>
+                            </h2>
+                            {isExpanded && (
+                                <ReviewPhotos eventId={eventId} isOrganizer={isOrganizer} label={`Fotos de ${name}`}
+                                              guestId={guest.guestId} />
+                            )}
+                        </li>
+                    )
+                })}
             </ul>
         </>
     )

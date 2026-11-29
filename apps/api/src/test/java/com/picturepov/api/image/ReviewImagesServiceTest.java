@@ -42,7 +42,7 @@ class ReviewImagesServiceTest {
         when(imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, Limit.of(31))).thenReturn(List.of(photo));
 
         // Act
-        ReviewImagePage page = sut.listImages(eventId, userId, 30, null);
+        ReviewImagePage page = sut.listImages(eventId, userId, 30, null, null);
 
         // Assert
         assertThat(page.items()).hasSize(1);
@@ -65,7 +65,7 @@ class ReviewImagesServiceTest {
         when(imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, Limit.of(31))).thenReturn(List.of(hidden, visible));
 
         // Act
-        ReviewImagePage page = sut.listImages(eventId, userId, 30, null);
+        ReviewImagePage page = sut.listImages(eventId, userId, 30, null, null);
 
         // Assert
         assertThat(page.items()).extracting(ReviewImageResponse::id, ReviewImageResponse::hidden)
@@ -82,7 +82,7 @@ class ReviewImagesServiceTest {
         when(imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, Limit.of(31))).thenReturn(List.of(processing));
 
         // Act
-        ReviewImagePage page = sut.listImages(eventId, userId, 30, null);
+        ReviewImagePage page = sut.listImages(eventId, userId, 30, null, null);
 
         // Assert
         assertThat(page.items().getFirst().thumbnailUrl()).isNull();
@@ -97,10 +97,10 @@ class ReviewImagesServiceTest {
         Image third = ImageFixtures.readyPhoto(eventId, NOON.minusSeconds(120));
         when(imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, Limit.of(3))).thenReturn(List.of(first, second, third));
         when(imageRepository.findPageAfter(eventId, second.getCreatedAt(), second.getId(), Limit.of(3))).thenReturn(List.of(third));
-        ReviewImagePage firstPage = sut.listImages(eventId, userId, 2, null);
+        ReviewImagePage firstPage = sut.listImages(eventId, userId, 2, null, null);
 
         // Act
-        ReviewImagePage nextPage = sut.listImages(eventId, userId, 2, firstPage.nextCursor());
+        ReviewImagePage nextPage = sut.listImages(eventId, userId, 2, firstPage.nextCursor(), null);
 
         // Assert
         assertThat(firstPage.items()).extracting(ReviewImageResponse::id).containsExactly(first.getId(), second.getId());
@@ -116,7 +116,7 @@ class ReviewImagesServiceTest {
         when(imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, Limit.of(3))).thenReturn(photos);
 
         // Act
-        ReviewImagePage page = sut.listImages(eventId, userId, 2, null);
+        ReviewImagePage page = sut.listImages(eventId, userId, 2, null, null);
 
         // Assert
         assertThat(page.items()).hasSize(2);
@@ -129,7 +129,7 @@ class ReviewImagesServiceTest {
         ReviewImagesService sut = serviceFor(InvitationRole.OWNER);
 
         // Act
-        Throwable thrown = catchThrowable(() -> sut.listImages(eventId, userId, 30, "not-a-cursor"));
+        Throwable thrown = catchThrowable(() -> sut.listImages(eventId, userId, 30, "not-a-cursor", null));
 
         // Assert
         assertThat(thrown).isInstanceOf(BadRequestException.class)
@@ -142,11 +142,32 @@ class ReviewImagesServiceTest {
         ReviewImagesService sut = serviceFor(InvitationRole.OWNER);
 
         // Act
-        Throwable thrown = catchThrowable(() -> sut.listImages(eventId, UUID.randomUUID(), 30, null));
+        Throwable thrown = catchThrowable(() -> sut.listImages(eventId, UUID.randomUUID(), 30, null, null));
 
         // Assert
         assertThat(thrown).isInstanceOf(NotFoundException.class)
                 .extracting("code").isEqualTo(ErrorCode.EVENT_NOT_FOUND);
+    }
+
+    @ParameterizedTest
+    @EnumSource(InvitationRole.class)
+    void aGuestsPhotosArePagedWithinThatDevice(InvitationRole role) {
+        // Arrange
+        ReviewImagesService sut = serviceFor(role);
+        UUID guestId = UUID.randomUUID();
+        Image first = ImageFixtures.readyPhoto(eventId, NOON);
+        Image second = ImageFixtures.readyPhoto(eventId, NOON.minusSeconds(60));
+        when(imageRepository.findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(eventId, guestId, Limit.of(2))).thenReturn(List.of(first, second));
+        when(imageRepository.findGuestPageAfter(eventId, guestId, first.getCreatedAt(), first.getId(), Limit.of(2))).thenReturn(List.of(second));
+        ReviewImagePage firstPage = sut.listImages(eventId, userId, 1, null, guestId);
+
+        // Act
+        ReviewImagePage nextPage = sut.listImages(eventId, userId, 1, firstPage.nextCursor(), guestId);
+
+        // Assert
+        assertThat(firstPage.items()).extracting(ReviewImageResponse::id).containsExactly(first.getId());
+        assertThat(nextPage.items()).extracting(ReviewImageResponse::id).containsExactly(second.getId());
+        assertThat(nextPage.nextCursor()).isNull();
     }
 
     /** userId holds the role on eventId; anyone else has no access. */

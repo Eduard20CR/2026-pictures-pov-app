@@ -29,17 +29,24 @@ class ReviewImagesService {
         this.thumbnailUrlTtl = thumbnailUrlTtl;
     }
 
-    /** cursor is null for the first page. */
+    /** cursor is null for the first page; guestId null for every device, else that device's photos only (RF-ORG-12). */
     @Transactional(readOnly = true)
-    ReviewImagePage listImages(UUID eventId, UUID userId, int limit, String cursor) {
+    ReviewImagePage listImages(UUID eventId, UUID userId, int limit, String cursor, UUID guestId) {
         ImageCursor after = cursor == null ? null : ImageCursor.decode(cursor);
         eventAccess.getUserRoleInEvent(eventId, userId);
 
         // One extra row says whether another page follows.
         Limit fetch = Limit.of(limit + 1);
-        List<Image> images = after == null
-                ? imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, fetch)
-                : imageRepository.findPageAfter(eventId, after.createdAt(), after.id(), fetch);
+        List<Image> images;
+        if (guestId == null) {
+            images = after == null
+                    ? imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, fetch)
+                    : imageRepository.findPageAfter(eventId, after.createdAt(), after.id(), fetch);
+        } else {
+            images = after == null
+                    ? imageRepository.findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(eventId, guestId, fetch)
+                    : imageRepository.findGuestPageAfter(eventId, guestId, after.createdAt(), after.id(), fetch);
+        }
 
         List<Image> page = images.subList(0, Math.min(limit, images.size()));
         String nextCursor = images.size() > limit ? ImageCursor.after(page.getLast()).encode() : null;

@@ -106,6 +106,37 @@ class ImageRepositoryTest {
         assertThat(page).extracting(Image::getId).containsExactly(newest);
     }
 
+    @Test
+    void aGuestsFirstPageIsOnlyThatDevicesPhotosNewestFirst() {
+        // Arrange
+        UUID guest = UUID.randomUUID();
+        UUID older = data.photo(event, guest, "2099-01-01T09:00:00Z", "READY");
+        UUID newer = data.photo(event, guest, "2099-01-01T10:00:00Z", "PENDING");
+        data.photo(event, "2099-01-01T11:00:00Z", "READY");
+        data.photo(data.event(), guest, "2099-01-01T11:00:00Z", "READY");
+
+        // Act
+        List<Image> page = sut.findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(event, guest, Limit.of(10));
+
+        // Assert
+        assertThat(page).extracting(Image::getId).containsExactly(newer, older);
+    }
+
+    @Test
+    void aGuestsPageAfterACursorContinuesWithThatDevicesPhotosOnly() {
+        // Arrange
+        UUID guest = UUID.randomUUID();
+        UUID oldest = data.photo(event, guest, "2099-01-01T08:00:00Z", "READY");
+        UUID cursor = data.photo(event, guest, "2099-01-01T10:00:00Z", "READY");
+        data.photo(event, "2099-01-01T09:00:00Z", "READY");
+
+        // Act
+        List<Image> page = sut.findGuestPageAfter(event, guest, Instant.parse("2099-01-01T10:00:00Z"), cursor, Limit.of(10));
+
+        // Assert
+        assertThat(page).extracting(Image::getId).containsExactly(oldest);
+    }
+
     /** Same instant: the larger id comes first, as Postgres orders uuids. */
     private static List<UUID> newestFirst(UUID... sameInstant) {
         return Stream.of(sameInstant).sorted(Comparator.comparing(UUID::toString).reversed()).toList();

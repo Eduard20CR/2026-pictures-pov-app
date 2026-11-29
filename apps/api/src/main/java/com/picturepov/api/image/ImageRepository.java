@@ -25,4 +25,16 @@ interface ImageRepository extends JpaRepository<Image, UUID> {
             ORDER BY i.createdAt DESC, i.id DESC
             """)
     List<Image> findPageAfter(UUID eventId, Instant createdAt, UUID id, Limit limit);
+
+    /** One device's photos in the event, as {@link #findByEventIdOrderByCreatedAtDescIdDesc} (RF-ORG-12). */
+    List<Image> findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(UUID eventId, UUID guestId, Limit limit);
+
+    /** One device's photos after the cursor (createdAt, id), in the same order. */
+    @Query("""
+            SELECT i FROM Image i
+            WHERE i.eventId = :eventId AND i.guestId = :guestId
+              AND (i.createdAt < :createdAt OR (i.createdAt = :createdAt AND i.id < :id))
+            ORDER BY i.createdAt DESC, i.id DESC
+            """)
+    List<Image> findGuestPageAfter(UUID eventId, UUID guestId, Instant createdAt, UUID id, Limit limit);
 }

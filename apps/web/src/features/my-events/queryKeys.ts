@@ -6,6 +6,7 @@ export const myEventsKeys = {
     list: (userId: string | undefined) => ['my-events', userId],
     event: (userId: string | undefined, eventId: string) => [...myEventsKeys.list(userId), eventId],
     review: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'review'],
+    guestReview: (userId: string | undefined, eventId: string, guestId: string) => [...myEventsKeys.review(userId, eventId), 'guest', guestId],
     guests: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'guests'],
     zipExport: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'zip-export'],
     moderators: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'moderators'],
