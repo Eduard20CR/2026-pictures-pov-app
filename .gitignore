@@ -90,3 +90,5 @@ terraform.rc
 
 # env
 *.env
+# Node: dependencies and caches (apps/node_modules/.vitest-cache, #316)
+node_modules/
