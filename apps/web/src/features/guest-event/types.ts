@@ -14,3 +14,4 @@ export type UploadItem = {
 }
 
 export type GuestName = components['schemas']['GuestNameResponse']
+export type GuestBan = components['schemas']['GuestBanResponse']

@@ -4,6 +4,7 @@ import { createPresignedUpload } from '../api/createPresignedUpload'
 import { uploadPhotoToS3 } from '../api/uploadPhotoToS3'
 import { useQueryClient } from '@tanstack/react-query'
 import { UploadError } from '../api/UploadError';
+import { guestBanKey } from './useGuestBan'
 
 export function useUploadQueue(publicCode: string) {
     const queryClient = useQueryClient()
@@ -41,6 +42,10 @@ export function useUploadQueue(publicCode: string) {
         } catch (reason) {
             const code = reason instanceof UploadError ? reason.code : 'UNKNOWN'
             updateItem(item.id, { status: 'error', error: code })
+            if (code === 'GUEST_BANNED') {
+                // Banned after the page loaded: the page now shows the ban.
+                queryClient.invalidateQueries({ queryKey: guestBanKey(publicCode) })
+            }
         } finally {
             queryClient.invalidateQueries({ queryKey: ['events', publicCode, 'quota'] })
         }
