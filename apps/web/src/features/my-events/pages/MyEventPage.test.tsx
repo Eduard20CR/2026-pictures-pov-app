@@ -6,14 +6,12 @@ import MyEventPage from './MyEventPage'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useInviteModerator } from '../hooks/useInviteModerator'
 import { useRenameEvent } from '../hooks/useRenameEvent'
-import { RenameEventError } from '../api/RenameEventError'
-import { InviteModeratorError } from '../api/InviteModeratorError'
 import type { MyEvent } from '../types'
 import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
 import { useZipExport } from '../hooks/useZipExport'
 import { useRequestZipExport } from '../hooks/useRequestZipExport'
-import { ZipExportError } from '../api/ZipExportError'
 import type { ZipExport } from '../types'
+import { ApiError } from '../../../api/ApiError'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useInviteModerator')
@@ -137,7 +135,7 @@ test('says the invitation is pending once created', () => {
 
 test('says the email already has an invitation', () => {
     givenEvent(myEvent)
-    givenInvite({ isError: true, error: new InviteModeratorError('INVITATION_ALREADY_EXISTS') })
+    givenInvite({ isError: true, error: new ApiError('INVITATION_ALREADY_EXISTS') })
 
     renderPage()
 
@@ -255,7 +253,7 @@ test('a failed ZIP says so and can be requested again', () => {
 
 test('says the event has no photos to put in the ZIP yet', () => {
     givenEvent(myEvent)
-    givenZipRequest({ isError: true, error: new ZipExportError('NO_PHOTOS_TO_EXPORT') })
+    givenZipRequest({ isError: true, error: new ApiError('NO_PHOTOS_TO_EXPORT') })
 
     renderPage()
 
@@ -285,7 +283,7 @@ test('with no generation left today, says to wait until tomorrow and cannot requ
 test('when the server refuses for the daily limit, says to wait until tomorrow', () => {
     givenEvent(myEvent)
     givenZip(availableZip(OLD_LINK))
-    givenZipRequest({ isError: true, error: new ZipExportError('ZIP_LIMIT_REACHED') })
+    givenZipRequest({ isError: true, error: new ApiError('ZIP_LIMIT_REACHED') })
 
     renderPage()
 
@@ -343,7 +341,7 @@ test('says the name could not be saved', () => {
 
 test('says to write a name when the server refuses a blank one', () => {
     givenEvent(myEvent)
-    givenRename({ isError: true, error: new RenameEventError('VALIDATION_FAILED') })
+    givenRename({ isError: true, error: new ApiError('VALIDATION_FAILED') })
 
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))

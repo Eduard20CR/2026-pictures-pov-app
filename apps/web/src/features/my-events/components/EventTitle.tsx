@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
-import { RenameEventError } from '../api/RenameEventError'
 import { useRenameEvent } from '../hooks/useRenameEvent'
+import { ApiError } from '../../../api/ApiError'
 
 const ERROR_MESSAGES: Record<string, string> = {
     VALIDATION_FAILED: 'Escribe un nombre para el evento.',
@@ -11,7 +11,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default function EventTitle({ eventId, name, canEdit }: { eventId: string; name: string; canEdit: boolean }) {
     const [editing, setEditing] = useState(false)
     const renaming = useRenameEvent(eventId)
-    const errorCode = renaming.error instanceof RenameEventError ? renaming.error.code : ''
+    const errorCode = renaming.error instanceof ApiError ? renaming.error.code : ''
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()

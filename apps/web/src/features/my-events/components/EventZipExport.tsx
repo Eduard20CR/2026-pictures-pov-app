@@ -1,6 +1,6 @@
-import { ZipExportError } from '../api/ZipExportError'
 import { useRequestZipExport } from '../hooks/useRequestZipExport'
 import { useZipExport } from '../hooks/useZipExport'
+import { ApiError } from '../../../api/ApiError'
 
 const ERROR_MESSAGES: Record<string, string> = {
     NO_PHOTOS_TO_EXPORT: 'El evento aún no tiene fotos para descargar.',
@@ -17,7 +17,7 @@ export default function EventZipExport({ eventId }: { eventId: string }) {
     const zip = useZipExport(eventId)
     const request = useRequestZipExport(eventId)
 
-    const errorCode = request.error instanceof ZipExportError ? request.error.code : ''
+    const errorCode = request.error instanceof ApiError ? request.error.code : ''
     const status = zip.data?.status
     // null: never requested; undefined: still loading.
     const hasZip = zip.data != null

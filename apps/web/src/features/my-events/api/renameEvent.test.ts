@@ -1,17 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '../../../api/client'
-import type { components } from '../../../api/schema'
+import { failedCall } from '../../../api/failedCall'
 import { renameEvent } from './renameEvent'
 
 vi.mock('../../../api/client', () => ({ api: { PATCH: vi.fn() } }))
 
-type ApiProblem = components['schemas']['ApiProblem']
-
-// Script for api.PATCH: what openapi-fetch returns when the request fails
-function failWith(status: number, error?: Partial<ApiProblem>) {
-    vi.mocked(api.PATCH).mockResolvedValue(
-        { data: undefined, error, response: new Response(null, { status }) } as never,
-    )
+function failWith(status: number, error?: Parameters<typeof failedCall>[1]) {
+    vi.mocked(api.PATCH).mockResolvedValue(failedCall(status, error))
 }
 
 beforeEach(() => vi.resetAllMocks())
