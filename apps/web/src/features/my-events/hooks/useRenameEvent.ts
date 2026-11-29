@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { renameEvent } from '../api/renameEvent'
+import { myEventsKeys } from '../queryKeys'
 
 export function useRenameEvent(eventId: string) {
     const auth = useAuth()
@@ -9,9 +10,9 @@ export function useRenameEvent(eventId: string) {
     return useMutation({
         mutationFn: (name: string) => renameEvent(auth.user?.access_token ?? '', eventId, name),
         onSuccess: (event) => {
-            queryClient.setQueryData(['my-events', auth.user?.profile.sub, eventId], event)
+            queryClient.setQueryData(myEventsKeys.event(auth.user?.profile.sub, eventId), event)
             // The list shows the name too.
-            return queryClient.invalidateQueries({ queryKey: ['my-events', auth.user?.profile.sub], exact: true })
+            return queryClient.invalidateQueries({ queryKey: myEventsKeys.list(auth.user?.profile.sub), exact: true })
         },
     })
 }

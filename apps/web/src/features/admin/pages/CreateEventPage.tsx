@@ -1,6 +1,7 @@
 import { useCreateEvent } from '../hooks/useCreateEvent'
 import { CreateEventError } from '../api/CreateEventError'
 import type { SubmitEvent } from 'react'
+import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
 
 // Admin page: creates an Open event with an OWNER invitation for the organizer's email.
 export default function CreateEventPage() {
@@ -28,7 +29,7 @@ export default function CreateEventPage() {
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
                 <label className="flex flex-col gap-1">
                     Nombre
-                    <input name="name" required maxLength={100} className="rounded border px-3 py-2" />
+                    <input name="name" required maxLength={EVENT_NAME_MAX_LENGTH} className="rounded border px-3 py-2" />
                     {fieldErrors.name && <span role="alert" className="text-sm text-red-600">{fieldErrors.name}</span>}
                 </label>
 

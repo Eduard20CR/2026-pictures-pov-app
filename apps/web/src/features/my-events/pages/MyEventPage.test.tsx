@@ -6,6 +6,7 @@ import MyEventPage from './MyEventPage'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useInviteModerator } from '../hooks/useInviteModerator'
 import { useRenameEvent } from '../hooks/useRenameEvent'
+import { RenameEventError } from '../api/RenameEventError'
 import { InviteModeratorError } from '../api/InviteModeratorError'
 import type { MyEvent } from '../types'
 import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
@@ -33,7 +34,7 @@ const rename = vi.fn()
 
 function givenRename(state: Partial<ReturnType<typeof useRenameEvent>>) {
     vi.mocked(useRenameEvent).mockReturnValue(
-        { mutate: rename, reset: vi.fn(), isPending: false, isError: false, ...state } as unknown as ReturnType<typeof useRenameEvent>,
+        { mutate: rename, reset: vi.fn(), isPending: false, isError: false, error: null, ...state } as unknown as ReturnType<typeof useRenameEvent>,
     )
 }
 
@@ -338,6 +339,16 @@ test('says the name could not be saved', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
 
     expect(screen.getByRole('alert').textContent).toBe('No se pudo guardar el nombre. Intenta de nuevo.')
+})
+
+test('says to write a name when the server refuses a blank one', () => {
+    givenEvent(myEvent)
+    givenRename({ isError: true, error: new RenameEventError('VALIDATION_FAILED') })
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar nombre' }))
+
+    expect(screen.getByRole('alert').textContent).toBe('Escribe un nombre para el evento.')
 })
 
 test('a moderator cannot edit the event name', () => {

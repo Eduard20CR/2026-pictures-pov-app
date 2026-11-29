@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { acceptInvitation } from '../api/acceptInvitation'
+import { myEventsKeys } from '../queryKeys'
 
 export function useAcceptInvitation() {
     const auth = useAuth()
@@ -12,7 +13,7 @@ export function useAcceptInvitation() {
         // Also on error: a removed invitation leaves the list, and the user sees the current state.
         onSettled: () => Promise.all([
             queryClient.invalidateQueries({ queryKey: ['my-invitations', sub] }),
-            queryClient.invalidateQueries({ queryKey: ['my-events', sub] }),
+            queryClient.invalidateQueries({ queryKey: myEventsKeys.list(sub) }),
         ]),
     })
 }
