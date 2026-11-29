@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import CreateEventPage from './CreateEventPage'
-import { CreateEventError } from '../api/CreateEventError'
 import { useCreateEvent } from '../hooks/useCreateEvent'
+import { ApiError } from '../../../api/ApiError'
 
 vi.mock('../hooks/useCreateEvent')
 
@@ -35,7 +35,7 @@ test('sends the form values when the admin submits', () => {
 })
 
 test('shows the error next to each invalid field', () => {
-    mockCreateEvent({ isError: true, error: new CreateEventError('VALIDATION_FAILED', { name: 'must not be blank' }) })
+    mockCreateEvent({ isError: true, error: new ApiError('VALIDATION_FAILED', { name: 'must not be blank' }) })
 
     render(<CreateEventPage />)
 

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { requestZipExport } from '../api/requestZipExport'
-import { zipExportQueryKey } from './useZipExport'
+import { myEventsKeys } from '../queryKeys'
 
 export function useRequestZipExport(eventId: string) {
     const auth = useAuth()
@@ -10,6 +10,6 @@ export function useRequestZipExport(eventId: string) {
     return useMutation({
         mutationFn: () => requestZipExport(auth.user?.access_token ?? '', eventId),
         // Shows the ZIP in progress at once; useZipExport then polls until it ends.
-        onSuccess: (zip) => queryClient.setQueryData(zipExportQueryKey(auth.user?.profile.sub, eventId), zip),
+        onSuccess: (zip) => queryClient.setQueryData(myEventsKeys.zipExport(auth.user?.profile.sub, eventId), zip),
     })
 }

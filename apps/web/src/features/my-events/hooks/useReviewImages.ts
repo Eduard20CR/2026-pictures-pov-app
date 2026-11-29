@@ -1,6 +1,7 @@
 import { skipToken, useInfiniteQuery } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { listReviewImages } from '../api/listReviewImages'
+import { myEventsKeys } from '../queryKeys'
 
 // Signed thumbnail links expire (P-13): drop pages well before that.
 const PAGE_LIFETIME_MS = 5 * 60 * 1000
@@ -10,8 +11,7 @@ export function useReviewImages(eventId: string) {
     const accessToken = auth.user?.access_token
 
     return useInfiniteQuery({
-        // Keyed by user, so one user's cached photos are never shown to another.
-        queryKey: ['my-events', auth.user?.profile.sub, eventId, 'review'],
+        queryKey: myEventsKeys.review(auth.user?.profile.sub, eventId),
         queryFn: accessToken ? ({ pageParam }) => listReviewImages(accessToken, eventId, pageParam) : skipToken,
         initialPageParam: null as string | null,
         getNextPageParam: (lastPage) => lastPage.nextCursor,

@@ -1,6 +1,6 @@
 import type { SubmitEvent } from 'react'
-import { InviteModeratorError } from '../api/InviteModeratorError'
 import { useInviteModerator } from '../hooks/useInviteModerator'
+import { ApiError } from '../../../api/ApiError'
 
 const ERROR_MESSAGES: Record<string, string> = {
     INVITATION_ALREADY_EXISTS: 'Ese correo ya tiene una invitación a este evento.',
@@ -11,7 +11,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default function InviteModeratorForm({ eventId }: { eventId: string }) {
     const invite = useInviteModerator(eventId)
 
-    const errorCode = invite.error instanceof InviteModeratorError ? invite.error.code : ''
+    const errorCode = invite.error instanceof ApiError ? invite.error.code : ''
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()

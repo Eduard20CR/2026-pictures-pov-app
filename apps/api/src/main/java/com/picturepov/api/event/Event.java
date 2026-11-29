@@ -41,6 +41,8 @@ public class Event {
 
     protected Event() {}
 
+    public static final int NAME_MAX_LENGTH = 100;
+
     private static final String DEFAULT_COLOR = "#000000";
     private static final int DEFAULT_IMAGES_PER_USER = 10;
 

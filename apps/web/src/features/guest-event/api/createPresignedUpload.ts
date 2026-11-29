@@ -1,3 +1,4 @@
+import { toApiError } from '../../../api/ApiError'
 import { api } from '../../../api/client'
 import type { PresignedUpload } from '../types'
 import { UploadError } from './UploadError'
@@ -9,8 +10,7 @@ export async function createPresignedUpload(publicCode: string, file: File): Pro
     })
 
     if (!response.ok || !data) {
-        // A body from outside the API (e.g. a gateway error) has no code: fall back to the status
-        throw new UploadError(error?.code ?? `HTTP_${response.status}`)
+        throw new UploadError(toApiError(error, response).code)
     }
 
     return data
