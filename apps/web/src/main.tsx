@@ -23,15 +23,12 @@ const queryClient = new QueryClient()
 
 const router = createBrowserRouter([
   {
-    // Layout route: no path, it only wraps every page with the header and footer.
     element: <AppLayout />,
     children: [
-      // Public routes: guests and the sign-in callback.
       { path: "/", element: <HomePage /> },
       { path: "/events/:publicCode", element: <GuestEventPage /> },
       { path: "/auth/callback", element: <AuthCallbackPage /> },
 
-      // Private routes: everything inside RequireAuth needs a session.
       {
         element: <RequireAuth />,
         children: [
@@ -39,7 +36,6 @@ const router = createBrowserRouter([
           { path: "/my-events/:id", element: <MyEventPage /> },
           { path: "/my-events/:id/review", element: <ReviewPage /> },
 
-          // Admin routes: RequireAdmin refuses users outside the admins group.
           {
             element: <RequireAdmin />,
             children: [

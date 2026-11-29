@@ -1,7 +1,6 @@
 import { Link, Outlet } from 'react-router'
 
-// Layout route: every page renders inside the Outlet, between the shared header and footer.
-// It must live inside the router (not around RouterProvider) so Link and useNavigate work.
+// Layout route: it must live inside the router (not around RouterProvider) so Link and useNavigate work.
 export default function AppLayout() {
     return (
         <div className="flex min-h-dvh flex-col">
