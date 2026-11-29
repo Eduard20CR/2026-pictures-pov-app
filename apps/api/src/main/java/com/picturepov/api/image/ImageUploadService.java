@@ -4,6 +4,7 @@ import com.picturepov.api.common.error.BadRequestException;
 import com.picturepov.api.common.error.ErrorCode;
 import com.picturepov.api.event.Event;
 import com.picturepov.api.event.GuestEventService;
+import com.picturepov.api.guest.GuestNameService;
 import com.picturepov.api.guest.GuestQuotaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.util.UUID;
 class ImageUploadService {
 
     private final GuestEventService guestEventService;
+    private final GuestNameService guestNameService;
     private final GuestQuotaService guestQuotaService;
     private final ImageRepository imageRepository;
     private final S3Presigner s3Presigner;
@@ -27,6 +29,7 @@ class ImageUploadService {
     private final Duration uploadUrlTtl;
 
     ImageUploadService(GuestEventService guestEventService,
+                       GuestNameService guestNameService,
                        GuestQuotaService guestQuotaService,
                        ImageRepository imageRepository,
                        S3Presigner s3Presigner,
@@ -34,6 +37,7 @@ class ImageUploadService {
                        @Value("${app.photos.max-size-bytes}") long maxSizeBytes,
                        @Value("${app.photos.upload-url-ttl}") Duration uploadUrlTtl) {
         this.guestEventService = guestEventService;
+        this.guestNameService = guestNameService;
         this.guestQuotaService = guestQuotaService;
         this.imageRepository = imageRepository;
         this.s3Presigner = s3Presigner;
@@ -47,6 +51,7 @@ class ImageUploadService {
         validateFileFormat(request);
 
         Event event = guestEventService.getOpenEvent(publicCode);
+        guestNameService.requireName(event.getId(), guestId);
         guestQuotaService.reserveUploadSlot(event.getId(), guestId, event.getImagesPerUser());
 
         Image image = imageRepository.save(

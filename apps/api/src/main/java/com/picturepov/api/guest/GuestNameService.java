@@ -1,5 +1,7 @@
 package com.picturepov.api.guest;
 
+import com.picturepov.api.common.error.ConflictException;
+import com.picturepov.api.common.error.ErrorCode;
 import com.picturepov.api.event.Event;
 import com.picturepov.api.event.GuestEventService;
 import org.springframework.stereotype.Service;
@@ -9,7 +11,7 @@ import java.util.UUID;
 
 /** The name a guest gives per event and device (RF-INV-06); not verified (RN-02). */
 @Service
-class GuestNameService {
+public class GuestNameService {
 
     static final int NAME_MAX_LENGTH = 40;
 
@@ -19,6 +21,14 @@ class GuestNameService {
     GuestNameService(GuestLimitRepository guestLimitRepository, GuestEventService guestEventService) {
         this.guestLimitRepository = guestLimitRepository;
         this.guestEventService = guestEventService;
+    }
+
+    /** A guest uploads only once they gave their name for the event. */
+    @Transactional(readOnly = true)
+    public void requireName(UUID eventId, UUID guestId) {
+        if (guestLimitRepository.findGuestName(eventId, guestId).isEmpty()) {
+            throw new ConflictException(ErrorCode.GUEST_NAME_REQUIRED, "Give your name before uploading photos");
+        }
     }
 
     @Transactional(readOnly = true)

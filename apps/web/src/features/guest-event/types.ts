@@ -12,4 +12,5 @@ export type UploadItem = {
     status: 'waiting' | 'uploading' | 'done' | 'error'
     error?: string
 }
+
 export type GuestName = components['schemas']['GuestNameResponse']

@@ -1,8 +1,7 @@
 import { type SubmitEvent } from 'react'
 import { ApiError } from '../../../api/ApiError'
+import { GUEST_NAME_MAX_LENGTH } from '../../../shared/guestName'
 import { useSaveGuestName } from '../hooks/useGuestName'
-
-export const GUEST_NAME_MAX_LENGTH = 40
 
 type Props = {
     publicCode: string

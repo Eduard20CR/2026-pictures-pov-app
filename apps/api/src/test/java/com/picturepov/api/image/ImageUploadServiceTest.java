@@ -182,7 +182,9 @@ class ImageUploadServiceTest {
 
     private ImageUploadService serviceFor(Event event) {
         GuestEventService guestEventService = EventFixtures.guestEventService(event);
-        return new ImageUploadService(guestEventService, InMemoryGuestLimits.guestQuotaService(guestEventService, event.getId(), guestId),
+        InMemoryGuestLimits guestLimits = new InMemoryGuestLimits();
+        guestLimits.name(event.getId(), guestId);
+        return new ImageUploadService(guestEventService, guestLimits.guestNameService(guestEventService), guestLimits.guestQuotaService(guestEventService),
                 imageRepository, ImageFixtures.presigner(), ImageFixtures.BUCKET, MAX_SIZE_BYTES, UPLOAD_URL_TTL);
     }
 

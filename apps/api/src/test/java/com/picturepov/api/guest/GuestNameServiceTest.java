@@ -69,6 +69,34 @@ class GuestNameServiceTest {
     }
 
     @Test
+    void aGuestWithoutANameCannotUpload() {
+        // Arrange
+        Event event = EventFixtures.openEvent(10);
+        GuestNameService sut = serviceFor(event);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.requireName(event.getId(), guestId));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo(ErrorCode.GUEST_NAME_REQUIRED);
+    }
+
+    @Test
+    void aGuestWithANameCanUpload() {
+        // Arrange
+        Event event = EventFixtures.openEvent(10);
+        GuestNameService sut = serviceFor(event);
+        sut.saveGuestName(PUBLIC_CODE, guestId, "María");
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.requireName(event.getId(), guestId));
+
+        // Assert
+        assertThat(thrown).isNull();
+    }
+
+    @Test
     void aClosedEventRefusesTheName() {
         // Arrange
         GuestNameService sut = serviceFor(EventFixtures.event(EventStatus.CLOSED, 10));

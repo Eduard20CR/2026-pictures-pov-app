@@ -15,8 +15,6 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -59,7 +57,19 @@ class GuestNameControllerTest {
         // Assert
         result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("María"));
-        verify(guestNameService).saveGuestName("abc", guestId, "María");
+    }
+
+    @Test
+    void theLimitCountsTheTrimmedName() throws Exception {
+        // Arrange: 40 characters between spaces
+        String name = "1234567890123456789012345678901234567890";
+        when(guestNameService.saveGuestName("abc", guestId, name)).thenReturn(new GuestNameResponse(name));
+
+        // Act
+        ResultActions result = putName("{\"name\":\"  " + name + "  \"}");
+
+        // Assert
+        result.andExpect(status().isOk());
     }
 
     @ParameterizedTest

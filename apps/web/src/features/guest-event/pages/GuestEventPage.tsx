@@ -13,7 +13,7 @@ function GuestEventPage() {
     const { publicCode = '' } = useParams()
     const { data: event, isPending, error } = useGuestEvent(publicCode)
     const { data: quota } = useUploadQuota(publicCode)
-    const { data: guestName } = useGuestName(publicCode)
+    const { data: guestName, isPending: isNamePending } = useGuestName(publicCode)
     const [changingName, setChangingName] = useState(false)
     const { uploadItems, addFiles, retryItem, removeItem } = useUploadQueue(publicCode)
 
@@ -46,42 +46,47 @@ function GuestEventPage() {
     const remaining = quota?.remaining ?? 0
     const name = guestName?.name ?? null
     // Required: a guest without a name cannot upload (RF-INV-06).
-    const askingName = guestName !== undefined && name === null
+    // A failed lookup asks too: saving the name tells whether the server is reachable.
+    const askingName = !isNamePending && name === null
+    const dialogOpen = askingName || changingName
     const isUploading = uploadItems.some(
         (item) => item.status === 'waiting' || item.status === 'uploading',
     )
 
     return (
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4">
-            <h1 className="text-3xl font-bold" style={{ color: event.color }}>
-                {event.name}
-            </h1>
-            <p>{event.eventDate}</p>
-            {quota && (
-                <p>
-                    Te quedan {quota.remaining} de {quota.limit} fotos.
-                </p>
-            )}
+            {/* inert: while the dialog is open, nothing behind it takes focus or clicks. */}
+            <div inert={dialogOpen} className="flex flex-col gap-4">
+                <h1 className="text-3xl font-bold" style={{ color: event.color }}>
+                    {event.name}
+                </h1>
+                <p>{event.eventDate}</p>
+                {quota && (
+                    <p>
+                        Te quedan {quota.remaining} de {quota.limit} fotos.
+                    </p>
+                )}
 
-            {name !== null && (
-                <p className="flex flex-wrap items-center gap-2">
-                    Subes fotos como {name}
-                    <button type="button" onClick={() => setChangingName(true)} className="rounded border px-2 py-1 text-sm">
-                        Cambiar nombre
-                    </button>
-                </p>
-            )}
+                {name !== null && (
+                    <p className="flex flex-wrap items-center gap-2">
+                        Subes fotos como {name}
+                        <button type="button" onClick={() => setChangingName(true)} className="rounded border px-2 py-1 text-sm">
+                            Cambiar nombre
+                        </button>
+                    </p>
+                )}
 
-            <UploadList items={uploadItems} onRetry={retryItem} onRemove={removeItem} />
+                <UploadList items={uploadItems} onRetry={retryItem} onRemove={removeItem} />
 
-            <PhotoPicker
-                color={event.color}
-                disabled={isUploading || remaining === 0 || name === null}
-                maxFiles={remaining}
-                onSelect={addFiles}
-            />
+                <PhotoPicker
+                    color={event.color}
+                    disabled={isUploading || remaining === 0 || name === null}
+                    maxFiles={remaining}
+                    onSelect={addFiles}
+                />
+            </div>
 
-            {(askingName || changingName) && (
+            {dialogOpen && (
                 <GuestNameDialog
                     publicCode={publicCode}
                     currentName={name}

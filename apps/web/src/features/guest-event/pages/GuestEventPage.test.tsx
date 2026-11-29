@@ -39,7 +39,7 @@ beforeEach(() => {
 afterEach(cleanup)
 
 function renderPage() {
-    const queryClient = new QueryClient()
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(
         <QueryClientProvider client={queryClient}>
             <MemoryRouter initialEntries={['/events/abc']}>
@@ -190,6 +190,7 @@ test('shows the status of each photo when several are uploaded', async () => {
     expect(createPresignedUpload).toHaveBeenCalledTimes(2)
     expect(uploadPhotoToS3).toHaveBeenCalledTimes(2)
 })
+
 test('asks a guest without a name for it before they can upload', async () => {
     // Arrange: an active event, and this device gave no name yet
     mockActiveEvent()
@@ -270,4 +271,16 @@ test('shows an error when the server rejects the name', async () => {
 
     // Assert: the dialog stays open with the message
     expect(await within(dialog).findByRole('alert')).toHaveProperty('textContent', 'Escribe un nombre de hasta 40 caracteres.')
+})
+
+test('asks for the name when it cannot be loaded', async () => {
+    // Arrange: an active event, and the name lookup fails
+    mockActiveEvent()
+    vi.mocked(getGuestName).mockRejectedValue(new ApiError('HTTP_500'))
+
+    // Act
+    renderPage()
+
+    // Assert: the guest still gets the dialog instead of a page they cannot use
+    expect(await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })).toBeDefined()
 })

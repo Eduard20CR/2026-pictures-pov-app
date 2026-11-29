@@ -53,24 +53,30 @@ public class GuestLimitRepositoryTest {
 
     @Test
     void aGuestWithoutARowHasNoName() {
+        // Act + Assert
         assertThat(sut.findGuestName(eventId, guestId)).isEmpty();
     }
 
     @Test
     void savingTheNameAgainChangesItAndKeepsTheUploads() {
+        // Arrange
         sut.saveGuestName(eventId, guestId, "María");
         sut.tryReserveUploadSlot(eventId, guestId, 2);
 
+        // Act
         sut.saveGuestName(eventId, guestId, "Mari");
 
+        // Assert
         assertThat(sut.findGuestName(eventId, guestId)).contains("Mari");
         assertThat(sut.countUploadsByGuest(eventId, guestId)).isEqualTo(1);
     }
 
     @Test
     void aGuestWhoUploadedBeforeNamesHasNoName() {
+        // Arrange
         sut.tryReserveUploadSlot(eventId, guestId, 2);
 
+        // Act + Assert
         assertThat(sut.findGuestName(eventId, guestId)).isEmpty();
     }
 }

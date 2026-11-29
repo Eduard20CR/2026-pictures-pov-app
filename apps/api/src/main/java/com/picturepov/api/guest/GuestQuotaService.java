@@ -22,9 +22,6 @@ public class GuestQuotaService {
 
     @Transactional
     public void reserveUploadSlot(UUID eventId, UUID guestId, int limit) {
-        if (guestLimitRepository.findGuestName(eventId, guestId).isEmpty()) {
-            throw new ConflictException(ErrorCode.GUEST_NAME_REQUIRED, "Give your name before uploading photos");
-        }
         boolean reserved = guestLimitRepository.tryReserveUploadSlot(eventId, guestId, limit);
         if (!reserved) {
             throw new ConflictException(ErrorCode.UPLOAD_LIMIT_REACHED, "Upload limit reached for this event");
@@ -37,4 +34,8 @@ public class GuestQuotaService {
         int used = guestLimitRepository.countUploadsByGuest(event.getId(), guestId);
         return UploadQuotaResponse.of(event.getImagesPerUser(), used);
     }
+
+
+
+
 }

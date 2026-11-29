@@ -18,11 +18,17 @@ public class InMemoryGuestLimits extends GuestLimitRepository {
         super(null);
     }
 
-    /** Quota service where the given guest already gave a name for the event. */
-    public static GuestQuotaService guestQuotaService(GuestEventService guestEventService, UUID eventId, UUID namedGuestId) {
-        InMemoryGuestLimits guestLimits = new InMemoryGuestLimits();
-        guestLimits.saveGuestName(eventId, namedGuestId, "Guest");
-        return new GuestQuotaService(guestLimits, guestEventService);
+    public GuestQuotaService guestQuotaService(GuestEventService guestEventService) {
+        return new GuestQuotaService(this, guestEventService);
+    }
+
+    public GuestNameService guestNameService(GuestEventService guestEventService) {
+        return new GuestNameService(this, guestEventService);
+    }
+
+    /** The guest gave a name for the event. */
+    public void name(UUID eventId, UUID guestId) {
+        saveGuestName(eventId, guestId, "Guest");
     }
 
     @Override
