@@ -88,6 +88,22 @@ public final class TestData {
         return id;
     }
 
+    /** A READY photo uploaded by the guest's device; hidden or not. */
+    public UUID photoBy(UUID eventId, UUID guestId, boolean hidden) {
+        UUID id = UUID.randomUUID();
+        jdbc.sql("""
+                INSERT INTO images (id, event_id, s3_key, thumb_key, content_type, size_bytes, guest_id, status, hidden)
+                VALUES (:id, :eventId, :s3Key, :thumbKey, 'image/jpeg', 1000, :guestId, 'READY', :hidden)
+                """)
+                .param("id", id).param("eventId", eventId)
+                .param("s3Key", "originals/" + eventId + "/" + id)
+                .param("thumbKey", "thumbs/" + eventId + "/" + id + ".webp")
+                .param("guestId", guestId)
+                .param("hidden", hidden)
+                .update();
+        return id;
+    }
+
     /** A ZIP of the event requested by the user at createdAt (ISO instant). */
     public UUID zipExport(UUID eventId, UUID userId, String status, String createdAt) {
         UUID id = UUID.randomUUID();

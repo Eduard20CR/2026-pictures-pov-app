@@ -7,14 +7,16 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import ReviewPage from './ReviewPage'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useReviewImages } from '../hooks/useReviewImages'
+import { useEventGuests } from '../hooks/useEventGuests'
 import { getImageDownloadUrl } from '../api/getImageDownloadUrl'
 import { setImageHidden } from '../api/setImageHidden'
 import { deleteImage } from '../api/deleteImage'
 import { getImageViewUrl } from '../api/getImageViewUrl'
-import type { MyEvent, ReviewImage } from '../types'
+import type { EventGuest, MyEvent, ReviewImage } from '../types'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useReviewImages')
+vi.mock('../hooks/useEventGuests')
 vi.mock('../api/getImageDownloadUrl')
 vi.mock('../api/setImageHidden')
 vi.mock('../api/deleteImage')
@@ -43,11 +45,17 @@ function givenPhotos(pages: ReviewImage[][], state: Partial<ReturnType<typeof us
     } as unknown as ReturnType<typeof useReviewImages>)
 }
 
-function renderPage() {
+function givenGuests(guests: EventGuest[]) {
+    vi.mocked(useEventGuests).mockReturnValue(
+        { data: guests, isPending: false, isError: false } as unknown as ReturnType<typeof useEventGuests>,
+    )
+}
+
+function renderPage(path = '/my-events/1/review') {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
     render(
         <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/my-events/1/review']}>
+        <MemoryRouter initialEntries={[path]}>
             <Routes>
                 <Route path="/my-events/:id/review" element={<ReviewPage />} />
             </Routes>
@@ -64,6 +72,7 @@ beforeEach(() => {
     vi.mocked(useAuth).mockReturnValue({ user: { access_token: 'token', profile: { sub: 'u1' } } } as unknown as ReturnType<typeof useAuth>)
     givenEvent(myEvent)
     givenPhotos([])
+    givenGuests([])
 })
 
 afterEach(() => {
@@ -409,4 +418,55 @@ test('a link that expires again after loading is replaced again', async () => {
 
     await waitFor(() => expect(within(viewer).getByRole('img')).toHaveProperty('src', 'https://s3.example/originals/p1?third'))
     expect(within(viewer).queryByRole('alert')).toBeNull()
+})
+
+test('the review opens on All photos', () => {
+    givenPhotos([[photo('p1')]])
+
+    renderPage()
+
+    expect(screen.getByRole('tab', { name: 'Todas' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getAllByRole('img')).toHaveLength(1)
+    expect(useEventGuests).not.toHaveBeenCalled()
+})
+
+test('By guest lists one heading per device with its name and photo count, and loads no photos', () => {
+    givenGuests([
+        { guestId: 'g1', name: 'Ana', photoCount: 3 },
+        { guestId: 'g2', name: 'Pedro', photoCount: 1 },
+        { guestId: 'g3', name: 'Pedro', photoCount: 2 },
+        { guestId: 'g4', name: null, photoCount: 1 },
+    ])
+    renderPage()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Por invitado' }))
+
+    expect(useEventGuests).toHaveBeenCalledWith('1')
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+        'Ana · 3 fotos', 'Pedro · 1 foto', 'Pedro · 2 fotos', 'Invitado desconocido · 1 foto',
+    ])
+    expect(screen.queryAllByRole('img')).toHaveLength(0)
+})
+
+test('By guest stays selected after reloading the page', () => {
+    renderPage('/my-events/1/review?view=guests')
+
+    expect(screen.getByRole('tab', { name: 'Por invitado' }).getAttribute('aria-selected')).toBe('true')
+    expect(useReviewImages).not.toHaveBeenCalled()
+})
+
+test('By guest says when nobody has uploaded photos yet', () => {
+    renderPage('/my-events/1/review?view=guests')
+
+    expect(screen.getByText('Este evento aún no tiene fotos.')).toBeTruthy()
+})
+
+test('says the guests could not be loaded so I can try again', () => {
+    vi.mocked(useEventGuests).mockReturnValue(
+        { data: undefined, isPending: false, isError: true } as unknown as ReturnType<typeof useEventGuests>,
+    )
+
+    renderPage('/my-events/1/review?view=guests')
+
+    expect(screen.getByRole('alert').textContent).toBe('No se pudieron cargar los invitados. Intenta de nuevo.')
 })
