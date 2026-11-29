@@ -19,11 +19,10 @@ class ImageViewService {
     private final PhotoLinkSigner photoLinkSigner;
     private final Duration viewUrlTtl;
 
-    // A single-photo link, as the download (P-12).
     ImageViewService(EventAccess eventAccess,
                      ImageRepository imageRepository,
                      PhotoLinkSigner photoLinkSigner,
-                     @Value("${app.photos.download-url-ttl}") Duration viewUrlTtl) {
+                     @Value("${app.photos.download-url-ttl}") Duration viewUrlTtl) { // P-12
         this.eventAccess = eventAccess;
         this.imageRepository = imageRepository;
         this.photoLinkSigner = photoLinkSigner;

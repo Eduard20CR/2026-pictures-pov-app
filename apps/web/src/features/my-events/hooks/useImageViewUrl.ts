@@ -2,7 +2,7 @@ import { skipToken, useQuery } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { getImageViewUrl } from '../api/getImageViewUrl'
 
-/** Reused while going back and forth; refetched well before the link expires (P-12). */
+/** Reused while going back and forth; the viewer asks for a new link if this one expired first (P-12). */
 const VIEW_URL_STALE_MS = 10 * 60 * 1000
 
 /** The original of one photo, requested only when it is opened. */

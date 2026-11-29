@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.7 |
+| Version | 1.8 |
 | Status | Ready |
 | Date | 2026-11-29 |
 | Owner | Oscar |
@@ -30,6 +30,7 @@
 | 1.5 | 2026-11-24 | Added P-13, validity of a thumbnail view link; RN-08 cites it. |
 | 1.6 | 2026-11-29 | RN-07: a deleted photo's original, thumbnail and record are removed at once; P-04 applies only to a deleted event's files. |
 | 1.7 | 2026-11-29 | Retired P-03: an event has no total photo limit, only the per-device limit (RN-01). |
+| 1.8 | 2026-11-29 | P-12 covers viewing an original at full size as well as downloading it. |
 
 ---
 
@@ -97,7 +98,7 @@ Identifier format `P-<NN>`, never reused.
 | P-09 | Maximum time to invalidate a blocked user's sessions | 1 hour |
 | P-10 | Time allowed to complete an authorized upload | 15 minutes |
 | P-11 | *Retired.* | — |
-| P-12 | Validity of a single-photo download link | 15 minutes |
+| P-12 | Validity of a link to one photo's original, to view or download it | 15 minutes |
 | P-13 | Validity of a thumbnail view link | 15 minutes |
 
 ---

@@ -8,7 +8,7 @@ locals {
   # P-13: the only place that sets how long a signed thumbnail link lasts.
   thumbnail_ttl_minutes = 15
 
-  # P-12: the only place that sets how long a signed single-photo download link lasts.
+  # P-12: the only place that sets how long a signed link to one photo's original (view or download) lasts.
   download_ttl_minutes = 15
 
   # P-07: the only place that sets how long a signed ZIP download link lasts.

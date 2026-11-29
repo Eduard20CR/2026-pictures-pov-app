@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useImageViewUrl } from '../hooks/useImageViewUrl'
 import type { ReviewImage } from '../types'
 
@@ -21,6 +21,26 @@ export function PhotoViewer({ eventId, photos, index, onIndexChange, onClose }: 
     const hasNext = index < photos.length - 1
     const touchStartX = useRef<number | null>(null)
     const closeButton = useRef<HTMLButtonElement>(null)
+    // Per photo: its link was just replaced, or failed even after that.
+    const [linkState, setLinkState] = useState<Record<string, 'replaced' | 'broken'>>({})
+    const isBroken = original.isError || linkState[photo.id] === 'broken'
+
+    // The link may expire while the viewer is open (P-12): ask for a new one; if that one fails too, give up.
+    const onImageError = () => {
+        if (linkState[photo.id] === 'replaced') {
+            setLinkState({ ...linkState, [photo.id]: 'broken' })
+            return
+        }
+        setLinkState({ ...linkState, [photo.id]: 'replaced' })
+        original.refetch()
+    }
+
+    // A link that loaded may expire later and be replaced again.
+    const onImageLoad = () => {
+        if (linkState[photo.id] === 'replaced') {
+            setLinkState(Object.fromEntries(Object.entries(linkState).filter(([id]) => id !== photo.id)))
+        }
+    }
 
     const previous = () => hasPrevious && onIndexChange(index - 1)
     const next = () => hasNext && onIndexChange(index + 1)
@@ -59,9 +79,10 @@ export function PhotoViewer({ eventId, photos, index, onIndexChange, onClose }: 
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center p-2">
                 {original.isPending && <p>Cargando foto...</p>}
-                {original.isError && <p role="alert">No se pudo cargar la foto. Intenta de nuevo.</p>}
-                {original.data && (
-                    <img src={original.data} alt={`Foto ${index + 1}`} className="max-h-full max-w-full object-contain" />
+                {isBroken && <p role="alert">No se pudo cargar la foto. Intenta de nuevo.</p>}
+                {original.data && !isBroken && (
+                    <img src={original.data} alt={`Foto ${index + 1}`} onError={onImageError} onLoad={onImageLoad}
+                         className="max-h-full max-w-full object-contain" />
                 )}
             </div>
             <div className="flex justify-between p-2">
