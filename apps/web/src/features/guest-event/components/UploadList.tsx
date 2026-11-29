@@ -2,6 +2,7 @@ import type { UploadItem } from '../types'
 
 const ERROR_MESSAGES: Record<string, string> = {
     UPLOAD_LIMIT_REACHED: 'Ya subiste todas las fotos permitidas.',
+    GUEST_NAME_REQUIRED: 'Escribe tu nombre antes de subir fotos.',
     UNSUPPORTED_CONTENT_TYPE: 'Solo se aceptan fotos JPEG, PNG, WebP o HEIC.',
     FILE_TOO_LARGE: 'La foto pesa más de 20 MB.',
     INVALID_FILE_SIZE: 'La foto está vacía.',

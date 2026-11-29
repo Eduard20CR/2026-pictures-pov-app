@@ -26,7 +26,7 @@ Grant of a role (OWNER or MODERATOR) on one event to an email. Status *Pending* 
 Person an invitation is addressed to, known only by email until they accept it.
 
 **Guest**:
-Attendee of an event. Has no account in the system.
+Attendee of an event. Has no account in the system. Gives a name per event and device before uploading; it identifies their photos but is not verified.
 
 **Device**:
 Browser identified by a unique identifier stored in a cookie. One cookie serves every event, so the same identifier links a browser across events. It is not a verified identity (RN-02).

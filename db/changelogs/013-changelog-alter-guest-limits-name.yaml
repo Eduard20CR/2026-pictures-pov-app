@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 13
+      author: "Oscar Vasquez"
+      comment: "RF-INV-06: name a guest gives per event and device (#37). Null until given."
+      changes:
+        - addColumn:
+            tableName: guest_limits
+            columns:
+              - column:
+                  name: guest_name
+                  type: varchar(40)
+      rollback:
+        - dropColumn:
+            tableName: guest_limits
+            columnName: guest_name

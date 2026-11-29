@@ -139,6 +139,20 @@ class ImageUploadServiceTest {
     }
 
     @Test
+    void guestWithoutANameGets409AndNoPhotoIsStored() {
+        // Arrange
+        ImageUploadService sut = serviceFor(EventFixtures.openEvent(10));
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.createPresignedUpload(PUBLIC_CODE, UUID.randomUUID(), jpeg(1000)));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo(ErrorCode.GUEST_NAME_REQUIRED);
+        verifyNoInteractions(imageRepository);
+    }
+
+    @Test
     void closedEventGets409AndNoPhotoIsStored() {
         // Arrange
         ImageUploadService sut = serviceFor(EventFixtures.event(EventStatus.CLOSED, 10));
@@ -168,7 +182,9 @@ class ImageUploadServiceTest {
 
     private ImageUploadService serviceFor(Event event) {
         GuestEventService guestEventService = EventFixtures.guestEventService(event);
-        return new ImageUploadService(guestEventService, InMemoryGuestLimits.guestQuotaService(guestEventService),
+        InMemoryGuestLimits guestLimits = new InMemoryGuestLimits();
+        guestLimits.name(event.getId(), guestId);
+        return new ImageUploadService(guestEventService, guestLimits.guestNameService(guestEventService), guestLimits.guestQuotaService(guestEventService),
                 imageRepository, ImageFixtures.presigner(), ImageFixtures.BUCKET, MAX_SIZE_BYTES, UPLOAD_URL_TTL);
     }
 

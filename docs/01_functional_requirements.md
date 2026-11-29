@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Ready |
 | Date | 2026-11-29 |
 | Owner | Oscar |
@@ -31,6 +31,7 @@
 | 1.6 | 2026-11-29 | RN-07: a deleted photo's original, thumbnail and record are removed at once; P-04 applies only to a deleted event's files. |
 | 1.7 | 2026-11-29 | Retired P-03: an event has no total photo limit, only the per-device limit (RN-01). |
 | 1.8 | 2026-11-29 | P-12 covers viewing an original at full size as well as downloading it. |
+| 1.9 | 2026-11-29 | RF-INV-06: the guest name is required before the first upload and can be changed. |
 
 ---
 
@@ -232,7 +233,7 @@ A guest can only upload photos, and only while the event is Open (RN-06). A gues
 | RF-INV-03 | The system must **limit the number of photos** a device can upload to an event (RN-01). | M |
 | RF-INV-04 | The system must show the guest **the number of photos they have left** to upload. | M |
 | RF-INV-05 | The system must allow the guest to **select several photos at once**, must show the **status** of each upload and must allow **retrying** a failed upload. | M |
-| RF-INV-06 | The system must allow the guest to **provide their name** to identify their photos. | S |
+| RF-INV-06 | The system must **require the guest to give their name** before their first upload to an event, to identify their photos; the guest can change it later. | S |
 | RF-INV-07 | *Retired.* | — |
 | RF-INV-08 | *Retired.* | — |
 | RF-INV-09 | *Retired.* | — |
