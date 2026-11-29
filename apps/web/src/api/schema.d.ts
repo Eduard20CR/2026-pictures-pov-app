@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/me/events/{id}/name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["renameEvent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/events/{id}/zip-export": {
         parameters: {
             query?: never;
@@ -248,6 +264,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        RenameEventRequest: {
+            /** @example Boda Ana y Luis */
+            name: string;
+        };
         ApiProblem: {
             /** Format: uri */
             type: string;
@@ -265,6 +285,21 @@ export interface components {
         FieldError: {
             field: string;
             message: string;
+        };
+        MyEventResponse: {
+            /** Format: uuid */
+            id: string;
+            publicCode: string;
+            name: string;
+            /** Format: date */
+            eventDate: string;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "ARCHIVED";
+            /**
+             * @description The signed-in user's role on the event
+             * @enum {string}
+             */
+            role: "OWNER" | "MODERATOR";
         };
         ZipExportResponse: {
             /**
@@ -381,21 +416,6 @@ export interface components {
             /** @enum {string} */
             role: "OWNER" | "MODERATOR";
         };
-        MyEventResponse: {
-            /** Format: uuid */
-            id: string;
-            publicCode: string;
-            name: string;
-            /** Format: date */
-            eventDate: string;
-            /** @enum {string} */
-            status: "OPEN" | "CLOSED" | "ARCHIVED";
-            /**
-             * @description The signed-in user's role on the event
-             * @enum {string}
-             */
-            role: "OWNER" | "MODERATOR";
-        };
         ReviewImagePage: {
             items: components["schemas"]["ReviewImageResponse"][];
             /** @description Pass as cursor for the next page; null on the last page */
@@ -456,6 +476,77 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    renameEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameEventRequest"];
+            };
+        };
+        responses: {
+            /** @description The event with its new name, trimmed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyEventResponse"];
+                };
+            };
+            /** @description Name blank or longer than 100 characters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Moderator of the event: renaming is organizer-only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     getZipExport: {
         parameters: {
             query?: never;

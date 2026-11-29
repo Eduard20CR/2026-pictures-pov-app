@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -73,6 +74,49 @@ class MyEventsServiceTest {
 
         // Act
         Throwable thrown = catchThrowable(() -> sut.getMyEvent(eventId, userId));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(NotFoundException.class)
+                .extracting("code").isEqualTo(ErrorCode.EVENT_NOT_FOUND);
+    }
+
+    @Test
+    void organizerRenamesTheEventWithTheNameTrimmed() {
+        // Arrange
+        Event event = EventFixtures.openEvent(10);
+        when(eventRepository.findAcceptedInvitationRole(event.getId(), userId)).thenReturn(Optional.of(InvitationRole.OWNER));
+        when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
+
+        // Act
+        MyEventResponse response = sut.renameEvent(event.getId(), userId, "  Boda de Ana  ");
+
+        // Assert
+        assertThat(response.name()).isEqualTo("Boda de Ana");
+        assertThat(event.getName()).isEqualTo("Boda de Ana");
+    }
+
+    @Test
+    void moderatorCannotRenameTheEvent() {
+        // Arrange
+        Event event = EventFixtures.openEvent(10);
+        when(eventRepository.findAcceptedInvitationRole(event.getId(), userId)).thenReturn(Optional.of(InvitationRole.MODERATOR));
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.renameEvent(event.getId(), userId, "Boda de Ana"));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(AccessDeniedException.class);
+        assertThat(event.getName()).isEqualTo("Boda Ana y Luis");
+    }
+
+    @Test
+    void userWithoutAnAcceptedInvitationCannotRenameTheEvent() {
+        // Arrange
+        UUID eventId = UUID.randomUUID();
+        when(eventRepository.findAcceptedInvitationRole(eventId, userId)).thenReturn(Optional.empty());
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.renameEvent(eventId, userId, "Boda de Ana"));
 
         // Assert
         assertThat(thrown).isInstanceOf(NotFoundException.class)

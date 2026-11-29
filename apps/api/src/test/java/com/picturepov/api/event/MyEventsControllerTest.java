@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -21,6 +23,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -83,15 +86,69 @@ class MyEventsControllerTest {
     }
 
     @Test
+    void renamingAnEventAnswers200WithIt() throws Exception {
+        // Arrange
+        when(myEventsService.renameEvent(event.id(), userId, "Boda Ana y Luis")).thenReturn(event);
+
+        // Act
+        ResultActions result = rename(event.id(), "Boda Ana y Luis");
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Boda Ana y Luis"))
+                .andExpect(jsonPath("$.role").value("OWNER"));
+    }
+
+    @Test
+    void blankOrTooLongNameAnswers400AndRenamesNothing() throws Exception {
+        // Act
+        ResultActions blank = rename(event.id(), "   ");
+        ResultActions tooLong = rename(event.id(), "a".repeat(101));
+
+        // Assert
+        blank.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors[0].field").value("name"));
+        tooLong.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("name"));
+        verifyNoInteractions(myEventsService);
+    }
+
+    @Test
+    void moderatorRenamingAnswers403() throws Exception {
+        // Arrange
+        when(myEventsService.renameEvent(event.id(), userId, "Boda de Ana"))
+                .thenThrow(new AccessDeniedException("Organizer only"));
+
+        // Act
+        ResultActions result = rename(event.id(), "Boda de Ana");
+
+        // Assert
+        result.andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test
     void anonymousCallerGets401() throws Exception {
         // Act
         ResultActions list = mockMvc.perform(get("/me/events"));
         ResultActions open = mockMvc.perform(get("/me/events/{id}", UUID.randomUUID()));
+        ResultActions rename = mockMvc.perform(put("/me/events/{id}/name", UUID.randomUUID())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"Boda de Ana\"}"));
 
         // Assert
         list.andExpect(status().isUnauthorized());
         open.andExpect(status().isUnauthorized());
+        rename.andExpect(status().isUnauthorized());
         verifyNoInteractions(myEventsService);
+    }
+
+    private ResultActions rename(UUID eventId, String name) throws Exception {
+        return mockMvc.perform(put("/me/events/{id}/name", eventId)
+                .with(signedIn())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"" + name + "\"}"));
     }
 
     private RequestPostProcessor signedIn() {

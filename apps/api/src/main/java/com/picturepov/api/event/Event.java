@@ -57,6 +57,10 @@ public class Event {
         return event;
     }
 
+    void rename(String name) {
+        this.name = name.trim();
+    }
+
     public UUID getId() { return id; }
     public String getName() { return name; }
     public String getColor() { return color; }

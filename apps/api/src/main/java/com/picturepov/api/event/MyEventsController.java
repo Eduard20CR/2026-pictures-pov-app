@@ -6,7 +6,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -40,5 +43,21 @@ class MyEventsController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     MyEventResponse getMyEvent(@PathVariable UUID id, @AuthenticationPrincipal(expression = USER_ID) UUID userId) {
         return myEventsService.getMyEvent(id, userId);
+    }
+
+    @PutMapping("/me/events/{id}/name")
+    @ApiResponse(responseCode = "200", description = "The event with its new name, trimmed")
+    @ApiResponse(responseCode = "400", description = "Name blank or longer than 100 characters",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "401", description = "Missing or invalid access token",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "403", description = "Moderator of the event: renaming is organizer-only",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "No Accepted invitation to the event, or it does not exist or was deleted",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    MyEventResponse renameEvent(@PathVariable UUID id,
+                                @Valid @RequestBody RenameEventRequest request,
+                                @AuthenticationPrincipal(expression = USER_ID) UUID userId) {
+        return myEventsService.renameEvent(id, userId, request.name());
     }
 }

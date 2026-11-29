@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { ROLE_LABELS, STATUS_LABELS } from '../labels'
 import InviteModeratorForm from '../components/InviteModeratorForm'
+import RenameEventForm from '../components/RenameEventForm'
 import CopyEventLinkButton from '../components/CopyEventLinkButton'
 import DownloadEventQrButtons from '../components/DownloadEventQrButtons'
 import EventZipExport from '../components/EventZipExport'
@@ -38,6 +39,7 @@ export default function MyEventPage() {
                         <CopyEventLinkButton publicCode={event.data.publicCode} />
                         <DownloadEventQrButtons publicCode={event.data.publicCode} eventName={event.data.name} />
                     </div>
+                    {event.data.role === 'OWNER' && <RenameEventForm eventId={event.data.id} name={event.data.name} />}
                     {event.data.role === 'OWNER' && <EventZipExport eventId={event.data.id} />}
                     {event.data.role === 'OWNER' && <InviteModeratorForm eventId={event.data.id} />}
                 </>
