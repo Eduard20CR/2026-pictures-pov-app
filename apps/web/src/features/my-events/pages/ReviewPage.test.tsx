@@ -10,6 +10,7 @@ import { useReviewImages } from '../hooks/useReviewImages'
 import { getImageDownloadUrl } from '../api/getImageDownloadUrl'
 import { setImageHidden } from '../api/setImageHidden'
 import { deleteImage } from '../api/deleteImage'
+import { getImageViewUrl } from '../api/getImageViewUrl'
 import type { MyEvent, ReviewImage } from '../types'
 
 vi.mock('../hooks/useMyEvent')
@@ -17,6 +18,7 @@ vi.mock('../hooks/useReviewImages')
 vi.mock('../api/getImageDownloadUrl')
 vi.mock('../api/setImageHidden')
 vi.mock('../api/deleteImage')
+vi.mock('../api/getImageViewUrl')
 vi.mock('react-oidc-context')
 
 const fetchNextPage = vi.fn()
@@ -42,7 +44,7 @@ function givenPhotos(pages: ReviewImage[][], state: Partial<ReturnType<typeof us
 }
 
 function renderPage() {
-    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
     render(
         <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/my-events/1/review']}>
@@ -260,4 +262,151 @@ test('says the delete failed so I can try again', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar foto 1' }))
 
     expect((await screen.findByRole('alert')).textContent).toBe('No se pudo eliminar la foto. Intenta de nuevo.')
+})
+
+test('opening a photo requests its original only then and shows it full size, as moderator too', async () => {
+    givenEvent({ ...myEvent, role: 'MODERATOR' })
+    givenPhotos([[photo('p1'), photo('p2')]])
+    vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p1?sig')
+
+    renderPage()
+    expect(getImageViewUrl).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+
+    const viewer = screen.getByRole('dialog', { name: 'Foto 1 de 2' })
+    expect(await within(viewer).findByRole('img')).toHaveProperty('src', 'https://s3.example/originals/p1?sig')
+    expect(getImageViewUrl).toHaveBeenCalledExactlyOnceWith('token', '1', 'p1')
+})
+
+test('the arrow keys and buttons move to the next and previous photo', async () => {
+    givenPhotos([[photo('p1')], [photo('p2')]])
+    vi.mocked(getImageViewUrl).mockImplementation(async (_token, _event, imageId) => `https://s3.example/originals/${imageId}?sig`)
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+
+    const viewer = screen.getByRole('dialog', { name: 'Foto 2 de 2' })
+    await waitFor(() => expect(within(viewer).getByRole('img')).toHaveProperty('src', 'https://s3.example/originals/p2?sig'))
+    expect(within(viewer).getByRole('button', { name: 'Siguiente' })).toHaveProperty('disabled', true)
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    expect(screen.getByRole('dialog', { name: 'Foto 1 de 2' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+    expect(screen.getByRole('dialog', { name: 'Foto 2 de 2' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Anterior' }))
+    expect(screen.getByRole('dialog', { name: 'Foto 1 de 2' })).toBeTruthy()
+})
+
+test('swiping left shows the next photo and swiping right the previous one', () => {
+    givenPhotos([[photo('p1'), photo('p2')]])
+    vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p?sig')
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    const viewer = screen.getByRole('dialog')
+    fireEvent.touchStart(viewer, { touches: [{ clientX: 300 }] })
+    fireEvent.touchEnd(viewer, { changedTouches: [{ clientX: 100 }] })
+
+    expect(screen.getByRole('dialog', { name: 'Foto 2 de 2' })).toBeTruthy()
+
+    fireEvent.touchStart(viewer, { touches: [{ clientX: 100 }] })
+    fireEvent.touchEnd(viewer, { changedTouches: [{ clientX: 300 }] })
+
+    expect(screen.getByRole('dialog', { name: 'Foto 1 de 2' })).toBeTruthy()
+})
+
+test('Escape or the close button leaves the full-size view', () => {
+    givenPhotos([[photo('p1')]])
+    vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p1?sig')
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('a photo still processing cannot be opened yet', () => {
+    givenPhotos([[photo('p1', { thumbnailUrl: null })]])
+
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: /Ver foto/ })).toBeNull()
+})
+
+test('says the photo could not be loaded so I can try again', async () => {
+    givenPhotos([[photo('p1')]])
+    vi.mocked(getImageViewUrl).mockRejectedValue(new Error('HTTP_500'))
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+
+    expect((await within(screen.getByRole('dialog')).findByRole('alert')).textContent).toBe('No se pudo cargar la foto. Intenta de nuevo.')
+})
+
+test('reaching the last loaded photo loads the next page, so I can keep going', () => {
+    givenPhotos([[photo('p1'), photo('p2')]], { hasNextPage: true })
+    vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p?sig')
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    expect(fetchNextPage).not.toHaveBeenCalled()
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+
+    expect(fetchNextPage).toHaveBeenCalledOnce()
+})
+
+test('an expired link is replaced once, so the photo still loads', async () => {
+    givenPhotos([[photo('p1')]])
+    vi.mocked(getImageViewUrl)
+        .mockResolvedValueOnce('https://s3.example/originals/p1?expired')
+        .mockResolvedValueOnce('https://s3.example/originals/p1?fresh')
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    const viewer = screen.getByRole('dialog')
+    fireEvent.error(await within(viewer).findByRole('img'))
+
+    await waitFor(() => expect(within(viewer).getByRole('img')).toHaveProperty('src', 'https://s3.example/originals/p1?fresh'))
+    expect(getImageViewUrl).toHaveBeenCalledTimes(2)
+})
+
+test('says the photo could not be loaded when the new link fails too', async () => {
+    givenPhotos([[photo('p1')]])
+    vi.mocked(getImageViewUrl)
+        .mockResolvedValueOnce('https://s3.example/originals/p1?first')
+        .mockResolvedValueOnce('https://s3.example/originals/p1?second')
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    const viewer = screen.getByRole('dialog')
+    fireEvent.error(await within(viewer).findByRole('img'))
+    await waitFor(() => expect(within(viewer).getByRole('img')).toHaveProperty('src', 'https://s3.example/originals/p1?second'))
+    fireEvent.error(within(viewer).getByRole('img'))
+
+    expect((await within(viewer).findByRole('alert')).textContent).toBe('No se pudo cargar la foto. Intenta de nuevo.')
+    expect(getImageViewUrl).toHaveBeenCalledTimes(2)
+})
+
+test('a link that expires again after loading is replaced again', async () => {
+    givenPhotos([[photo('p1')]])
+    vi.mocked(getImageViewUrl)
+        .mockResolvedValueOnce('https://s3.example/originals/p1?first')
+        .mockResolvedValueOnce('https://s3.example/originals/p1?second')
+        .mockResolvedValueOnce('https://s3.example/originals/p1?third')
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    const viewer = screen.getByRole('dialog')
+    fireEvent.error(await within(viewer).findByRole('img'))
+    await waitFor(() => expect(within(viewer).getByRole('img')).toHaveProperty('src', 'https://s3.example/originals/p1?second'))
+    fireEvent.load(within(viewer).getByRole('img'))
+    fireEvent.error(within(viewer).getByRole('img'))
+
+    await waitFor(() => expect(within(viewer).getByRole('img')).toHaveProperty('src', 'https://s3.example/originals/p1?third'))
+    expect(within(viewer).queryByRole('alert')).toBeNull()
 })

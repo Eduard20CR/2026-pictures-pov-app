@@ -20,7 +20,7 @@ module "api_lambda" {
     COGNITO_CLIENT_ID        = module.cognito.client_id
     PHOTOS_UPLOAD_URL_TTL    = "${local.upload_ttl_minutes}m"
     PHOTOS_THUMBNAIL_URL_TTL = "${local.thumbnail_ttl_minutes}m"
-    PHOTOS_DOWNLOAD_URL_TTL  = "${local.download_ttl_minutes}m"
+    PHOTOS_ORIGINAL_URL_TTL  = "${local.original_ttl_minutes}m"
     ZIP_DOWNLOAD_URL_TTL     = "${local.zip_download_ttl_minutes}m"
     ZIP_EXPORT_QUEUE_URL     = module.zip_export_lambda.queue_url
     ZIP_EXPORT_MAX_RUN       = "${module.zip_export_lambda.max_run_minutes}m"
