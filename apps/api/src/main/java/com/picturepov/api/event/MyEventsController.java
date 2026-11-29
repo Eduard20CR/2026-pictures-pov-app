@@ -47,7 +47,7 @@ class MyEventsController {
 
     @PatchMapping("/me/events/{id}")
     @ApiResponse(responseCode = "200", description = "The event with its new name, trimmed")
-    @ApiResponse(responseCode = "400", description = "Name blank or longer than 100 characters",
+    @ApiResponse(responseCode = "400", description = "Name blank or longer than " + Event.NAME_MAX_LENGTH + " characters",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "401", description = "Missing or invalid access token",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
