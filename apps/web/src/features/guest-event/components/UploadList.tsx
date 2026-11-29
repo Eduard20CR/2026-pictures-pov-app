@@ -1,5 +1,7 @@
 import type { UploadItem } from '../types'
 
+export const GUEST_BANNED_MESSAGE = 'Ya no puedes subir fotos a este evento.'
+
 const ERROR_MESSAGES: Record<string, string> = {
     UPLOAD_LIMIT_REACHED: 'Ya subiste todas las fotos permitidas.',
     GUEST_NAME_REQUIRED: 'Escribe tu nombre antes de subir fotos.',
@@ -8,6 +10,7 @@ const ERROR_MESSAGES: Record<string, string> = {
     INVALID_FILE_SIZE: 'La foto está vacía.',
     EVENT_NOT_FOUND: 'Este evento ya no está disponible.',
     EVENT_CLOSED: 'Este evento ya no recibe fotos.',
+    GUEST_BANNED: GUEST_BANNED_MESSAGE,
 }
 
 const PERMANENT_ERRORS = new Set([
@@ -17,6 +20,7 @@ const PERMANENT_ERRORS = new Set([
     'INVALID_FILE_SIZE',
     'EVENT_NOT_FOUND',
     'EVENT_CLOSED',
+    'GUEST_BANNED',
 ])
 
 const STATUS_LABELS: Record<UploadItem['status'], string> = {

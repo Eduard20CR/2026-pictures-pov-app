@@ -1101,6 +1101,43 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /events/{publicCode}/guest-ban:
+    get:
+      tags:
+      - guest-ban-controller
+      operationId: getBan
+      parameters:
+      - name: publicCode
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Whether the current device was banned from uploading to the
+            event
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GuestBanResponse"
+        "404":
+          description: "Event does not exist, is archived or was deleted"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "409":
+          description: Event is closed and no longer accepts photos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/invitations/{invitationId}:
     delete:
       tags:
@@ -1601,6 +1638,14 @@ components:
       - limit
       - remaining
       - used
+    GuestBanResponse:
+      type: object
+      properties:
+        banned:
+          type: boolean
+          description: true if the device can no longer upload to this event (RN-11)
+      required:
+      - banned
     AdminEventPage:
       type: object
       properties:

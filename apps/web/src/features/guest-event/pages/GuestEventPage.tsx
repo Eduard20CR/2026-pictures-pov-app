@@ -4,16 +4,18 @@ import { PhotoPicker } from '../components/PhotoPicker'
 import { useGuestEvent } from '../hooks/useGuestEvent'
 import { useUploadQuota } from '../hooks/useUploadQuota'
 import { useUploadQueue } from '../hooks/useUploadQueue'
-import { UploadList } from '../components/UploadList'
+import { GUEST_BANNED_MESSAGE, UploadList } from '../components/UploadList'
 import { EventStatusScreen } from '../components/EventStatusScreen'
 import { GuestNameDialog } from '../components/GuestNameDialog'
 import { useGuestName } from '../hooks/useGuestName'
+import { useGuestBan } from '../hooks/useGuestBan'
 
 function GuestEventPage() {
     const { publicCode = '' } = useParams()
     const { data: event, isPending, error } = useGuestEvent(publicCode)
     const { data: quota } = useUploadQuota(publicCode)
     const { data: guestName, isPending: isNamePending } = useGuestName(publicCode)
+    const { data: ban } = useGuestBan(publicCode)
     const [changingName, setChangingName] = useState(false)
     const { uploadItems, addFiles, retryItem, removeItem } = useUploadQueue(publicCode)
 
@@ -47,7 +49,9 @@ function GuestEventPage() {
     const name = guestName?.name ?? null
     // Required: a guest without a name cannot upload (RF-INV-06).
     // A failed lookup asks too: saving the name tells whether the server is reachable.
-    const askingName = !isNamePending && name === null
+    // Banned (RN-11): the guest cannot upload, so there is no point asking for a name.
+    const banned = ban?.banned ?? false
+    const askingName = !isNamePending && name === null && !banned
     const dialogOpen = askingName || changingName
     const isUploading = uploadItems.some(
         (item) => item.status === 'waiting' || item.status === 'uploading',
@@ -61,7 +65,7 @@ function GuestEventPage() {
                     {event.name}
                 </h1>
                 <p>{event.eventDate}</p>
-                {quota && (
+                {quota && !banned && (
                     <p>
                         Te quedan {quota.remaining} de {quota.limit} fotos.
                     </p>
@@ -76,11 +80,13 @@ function GuestEventPage() {
                     </p>
                 )}
 
+                {banned && <p role="alert">{GUEST_BANNED_MESSAGE}</p>}
+
                 <UploadList items={uploadItems} onRetry={retryItem} onRemove={removeItem} />
 
                 <PhotoPicker
                     color={event.color}
-                    disabled={isUploading || remaining === 0 || name === null}
+                    disabled={banned || isUploading || remaining === 0 || name === null}
                     maxFiles={remaining}
                     onSelect={addFiles}
                 />

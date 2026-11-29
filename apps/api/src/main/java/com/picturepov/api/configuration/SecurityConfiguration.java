@@ -38,7 +38,7 @@ class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error").permitAll()
                         .requestMatchers( "/actuator/health/**", "/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/events/*", "/events/*/quota", "/events/*/guest-name").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/events/*", "/events/*/quota", "/events/*/guest-name", "/events/*/guest-ban").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/events/*/guest-name").permitAll()
                         .requestMatchers(HttpMethod.POST, "/events/*/uploads").permitAll()
                         .requestMatchers("/admin/**").hasRole("admins")

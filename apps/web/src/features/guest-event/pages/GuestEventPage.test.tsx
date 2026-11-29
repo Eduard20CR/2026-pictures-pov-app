@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import GuestEventPage from './GuestEventPage'
 import { ApiError } from '../../../api/ApiError'
 import { createPresignedUpload } from '../api/createPresignedUpload'
+import { getGuestBan } from '../api/getGuestBan'
 import { getGuestName } from '../api/getGuestName'
 import { saveGuestName } from '../api/saveGuestName'
 import { UploadError } from '../api/UploadError'
@@ -18,6 +19,7 @@ vi.mock('../hooks/useUploadQuota')
 vi.mock('../api/createPresignedUpload')
 vi.mock('../api/uploadPhotoToS3')
 vi.mock('../api/getGuestName')
+vi.mock('../api/getGuestBan')
 vi.mock('../api/saveGuestName')
 
 beforeEach(() => {
@@ -25,6 +27,7 @@ beforeEach(() => {
 
     // Default: the guest gave their name, has quota left and every upload succeeds
     vi.mocked(getGuestName).mockResolvedValue({ name: 'Ana' })
+    vi.mocked(getGuestBan).mockResolvedValue({ banned: false })
     vi.mocked(useUploadQuota).mockReturnValue(
         { data: { limit: 10, used: 3, remaining: 7 } } as unknown as ReturnType<typeof useUploadQuota>,
     )
@@ -283,4 +286,50 @@ test('asks for the name when it cannot be loaded', async () => {
 
     // Assert: the guest still gets the dialog instead of a page they cannot use
     expect(await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })).toBeDefined()
+})
+
+test('tells a banned device it can no longer upload and disables the buttons', async () => {
+    // Arrange: an active event, and the organizer banned this device
+    mockActiveEvent()
+    vi.mocked(getGuestBan).mockResolvedValue({ banned: true })
+
+    // Act
+    renderPage()
+
+    // Assert: the guest sees why, no quota, and cannot pick photos
+    expect((await screen.findByRole('alert')).textContent).toBe('Ya no puedes subir fotos a este evento.')
+    expect(screen.queryByText('Te quedan 7 de 10 fotos.')).toBeNull()
+    expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(true)
+    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(true)
+})
+
+test('an upload refused because the device was just banned says so and offers no retry', async () => {
+    // Arrange: the ban lands after the page loaded, so the upload is refused
+    mockActiveEvent()
+    vi.mocked(getGuestBan).mockResolvedValueOnce({ banned: false }).mockResolvedValue({ banned: true })
+    vi.mocked(createPresignedUpload).mockRejectedValue(new UploadError('GUEST_BANNED'))
+
+    // Act: the guest picks a photo
+    renderPage()
+    await waitFor(() => expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(false))
+    fireEvent.change(screen.getByLabelText('Elegir de galería'), { target: { files: [photo('a.jpg')] } })
+
+    // Assert: the same message under the photo and on the page, no retry, and no more picking
+    await waitFor(() => expect(screen.getAllByText('Ya no puedes subir fotos a este evento.')).toHaveLength(2))
+    expect(screen.queryByText('Reintentar')).toBeNull()
+    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(true)
+})
+
+test('an unbanned device uploads again up to its remaining quota after reloading', async () => {
+    // Arrange: the ban was lifted; the guest still has 7 of 10 photos left
+    mockActiveEvent()
+    vi.mocked(getGuestBan).mockResolvedValue({ banned: false })
+
+    // Act
+    renderPage()
+
+    // Assert: no ban message, the quota shows and the guest can pick photos
+    await waitFor(() => expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(false))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByText('Te quedan 7 de 10 fotos.')).toBeDefined()
 })

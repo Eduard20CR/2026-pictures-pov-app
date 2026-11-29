@@ -292,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{publicCode}/guest-ban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/events/{id}/invitations/{invitationId}": {
         parameters: {
             query?: never;
@@ -531,6 +547,10 @@ export interface components {
             used: number;
             /** Format: int32 */
             remaining: number;
+        };
+        GuestBanResponse: {
+            /** @description true if the device can no longer upload to this event (RN-11) */
+            banned: boolean;
         };
         AdminEventPage: {
             items: components["schemas"]["AdminEventResponse"][];
@@ -1893,6 +1913,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UploadQuotaResponse"];
+                };
+            };
+            /** @description Event does not exist, is archived or was deleted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Event is closed and no longer accepts photos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    getBan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether the current device was banned from uploading to the event */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuestBanResponse"];
                 };
             };
             /** @description Event does not exist, is archived or was deleted */
