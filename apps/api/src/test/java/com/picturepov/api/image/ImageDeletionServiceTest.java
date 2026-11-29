@@ -87,6 +87,6 @@ class ImageDeletionServiceTest {
     /** userId holds the role on eventId; anyone else has no access. */
     private ImageDeletionService serviceFor(InvitationRole role) {
         return new ImageDeletionService(EventFixtures.eventAccess(eventId, userId, role), imageRepository,
-                s3Client, ImageFixtures.BUCKET);
+                new ReadyImages(imageRepository), s3Client, ImageFixtures.BUCKET);
     }
 }

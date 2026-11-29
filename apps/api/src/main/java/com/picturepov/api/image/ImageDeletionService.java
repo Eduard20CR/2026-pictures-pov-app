@@ -1,7 +1,5 @@
 package com.picturepov.api.image;
 
-import com.picturepov.api.common.error.ErrorCode;
-import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.event.EventAccess;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,13 +15,15 @@ class ImageDeletionService {
 
     private final EventAccess eventAccess;
     private final ImageRepository imageRepository;
+    private final ReadyImages readyImages;
     private final S3Client s3Client;
     private final String bucket;
 
-    ImageDeletionService(EventAccess eventAccess, ImageRepository imageRepository, S3Client s3Client,
+    ImageDeletionService(EventAccess eventAccess, ImageRepository imageRepository, ReadyImages readyImages, S3Client s3Client,
                          @Value("${app.photos.bucket}") String bucket) {
         this.eventAccess = eventAccess;
         this.imageRepository = imageRepository;
+        this.readyImages = readyImages;
         this.s3Client = s3Client;
         this.bucket = bucket;
     }
@@ -35,8 +35,7 @@ class ImageDeletionService {
     @Transactional
     void delete(UUID eventId, UUID imageId, UUID userId) {
         eventAccess.requireOrganizer(eventId, userId);
-        Image image = imageRepository.findByIdAndEventIdAndStatus(imageId, eventId, ImageStatus.READY)
-                .orElseThrow(() -> new NotFoundException(ErrorCode.IMAGE_NOT_FOUND, "Image not found"));
+        Image image = readyImages.require(eventId, imageId);
         imageRepository.delete(image);
         // Inside the transaction: if S3 fails, the record stays and the organizer can retry. S3 deletes are idempotent.
         deleteObject(image.getS3Key());
