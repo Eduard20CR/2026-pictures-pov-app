@@ -4,9 +4,9 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Non-functional requirements |
-| Version | 0.5 |
+| Version | 0.6 |
 | Status | Ready |
-| Date | 2026-11-17 |
+| Date | 2026-11-29 |
 | Owner | Oscar |
 
 ## Change history
@@ -18,6 +18,7 @@
 | 0.3 | 2026-10-28 | Guests no longer view the event gallery: RNF-REN-01 measures the organizer's gallery; RNF-REN-05 retired. |
 | 0.4 | 2026-11-17 | Translated into English. Identifiers and content are unchanged. |
 | 0.5 | 2026-11-17 | Aligned with functional requirements 1.2: RNF-PRI-01 covers thumbnails; RNF-REN-01, RNF-REN-03 and RNF-DIS-01 name the gallery and the review; RNF-CAP-02 uses the Open state; RNF-SEG-04 cites RF-SIS-04. RNF-COS-01 becomes M, as the architecture already treats it. Status Ready. |
+| 0.6 | 2026-11-29 | RNF-PRI-02: the guest name is required, stored per event (RF-INV-06 v1.9). |
 
 ---
 
@@ -44,7 +45,7 @@
 | ID | Requirement | Priority |
 |---|---|---|
 | RNF-PRI-01 | Thumbnails must not contain location metadata (RF-SIS-03). | S |
-| RNF-PRI-02 | The system must store about guests only the device identifier and, if provided, their name. | M |
+| RNF-PRI-02 | The system must store about guests only the device identifier and, per event, their name. | M |
 | RNF-PRI-03 | Photos deleted by retention or permanent deletion must not be recoverable, backups included, once 35 days have passed since deletion. | S |
 
 ## 4. Performance

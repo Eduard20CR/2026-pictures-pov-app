@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import { PhotoPicker } from '../components/PhotoPicker'
 import { useGuestEvent } from '../hooks/useGuestEvent'
@@ -5,11 +6,15 @@ import { useUploadQuota } from '../hooks/useUploadQuota'
 import { useUploadQueue } from '../hooks/useUploadQueue'
 import { UploadList } from '../components/UploadList'
 import { EventStatusScreen } from '../components/EventStatusScreen'
+import { GuestNameDialog } from '../components/GuestNameDialog'
+import { useGuestName } from '../hooks/useGuestName'
 
 function GuestEventPage() {
     const { publicCode = '' } = useParams()
     const { data: event, isPending, error } = useGuestEvent(publicCode)
     const { data: quota } = useUploadQuota(publicCode)
+    const { data: guestName } = useGuestName(publicCode)
+    const [changingName, setChangingName] = useState(false)
     const { uploadItems, addFiles, retryItem, removeItem } = useUploadQueue(publicCode)
 
     if (isPending) {
@@ -39,6 +44,9 @@ function GuestEventPage() {
     }
 
     const remaining = quota?.remaining ?? 0
+    const name = guestName?.name ?? null
+    // Required: a guest without a name cannot upload (RF-INV-06).
+    const askingName = guestName !== undefined && name === null
     const isUploading = uploadItems.some(
         (item) => item.status === 'waiting' || item.status === 'uploading',
     )
@@ -55,14 +63,32 @@ function GuestEventPage() {
                 </p>
             )}
 
+            {name !== null && (
+                <p className="flex flex-wrap items-center gap-2">
+                    Subes fotos como {name}
+                    <button type="button" onClick={() => setChangingName(true)} className="rounded border px-2 py-1 text-sm">
+                        Cambiar nombre
+                    </button>
+                </p>
+            )}
+
             <UploadList items={uploadItems} onRetry={retryItem} onRemove={removeItem} />
 
             <PhotoPicker
                 color={event.color}
-                disabled={isUploading || remaining === 0}
+                disabled={isUploading || remaining === 0 || name === null}
                 maxFiles={remaining}
                 onSelect={addFiles}
             />
+
+            {(askingName || changingName) && (
+                <GuestNameDialog
+                    publicCode={publicCode}
+                    currentName={name}
+                    onCancel={askingName ? undefined : () => setChangingName(false)}
+                    onSaved={() => setChangingName(false)}
+                />
+            )}
         </main>
     )
 }

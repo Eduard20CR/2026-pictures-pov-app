@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import GuestEventPage from './GuestEventPage'
+import { ApiError } from '../../../api/ApiError'
 import { createPresignedUpload } from '../api/createPresignedUpload'
+import { getGuestName } from '../api/getGuestName'
+import { saveGuestName } from '../api/saveGuestName'
 import { UploadError } from '../api/UploadError'
 import { uploadPhotoToS3 } from '../api/uploadPhotoToS3'
 import { useGuestEvent } from '../hooks/useGuestEvent'
@@ -14,11 +17,14 @@ vi.mock('../hooks/useGuestEvent')
 vi.mock('../hooks/useUploadQuota')
 vi.mock('../api/createPresignedUpload')
 vi.mock('../api/uploadPhotoToS3')
+vi.mock('../api/getGuestName')
+vi.mock('../api/saveGuestName')
 
 beforeEach(() => {
     vi.clearAllMocks()
 
-    // Default: the guest has quota left and every upload succeeds
+    // Default: the guest gave their name, has quota left and every upload succeeds
+    vi.mocked(getGuestName).mockResolvedValue({ name: 'Ana' })
     vi.mocked(useUploadQuota).mockReturnValue(
         { data: { limit: 10, used: 3, remaining: 7 } } as unknown as ReturnType<typeof useUploadQuota>,
     )
@@ -183,4 +189,85 @@ test('shows the status of each photo when several are uploaded', async () => {
     expect(await screen.findByText('Lista ✓')).toBeDefined()
     expect(createPresignedUpload).toHaveBeenCalledTimes(2)
     expect(uploadPhotoToS3).toHaveBeenCalledTimes(2)
+})
+test('asks a guest without a name for it before they can upload', async () => {
+    // Arrange: an active event, and this device gave no name yet
+    mockActiveEvent()
+    vi.mocked(getGuestName).mockResolvedValue({ name: null })
+    vi.mocked(saveGuestName).mockResolvedValue({ name: 'María' })
+
+    // Act: the guest types their name and saves it
+    renderPage()
+    const dialog = await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })
+    expect(within(dialog).queryByText('Cancelar')).toBeNull()
+    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(true)
+    fireEvent.change(within(dialog).getByLabelText('Tu nombre'), { target: { value: 'María' } })
+    fireEvent.click(within(dialog).getByText('Continuar'))
+
+    // Assert: the dialog closes and the page shows the name
+    expect(await screen.findByText('Subes fotos como María')).toBeDefined()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(saveGuestName).toHaveBeenCalledWith('abc', 'María')
+    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(false)
+})
+
+test('does not ask a guest who already gave their name', async () => {
+    // Arrange: beforeEach gives this device the name Ana
+    mockActiveEvent()
+
+    // Act
+    renderPage()
+
+    // Assert
+    expect(await screen.findByText('Subes fotos como Ana')).toBeDefined()
+    expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('lets the guest change their name', async () => {
+    // Arrange
+    mockActiveEvent()
+    vi.mocked(saveGuestName).mockResolvedValue({ name: 'Anita' })
+
+    // Act: the guest opens "Cambiar nombre", sees their name and saves a new one
+    renderPage()
+    fireEvent.click(await screen.findByText('Cambiar nombre'))
+    const dialog = screen.getByRole('dialog')
+    const input = within(dialog).getByLabelText('Tu nombre') as HTMLInputElement
+    expect(input.value).toBe('Ana')
+    fireEvent.change(input, { target: { value: 'Anita' } })
+    fireEvent.click(within(dialog).getByText('Continuar'))
+
+    // Assert
+    expect(await screen.findByText('Subes fotos como Anita')).toBeDefined()
+})
+
+test('the guest can cancel changing their name', async () => {
+    // Arrange
+    mockActiveEvent()
+
+    // Act
+    renderPage()
+    fireEvent.click(await screen.findByText('Cambiar nombre'))
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('Cancelar'))
+
+    // Assert
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('Subes fotos como Ana')).toBeDefined()
+    expect(saveGuestName).not.toHaveBeenCalled()
+})
+
+test('shows an error when the server rejects the name', async () => {
+    // Arrange
+    mockActiveEvent()
+    vi.mocked(getGuestName).mockResolvedValue({ name: null })
+    vi.mocked(saveGuestName).mockRejectedValue(new ApiError('VALIDATION_FAILED'))
+
+    // Act
+    renderPage()
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Tu nombre'), { target: { value: 'x' } })
+    fireEvent.click(within(dialog).getByText('Continuar'))
+
+    // Assert: the dialog stays open with the message
+    expect(await within(dialog).findByRole('alert')).toHaveProperty('textContent', 'Escribe un nombre de hasta 40 caracteres.')
 })

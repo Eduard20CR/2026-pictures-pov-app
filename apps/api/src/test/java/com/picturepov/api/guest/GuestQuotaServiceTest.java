@@ -19,10 +19,25 @@ class GuestQuotaServiceTest {
     UUID guestId = UUID.randomUUID();
 
     @Test
+    void aGuestWithoutANameCannotUpload() {
+        // Arrange
+        Event event = EventFixtures.openEvent(10);
+        GuestQuotaService sut = serviceFor(event);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.reserveUploadSlot(event.getId(), guestId, 10));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(ConflictException.class)
+                .extracting("code").isEqualTo(ErrorCode.GUEST_NAME_REQUIRED);
+    }
+
+    @Test
     void guestReservesUploadsUntilTheLimit() {
         // Arrange
         Event event = EventFixtures.openEvent(2);
         GuestQuotaService sut = serviceFor(event);
+        named(event, guestId);
         sut.reserveUploadSlot(event.getId(), guestId, 2);
         sut.reserveUploadSlot(event.getId(), guestId, 2);
 
@@ -39,10 +54,13 @@ class GuestQuotaServiceTest {
         // Arrange
         Event event = EventFixtures.openEvent(1);
         GuestQuotaService sut = serviceFor(event);
+        UUID otherGuestId = UUID.randomUUID();
+        named(event, guestId);
+        named(event, otherGuestId);
         sut.reserveUploadSlot(event.getId(), guestId, 1);
 
         // Act
-        Throwable thrown = catchThrowable(() -> sut.reserveUploadSlot(event.getId(), UUID.randomUUID(), 1));
+        Throwable thrown = catchThrowable(() -> sut.reserveUploadSlot(event.getId(), otherGuestId, 1));
 
         // Assert
         assertThat(thrown).isNull();
@@ -53,6 +71,7 @@ class GuestQuotaServiceTest {
         // Arrange
         Event event = EventFixtures.openEvent(10);
         GuestQuotaService sut = serviceFor(event);
+        named(event, guestId);
         for (int i = 0; i < 3; i++) {
             sut.reserveUploadSlot(event.getId(), guestId, 10);
         }
@@ -69,6 +88,7 @@ class GuestQuotaServiceTest {
         // Arrange: the guest used 3 of 3, then the organizer lowered the limit to 2
         Event event = EventFixtures.openEvent(2);
         GuestQuotaService sut = serviceFor(event);
+        named(event, guestId);
         for (int i = 0; i < 3; i++) {
             sut.reserveUploadSlot(event.getId(), guestId, 3);
         }
@@ -91,6 +111,10 @@ class GuestQuotaServiceTest {
         // Assert
         assertThat(thrown).isInstanceOf(ConflictException.class)
                 .extracting("code").isEqualTo(ErrorCode.EVENT_CLOSED);
+    }
+
+    private void named(Event event, UUID guest) {
+        guestLimits.saveGuestName(event.getId(), guest, "Guest");
     }
 
     private GuestQuotaService serviceFor(Event event) {

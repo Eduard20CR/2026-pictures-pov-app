@@ -6,6 +6,89 @@ servers:
 - url: http://localhost:8081/api
   description: Generated server url
 paths:
+  /events/{publicCode}/guest-name:
+    get:
+      tags:
+      - guest-name-controller
+      operationId: getGuestName
+      parameters:
+      - name: publicCode
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Name the current device gave for the event
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GuestNameResponse"
+        "404":
+          description: "Event does not exist, is archived or was deleted"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "409":
+          description: Event is closed and no longer accepts photos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+    put:
+      tags:
+      - guest-name-controller
+      operationId: saveGuestName
+      parameters:
+      - name: publicCode
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestNameRequest"
+        required: true
+      responses:
+        "200":
+          description: "The name saved for the current device, trimmed"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GuestNameResponse"
+        "400":
+          description: Name blank or longer than 40 characters
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "Event does not exist, is archived or was deleted"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "409":
+          description: Event is closed and no longer accepts photos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/zip-export:
     get:
       tags:
@@ -250,7 +333,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
         "409":
-          description: "Upload limit reached, or the event is closed"
+          description: "Upload limit reached, the device has not given its name, or\
+            \ the event is closed"
           content:
             application/problem+json:
               schema:
@@ -957,6 +1041,16 @@ paths:
                 $ref: "#/components/schemas/ApiProblem"
 components:
   schemas:
+    GuestNameRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: María
+          maxLength: 40
+          minLength: 0
+      required:
+      - name
     ApiProblem:
       type: object
       properties:
@@ -978,6 +1072,7 @@ components:
           enum:
           - EVENT_NOT_FOUND
           - UPLOAD_LIMIT_REACHED
+          - GUEST_NAME_REQUIRED
           - UNSUPPORTED_CONTENT_TYPE
           - FILE_TOO_LARGE
           - INVALID_FILE_SIZE
@@ -1017,6 +1112,16 @@ components:
       required:
       - field
       - message
+    GuestNameResponse:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          description: Name the device gave for the event; null until given
+      required:
+      - name
     ZipExportResponse:
       type: object
       properties:
