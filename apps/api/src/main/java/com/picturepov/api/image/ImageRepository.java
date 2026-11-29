@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Query;
 
 interface ImageRepository extends JpaRepository<Image, UUID> {
 
+    Optional<Image> findByIdAndEventId(UUID id, UUID eventId);
+
     Optional<Image> findByIdAndEventIdAndStatus(UUID id, UUID eventId, ImageStatus status);
 
     List<Image> findByEventIdOrderByCreatedAtDescIdDesc(UUID eventId, Limit limit);

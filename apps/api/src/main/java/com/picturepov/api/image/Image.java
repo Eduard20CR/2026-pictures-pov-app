@@ -62,4 +62,6 @@ public class Image {
     public String getThumbKey() { return thumbKey; }
     public boolean isHidden() { return hidden; }
     public Instant getCreatedAt() { return createdAt; }
+
+    void setHidden(boolean hidden) { this.hidden = hidden; }
 }

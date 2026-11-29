@@ -364,6 +364,59 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /me/events/{id}/images/{imageId}:
+    patch:
+      tags:
+      - image-visibility-controller
+      operationId: updateImage
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateImageRequest"
+        required: true
+      responses:
+        "204":
+          description: Hidden from the gallery or shown again; it stays in the review
+            and in downloads
+        "400":
+          description: hidden missing
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "No Accepted invitation to the event, it does not exist or\
+            \ was deleted, or the photo is not the event's"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me:
     get:
       tags:
@@ -886,6 +939,14 @@ components:
           - ACCEPTED
       required:
       - status
+    UpdateImageRequest:
+      type: object
+      properties:
+        hidden:
+          type: boolean
+          description: true hides the photo from the gallery; false shows it again
+      required:
+      - hidden
     CurrentUserResponse:
       type: object
       properties:

@@ -8,11 +8,13 @@ import ReviewPage from './ReviewPage'
 import { useMyEvent } from '../hooks/useMyEvent'
 import { useReviewImages } from '../hooks/useReviewImages'
 import { getImageDownloadUrl } from '../api/getImageDownloadUrl'
+import { setImageHidden } from '../api/setImageHidden'
 import type { MyEvent, ReviewImage } from '../types'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useReviewImages')
 vi.mock('../api/getImageDownloadUrl')
+vi.mock('../api/setImageHidden')
 vi.mock('react-oidc-context')
 
 const fetchNextPage = vi.fn()
@@ -55,7 +57,7 @@ const assign = vi.fn()
 beforeEach(() => {
     vi.clearAllMocks()
     vi.stubGlobal('location', { ...window.location, assign })
-    vi.mocked(useAuth).mockReturnValue({ user: { access_token: 'token' } } as unknown as ReturnType<typeof useAuth>)
+    vi.mocked(useAuth).mockReturnValue({ user: { access_token: 'token', profile: { sub: 'u1' } } } as unknown as ReturnType<typeof useAuth>)
     givenEvent(myEvent)
     givenPhotos([])
 })
@@ -171,4 +173,35 @@ test('a photo still processing cannot be downloaded yet', () => {
     renderPage()
 
     expect(screen.queryByRole('button', { name: /Descargar/ })).toBeNull()
+})
+
+test('I hide a visible photo, as moderator or organizer', async () => {
+    givenPhotos([[photo('p1')]])
+    vi.mocked(setImageHidden).mockResolvedValue()
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar foto 1' }))
+
+    await waitFor(() => expect(setImageHidden).toHaveBeenCalledWith('token', '1', 'p1', true))
+})
+
+test('I show a hidden photo again', async () => {
+    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenPhotos([[photo('p1', { hidden: true })]])
+    vi.mocked(setImageHidden).mockResolvedValue()
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar foto 1' }))
+
+    await waitFor(() => expect(setImageHidden).toHaveBeenCalledWith('token', '1', 'p1', false))
+})
+
+test('says hiding or showing failed so I can try again', async () => {
+    givenPhotos([[photo('p1')]])
+    vi.mocked(setImageHidden).mockRejectedValue(new Error('HTTP_500'))
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar foto 1' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('No se pudo cambiar la foto. Intenta de nuevo.')
 })
