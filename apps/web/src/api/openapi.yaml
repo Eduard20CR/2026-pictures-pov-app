@@ -791,6 +791,14 @@ paths:
         required: false
         schema:
           type: string
+      - name: guestId
+        in: query
+        description: "Only this device's photos (RF-ORG-12, RF-MOD-03); a guestId\
+          \ from GET /me/events/{id}/guests"
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: "The review: every photo of the event, hidden ones included,\
@@ -800,7 +808,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReviewImagePage"
         "400":
-          description: Invalid limit or malformed cursor
+          description: "Invalid limit, malformed cursor or malformed guestId"
           content:
             application/problem+json:
               schema:

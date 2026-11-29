@@ -38,7 +38,7 @@ class ReviewImagesControllerTest {
     void firstPageAsksForThirtyPhotosAndAnswers200() throws Exception {
         // Arrange
         UUID photo = UUID.randomUUID();
-        when(reviewImagesService.listImages(eventId, userId, 30, null)).thenReturn(new ReviewImagePage(
+        when(reviewImagesService.listImages(eventId, userId, 30, null, null)).thenReturn(new ReviewImagePage(
                 List.of(new ReviewImageResponse(photo, "https://thumb", true, Instant.parse("2099-01-01T10:00:00Z"))), "next"));
 
         // Act
@@ -56,7 +56,7 @@ class ReviewImagesControllerTest {
     @Test
     void limitAndCursorArePassedOn() throws Exception {
         // Arrange
-        when(reviewImagesService.listImages(eventId, userId, 5, "abc")).thenReturn(new ReviewImagePage(List.of(), null));
+        when(reviewImagesService.listImages(eventId, userId, 5, "abc", null)).thenReturn(new ReviewImagePage(List.of(), null));
 
         // Act
         ResultActions result = mockMvc.perform(get("/me/events/{id}/images", eventId).with(signedIn())
@@ -76,6 +76,31 @@ class ReviewImagesControllerTest {
         // Assert
         result.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        verifyNoInteractions(reviewImagesService);
+    }
+
+    @Test
+    void guestIdIsPassedOn() throws Exception {
+        // Arrange
+        UUID guestId = UUID.randomUUID();
+        when(reviewImagesService.listImages(eventId, userId, 30, null, guestId)).thenReturn(new ReviewImagePage(List.of(), null));
+
+        // Act
+        ResultActions result = mockMvc.perform(get("/me/events/{id}/images", eventId).with(signedIn())
+                .param("guestId", guestId.toString()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(0));
+    }
+
+    @Test
+    void malformedGuestIdAnswers400() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(get("/me/events/{id}/images", eventId).with(signedIn()).param("guestId", "nope"));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
         verifyNoInteractions(reviewImagesService);
     }
 

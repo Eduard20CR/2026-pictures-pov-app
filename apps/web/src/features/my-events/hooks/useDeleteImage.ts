@@ -9,7 +9,10 @@ export function useDeleteImage(eventId: string) {
 
     return useMutation({
         mutationFn: (imageId: string) => deleteImage(auth.user?.access_token ?? '', eventId, imageId),
-        // Also on error: the review shows the current state.
-        onSettled: () => queryClient.invalidateQueries({ queryKey: myEventsKeys.review(auth.user?.profile.sub, eventId) }),
+        // Also on error: the review, each guest's group included, and the guests' photo counts show the current state.
+        onSettled: () => Promise.all([
+            queryClient.invalidateQueries({ queryKey: myEventsKeys.review(auth.user?.profile.sub, eventId) }),
+            queryClient.invalidateQueries({ queryKey: myEventsKeys.guests(auth.user?.profile.sub, eventId) }),
+        ]),
     })
 }

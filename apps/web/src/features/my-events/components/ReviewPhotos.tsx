@@ -5,11 +5,12 @@ import { useSetImageHidden } from '../hooks/useSetImageHidden'
 import { useDeleteImage } from '../hooks/useDeleteImage'
 import { PhotoViewer } from './PhotoViewer'
 
-type Props = { eventId: string, isOrganizer: boolean }
+// label names the grid and emptyText says it has no photos; guestId limits it to one device's photos (RF-ORG-12), so the viewer moves only among them.
+type Props = { eventId: string, isOrganizer: boolean, label: string, emptyText: string, guestId?: string }
 
-// The review's All tab: every photo of the event, hidden ones included (RF-ORG-10, RF-MOD-02).
-export function ReviewAllPhotos({ eventId, isOrganizer }: Props) {
-    const photos = useReviewImages(eventId)
+// The review's photos, hidden ones included (RF-ORG-10, RF-MOD-02): every photo in All, one guest's in By guest.
+export function ReviewPhotos({ eventId, isOrganizer, label, emptyText, guestId }: Props) {
+    const photos = useReviewImages(eventId, guestId)
     const items = photos.data?.pages.flatMap((page) => page.items) ?? []
     // Only processed photos have an original to show; the viewer moves among them.
     const viewable = items.filter((photo) => photo.thumbnailUrl)
@@ -36,9 +37,9 @@ export function ReviewAllPhotos({ eventId, isOrganizer }: Props) {
             {downloadImage.isError && <p role="alert">No se pudo descargar la foto. Intenta de nuevo.</p>}
             {setHidden.isError && <p role="alert">No se pudo cambiar la foto. Intenta de nuevo.</p>}
             {deletePhoto.isError && <p role="alert">No se pudo eliminar la foto. Intenta de nuevo.</p>}
-            {photos.data && items.length === 0 && <p>Este evento aún no tiene fotos.</p>}
+            {photos.data && items.length === 0 && <p>{emptyText}</p>}
 
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+            <ul aria-label={label} className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
                 {items.map((photo, index) => (
                     <li key={photo.id} className="relative aspect-square overflow-hidden rounded bg-gray-200">
                         {photo.thumbnailUrl ? (

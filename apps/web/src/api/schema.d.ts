@@ -1518,6 +1518,8 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string;
+                /** @description Only this device's photos (RF-ORG-12, RF-MOD-03); a guestId from GET /me/events/{id}/guests */
+                guestId?: string;
             };
             header?: never;
             path: {
@@ -1536,7 +1538,7 @@ export interface operations {
                     "*/*": components["schemas"]["ReviewImagePage"];
                 };
             };
-            /** @description Invalid limit or malformed cursor */
+            /** @description Invalid limit, malformed cursor or malformed guestId */
             400: {
                 headers: {
                     [name: string]: unknown;

@@ -73,6 +73,11 @@ public final class TestData {
 
     /** A JPEG photo uploaded at createdAt (ISO instant); status READY or PENDING. */
     public UUID photo(UUID eventId, String createdAt, String status) {
+        return photo(eventId, UUID.randomUUID(), createdAt, status);
+    }
+
+    /** As {@link #photo(UUID, String, String)}, uploaded by the guest's device. */
+    public UUID photo(UUID eventId, UUID guestId, String createdAt, String status) {
         UUID id = UUID.randomUUID();
         jdbc.sql("""
                 INSERT INTO images (id, event_id, s3_key, thumb_key, content_type, size_bytes, guest_id, status, created_at)
@@ -81,7 +86,7 @@ public final class TestData {
                 .param("id", id).param("eventId", eventId)
                 .param("s3Key", "originals/" + eventId + "/" + id)
                 .param("thumbKey", "READY".equals(status) ? "thumbs/" + eventId + "/" + id + ".webp" : null)
-                .param("guestId", UUID.randomUUID())
+                .param("guestId", guestId)
                 .param("status", status)
                 .param("createdAt", createdAt)
                 .update();

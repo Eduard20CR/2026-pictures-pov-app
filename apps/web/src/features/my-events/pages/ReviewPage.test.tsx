@@ -51,6 +51,17 @@ function givenGuests(guests: EventGuest[]) {
     )
 }
 
+/** Each guest's expanded group gets its own photos; All gets none. */
+function givenGuestPhotos(byGuest: Record<string, ReviewImage[]>) {
+    vi.mocked(useReviewImages).mockImplementation((_eventId, guestId) => ({
+        data: { pages: [{ items: guestId ? byGuest[guestId] ?? [] : [], nextCursor: null }], pageParams: [] },
+        isPending: false, isError: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage,
+    }) as unknown as ReturnType<typeof useReviewImages>)
+}
+
+const ana: EventGuest = { guestId: 'g1', name: 'Ana', photoCount: 2 }
+const pedro: EventGuest = { guestId: 'g2', name: 'Pedro', photoCount: 1 }
+
 function renderPage(path = '/my-events/1/review') {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
     render(
@@ -62,6 +73,7 @@ function renderPage(path = '/my-events/1/review') {
         </MemoryRouter>
         </QueryClientProvider>,
     )
+    return queryClient
 }
 
 const assign = vi.fn()
@@ -85,7 +97,7 @@ test('shows every photo of the event as a thumbnail, across pages', () => {
 
     renderPage()
 
-    expect(useReviewImages).toHaveBeenCalledWith('1')
+    expect(useReviewImages).toHaveBeenCalledWith('1', undefined)
     expect(screen.getByRole('heading', { name: 'Revisar fotos' })).toBeTruthy()
     const images = screen.getAllByRole('img')
     expect(images.map((img) => img.getAttribute('src'))).toEqual([
@@ -469,4 +481,80 @@ test('says the guests could not be loaded so I can try again', () => {
     renderPage('/my-events/1/review?view=guests')
 
     expect(screen.getByRole('alert').textContent).toBe('No se pudieron cargar los invitados. Intenta de nuevo.')
+})
+
+test('expanding a guest loads only that device\'s photos', () => {
+    givenGuests([ana, pedro])
+    givenGuestPhotos({ g1: [photo('p1'), photo('p2')], g2: [photo('p3')] })
+    renderPage('/my-events/1/review?view=guests')
+    expect(useReviewImages).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+
+    expect(screen.getByRole('button', { name: 'Ana · 2 fotos' }).getAttribute('aria-expanded')).toBe('true')
+    expect(useReviewImages).toHaveBeenCalledWith('1', 'g1')
+    expect(useReviewImages).not.toHaveBeenCalledWith('1', 'g2')
+    const group = screen.getByRole('list', { name: 'Fotos de Ana' })
+    expect(within(group).getAllByRole('img').map((img) => img.getAttribute('src'))).toEqual([
+        'https://s3.example/thumbs/p1.webp?sig', 'https://s3.example/thumbs/p2.webp?sig',
+    ])
+})
+
+test('several guests can be open at once, and collapsing one hides only its photos', () => {
+    givenGuests([ana, pedro])
+    givenGuestPhotos({ g1: [photo('p1'), photo('p2')], g2: [photo('p3')] })
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pedro · 1 foto' }))
+    expect(screen.getAllByRole('img')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+
+    expect(screen.getByRole('button', { name: 'Ana · 2 fotos' }).getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('list', { name: 'Fotos de Ana' })).toBeNull()
+    expect(within(screen.getByRole('list', { name: 'Fotos de Pedro' })).getAllByRole('img')).toHaveLength(1)
+})
+
+test('in a group a moderator hides a photo and is not offered download or delete', async () => {
+    givenGuests([ana])
+    givenGuestPhotos({ g1: [photo('p1')] })
+    vi.mocked(setImageHidden).mockResolvedValue()
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+    const group = screen.getByRole('list', { name: 'Fotos de Ana' })
+    fireEvent.click(within(group).getByRole('button', { name: 'Ocultar foto 1' }))
+
+    await waitFor(() => expect(setImageHidden).toHaveBeenCalledWith('token', '1', 'p1', true))
+    expect(within(group).queryByRole('button', { name: 'Descargar foto 1' })).toBeNull()
+    expect(within(group).queryByRole('button', { name: 'Eliminar foto 1' })).toBeNull()
+})
+
+test('the organizer deletes a photo from a group, and the guests\' counts refresh', async () => {
+    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenGuests([ana])
+    givenGuestPhotos({ g1: [photo('p1')] })
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
+    vi.mocked(deleteImage).mockResolvedValue()
+    const queryClient = renderPage('/my-events/1/review?view=guests')
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+    fireEvent.click(within(screen.getByRole('list', { name: 'Fotos de Ana' })).getByRole('button', { name: 'Eliminar foto 1' }))
+
+    await waitFor(() => expect(deleteImage).toHaveBeenCalledWith('token', '1', 'p1'))
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['my-events', 'u1', '1', 'guests'] }))
+})
+
+test('the viewer moves only among the photos of the group it was opened from', () => {
+    givenGuests([ana, pedro])
+    givenGuestPhotos({ g1: [photo('p1'), photo('p2')], g2: [photo('p3')] })
+    vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p?sig')
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pedro · 1 foto' }))
+    fireEvent.click(within(screen.getByRole('list', { name: 'Fotos de Ana' })).getByRole('button', { name: 'Ver foto 2' }))
+
+    expect(screen.getByRole('dialog', { name: 'Foto 2 de 2' })).toBeTruthy()
 })

@@ -1,6 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useMyEvent } from '../hooks/useMyEvent'
-import { ReviewAllPhotos } from '../components/ReviewAllPhotos'
+import { ReviewPhotos } from '../components/ReviewPhotos'
 import { ReviewGuests } from '../components/ReviewGuests'
 
 const TABS = [
@@ -46,8 +46,9 @@ export default function ReviewPage() {
                     </div>
 
                     {view === 'all'
-                        ? <ReviewAllPhotos eventId={id} isOrganizer={isOrganizer} />
-                        : <ReviewGuests eventId={id} />}
+                        ? <ReviewPhotos eventId={id} isOrganizer={isOrganizer} label="Fotos"
+                                        emptyText="Este evento aún no tiene fotos." />
+                        : <ReviewGuests eventId={id} isOrganizer={isOrganizer} />}
                 </>
             )}
         </main>
