@@ -36,7 +36,7 @@ class ZipExportController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "404", description = "No Accepted invitation to the event, or it does not exist or was deleted",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
-    @ApiResponse(responseCode = "409", description = "NO_PHOTOS_TO_EXPORT: the event has no processed photo",
+    @ApiResponse(responseCode = "409", description = "NO_PHOTOS_TO_EXPORT: the event has no processed photo; ZIP_LIMIT_REACHED: the event already had P-08 generations this UTC day",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     ZipExportResponse requestZipExport(@PathVariable UUID id, @AuthenticationPrincipal(expression = USER_ID) UUID userId) {
         return zipExportService.request(id, userId);

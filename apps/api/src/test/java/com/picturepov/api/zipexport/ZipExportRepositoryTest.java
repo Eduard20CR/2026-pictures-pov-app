@@ -8,12 +8,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The queries behind the ZIP: which photos count, which ZIP is the latest, and marking one never queued. */
+/** The queries behind the ZIP: which photos count, generations so far, which ZIP is the latest, and marking one never queued. */
 @SpringBootTest
 @Transactional
 class ZipExportRepositoryTest {
@@ -55,6 +56,21 @@ class ZipExportRepositoryTest {
 
         // Assert
         assertThat(hasPhotos).isFalse();
+    }
+
+    @Test
+    void generationsSinceCountEveryZipOfTheEventFromThatMoment() {
+        // Arrange
+        data.zipExport(event, organizer, "READY", "2099-01-01T23:59:59Z");
+        data.zipExport(event, organizer, "FAILED", "2099-01-02T00:00:00Z");
+        data.zipExport(event, organizer, "RUNNING", "2099-01-02T10:00:00Z");
+        data.zipExport(data.event(), organizer, "READY", "2099-01-02T10:00:00Z");
+
+        // Act
+        long count = sut.countByEventIdAndCreatedAtGreaterThanEqual(event, Instant.parse("2099-01-02T00:00:00Z"));
+
+        // Assert
+        assertThat(count).isEqualTo(2);
     }
 
     @Test

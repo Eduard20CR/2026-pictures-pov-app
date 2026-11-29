@@ -1,4 +1,4 @@
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import { ZipArchive } from "archiver";
 import { once } from "node:events";
@@ -16,6 +16,11 @@ const extensions: Record<string, string> = {
   "image/webp": ".webp",
   "image/heic": ".heic",
 };
+
+// Deletes a ZIP no longer offered (ADR 0023).
+export async function removeZip(bucket: string, key: string): Promise<void> {
+  await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
 
 // Builds one ZIP of the originals and stores it in S3. Bytes flow S3 → ZIP → S3 while it runs,
 // so memory holds only a few MB, whatever the event's size. Returns the ZIP size in bytes.

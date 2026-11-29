@@ -9,11 +9,14 @@ const claim = vi.fn();
 const findOriginals = vi.fn();
 const markAvailable = vi.fn();
 const markFailed = vi.fn();
-vi.mock("../src/exports", () => ({ claim, findOriginals, markAvailable, markFailed }));
+const findSuperseded = vi.fn();
+const markRemoved = vi.fn();
+vi.mock("../src/exports", () => ({ claim, findOriginals, markAvailable, markFailed, findSuperseded, markRemoved }));
 
-// Actor 2: the ZIP writer.
+// Actor 2: the ZIP files in S3.
 const writeZip = vi.fn();
-vi.mock("../src/zip", () => ({ writeZip }));
+const removeZip = vi.fn();
+vi.mock("../src/zip", () => ({ writeZip, removeZip }));
 
 const { handler } = await import("../src/handler");
 
@@ -36,6 +39,7 @@ describe("handler", () => {
     claim.mockResolvedValue({ eventId: "event-1" });
     findOriginals.mockResolvedValue(originals);
     writeZip.mockResolvedValue(1234);
+    findSuperseded.mockResolvedValue([]);
   });
 
   it("stores the event's ZIP and makes the export available with its count and size", async () => {
@@ -44,6 +48,28 @@ describe("handler", () => {
     expect(findOriginals).toHaveBeenCalledWith("event-1");
     expect(writeZip).toHaveBeenCalledWith("photos", "zips/exp-1.zip", originals);
     expect(markAvailable).toHaveBeenCalledWith("exp-1", "zips/exp-1.zip", 2, 1234);
+  });
+
+  it("removes the event's older ZIPs once the new one is available", async () => {
+    findSuperseded.mockResolvedValue([{ id: "exp-0", s3Key: "zips/exp-0.zip" }]); // Script: one older ZIP
+
+    await handler(message("exp-1"));
+
+    expect(findSuperseded).toHaveBeenCalledWith("event-1", "exp-1");
+    expect(removeZip).toHaveBeenCalledWith("photos", "zips/exp-0.zip");
+    expect(markRemoved).toHaveBeenCalledWith("exp-0");
+    expect(markAvailable.mock.invocationCallOrder[0]).toBeLessThan(removeZip.mock.invocationCallOrder[0]);
+  });
+
+  it("keeps the new ZIP available when an older one cannot be removed: the next ZIP removes it", async () => {
+    findSuperseded.mockResolvedValue([{ id: "exp-0", s3Key: "zips/exp-0.zip" }]);
+    removeZip.mockRejectedValue(new Error("AccessDenied")); // Script: S3 refuses the delete
+
+    await handler(message("exp-1", 3));
+
+    expect(markAvailable).toHaveBeenCalled();
+    expect(markRemoved).not.toHaveBeenCalled();
+    expect(markFailed).not.toHaveBeenCalled();
   });
 
   it("does nothing for an export already finished: a redelivered message keeps the single ZIP", async () => {

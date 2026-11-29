@@ -39,7 +39,7 @@ class ZipExportControllerTest {
     void requestingTheZipAnswers202ForTheSignedInUser() throws Exception {
         // Arrange
         when(zipExportService.request(eventId, userId)).thenReturn(
-                new ZipExportResponse(ZipExportResponse.State.IN_PROGRESS, REQUESTED_AT, null, null, null));
+                new ZipExportResponse(ZipExportResponse.State.IN_PROGRESS, REQUESTED_AT, null, null, null, 2, 3));
 
         // Act
         ResultActions result = mockMvc.perform(post("/me/events/{id}/zip-export", eventId).with(signedIn()));
@@ -54,7 +54,7 @@ class ZipExportControllerTest {
     void latestZipAnswers200WithItsLink() throws Exception {
         // Arrange
         when(zipExportService.latest(eventId, userId)).thenReturn(Optional.of(
-                new ZipExportResponse(ZipExportResponse.State.AVAILABLE, REQUESTED_AT, 12, 3_400_000L, "https://signed")));
+                new ZipExportResponse(ZipExportResponse.State.AVAILABLE, REQUESTED_AT, 12, 3_400_000L, "https://signed", 2, 3)));
 
         // Act
         ResultActions result = mockMvc.perform(get("/me/events/{id}/zip-export", eventId).with(signedIn()));
@@ -64,7 +64,9 @@ class ZipExportControllerTest {
                 .andExpect(jsonPath("$.status").value("AVAILABLE"))
                 .andExpect(jsonPath("$.imageCount").value(12))
                 .andExpect(jsonPath("$.sizeBytes").value(3_400_000))
-                .andExpect(jsonPath("$.downloadUrl").value("https://signed"));
+                .andExpect(jsonPath("$.downloadUrl").value("https://signed"))
+                .andExpect(jsonPath("$.generationsLeftToday").value(2))
+                .andExpect(jsonPath("$.generationsPerDay").value(3));
     }
 
     @Test

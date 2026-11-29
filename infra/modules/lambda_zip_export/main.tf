@@ -65,7 +65,7 @@ data "aws_iam_policy_document" "this" {
 
   statement {
     sid       = "WriteZips"
-    actions   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+    actions   = ["s3:PutObject", "s3:AbortMultipartUpload", "s3:DeleteObject"]
     resources = ["${var.photos_bucket_arn}/zips/*"]
   }
 

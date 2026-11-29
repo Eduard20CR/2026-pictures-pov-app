@@ -4,10 +4,11 @@ SQS-triggered Lambda that builds one ZIP of an event's photos ([ADR 0008](../../
 
 - Message: `{ "exportId": "<zip_exports.id>" }`, one per invocation.
 - Streams every `READY` original, hidden ones included, into `zips/<exportId>.zip` in the photos bucket (multipart upload, entries stored uncompressed, named `<imageId>.<ext>` like a single-photo download).
-- `zip_exports.status`: `PENDING` → `RUNNING` → `READY` with `image_count` and `size_bytes`, or `FAILED` with `error_message`.
+- `zip_exports.status`: `PENDING` → `RUNNING` → `READY` with `image_count`, `size_bytes`, or `FAILED` with `error_message`.
+- Once `READY`, deletes the event's older ZIP files and sets their `expires_at`: only the latest is offered ([ADR 0023](../../docs/adr/0023-zip-daily-limit-and-retention.md)). Best effort: one left behind is removed after the next ZIP.
 - Idempotent: an export already `READY` or `FAILED` is skipped; a retry overwrites the same key.
 - A failure throws, so SQS retries. The last receive (`MAX_RECEIVE_COUNT`, the queue's `maxReceiveCount`) marks the export `FAILED`, then the message goes to the dead-letter queue.
-- The API queues the message (`POST /me/events/{id}/zip-export`) and signs the P-07 link; it shows an export still `PENDING`/`RUNNING` after every receive (`max_run_minutes`) as failed. Reuse and the P-08 limit are #295.
+- The API queues the message (`POST /me/events/{id}/zip-export`) and signs the P-07 link; it shows an export still `PENDING`/`RUNNING` after every receive (`max_run_minutes`) as failed. It refuses a new one after P-08 generations in the UTC day.
 
 | Command | Does |
 |---|---|

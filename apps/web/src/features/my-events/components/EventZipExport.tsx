@@ -4,6 +4,8 @@ import { useZipExport } from '../hooks/useZipExport'
 
 const ERROR_MESSAGES: Record<string, string> = {
     NO_PHOTOS_TO_EXPORT: 'El evento aún no tiene fotos para descargar.',
+    // P-08: the count below already disables the button; this covers a count read before another request.
+    ZIP_LIMIT_REACHED: 'Ya usaste las generaciones de ZIP de hoy. Podrás generar otro mañana.',
 }
 
 function formatSize(bytes: number): string {
@@ -21,6 +23,10 @@ export default function EventZipExport({ eventId }: { eventId: string }) {
     const hasZip = zip.data != null
     const canRequest = zip.data !== undefined && status !== 'IN_PROGRESS'
     const requestLabel = hasZip ? 'Generar ZIP de nuevo' : 'Generar ZIP'
+    // P-08, per UTC day; unknown before the first ZIP, when all of them are left.
+    const left = zip.data?.generationsLeftToday
+    const perDay = zip.data?.generationsPerDay
+    const noneLeft = left === 0
 
     // Each read signs a new link (RNF-SEG-05); one kept on the page could outlive the signer's credentials.
     async function download() {
@@ -59,14 +65,23 @@ export default function EventZipExport({ eventId }: { eventId: string }) {
             {status === 'FAILED' && <p>No se pudo generar el ZIP. Intenta de nuevo.</p>}
 
             {canRequest && (
-                <button
-                    type="button"
-                    onClick={() => request.mutate()}
-                    disabled={request.isPending}
-                    className="self-start rounded border px-4 py-2 disabled:opacity-50"
-                >
-                    {request.isPending ? 'Solicitando...' : requestLabel}
-                </button>
+                <div className="flex flex-col gap-1">
+                    <button
+                        type="button"
+                        onClick={() => request.mutate()}
+                        disabled={request.isPending || noneLeft}
+                        className="self-start rounded border px-4 py-2 disabled:opacity-50"
+                    >
+                        {request.isPending ? 'Solicitando...' : requestLabel}
+                    </button>
+                    {hasZip && (
+                        <span className="text-sm">
+                            {noneLeft
+                                ? `Ya usaste las ${perDay} generaciones de ZIP de hoy. Podrás generar otro mañana.`
+                                : `Te quedan ${left} de ${perDay} generaciones de ZIP hoy.`}
+                        </span>
+                    )}
+                </div>
             )}
 
             {request.isError && (

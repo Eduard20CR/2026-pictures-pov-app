@@ -41,6 +41,26 @@ export async function markAvailable(id: string, s3Key: string, imageCount: numbe
   );
 }
 
+// The event's ZIPs older than this one whose file is still stored: only the latest is ever offered.
+export async function findSuperseded(eventId: string, id: string): Promise<{ id: string; s3Key: string }[]> {
+  const pool = await getPool();
+  const result = await pool.query(
+    `SELECT old.id, old.s3_key AS "s3Key"
+     FROM zip_exports old
+     JOIN zip_exports newer ON newer.id = $2
+     WHERE old.event_id = $1 AND old.status = 'READY' AND old.expires_at IS NULL
+       AND old.created_at < newer.created_at`,
+    [eventId, id],
+  );
+  return result.rows;
+}
+
+// expires_at: when its file was removed from S3.
+export async function markRemoved(id: string): Promise<void> {
+  const pool = await getPool();
+  await pool.query(`UPDATE zip_exports SET expires_at = now() WHERE id = $1`, [id]);
+}
+
 // PENDING too: the last receive may fail before the export started.
 export async function markFailed(id: string, reason: string): Promise<void> {
   const pool = await getPool();

@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,6 +18,9 @@ interface ZipExportRepository extends JpaRepository<ZipExport, UUID> {
             WHERE i.eventId = :eventId AND i.status = com.picturepov.api.image.ImageStatus.READY
             """)
     boolean hasProcessedPhotos(UUID eventId);
+
+    /** Generations of the event since a moment, failed ones included (P-08). */
+    long countByEventIdAndCreatedAtGreaterThanEqual(UUID eventId, Instant since);
 
     /** A ZIP the worker will never receive: shown as failed at once, so it can be requested again. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
