@@ -40,6 +40,7 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
                             </h2>
                             {isExpanded && (
                                 <ReviewPhotos eventId={eventId} isOrganizer={isOrganizer} label={`Fotos de ${name}`}
+                                              emptyText="Este invitado ya no tiene fotos."
                                               guestId={guest.guestId} />
                             )}
                         </li>

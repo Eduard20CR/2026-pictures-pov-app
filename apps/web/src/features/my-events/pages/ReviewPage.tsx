@@ -46,7 +46,8 @@ export default function ReviewPage() {
                     </div>
 
                     {view === 'all'
-                        ? <ReviewPhotos eventId={id} isOrganizer={isOrganizer} label="Fotos" />
+                        ? <ReviewPhotos eventId={id} isOrganizer={isOrganizer} label="Fotos"
+                                        emptyText="Este evento aún no tiene fotos." />
                         : <ReviewGuests eventId={id} isOrganizer={isOrganizer} />}
                 </>
             )}

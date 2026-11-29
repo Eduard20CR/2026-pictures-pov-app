@@ -1518,7 +1518,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string;
-                /** @description Only this device's photos (RF-ORG-12); a guestId from GET /me/events/{id}/guests */
+                /** @description Only this device's photos (RF-ORG-12, RF-MOD-03); a guestId from GET /me/events/{id}/guests */
                 guestId?: string;
             };
             header?: never;

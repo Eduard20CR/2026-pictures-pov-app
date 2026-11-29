@@ -26,7 +26,7 @@ interface ImageRepository extends JpaRepository<Image, UUID> {
             """)
     List<Image> findPageAfter(UUID eventId, Instant createdAt, UUID id, Limit limit);
 
-    /** One device's photos in the event, as {@link #findByEventIdOrderByCreatedAtDescIdDesc} (RF-ORG-12). */
+    /** One device's photos in the event, as {@link #findByEventIdOrderByCreatedAtDescIdDesc} (RF-ORG-12, RF-MOD-03). */
     List<Image> findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(UUID eventId, UUID guestId, Limit limit);
 
     /** One device's photos after the cursor (createdAt, id), in the same order. */

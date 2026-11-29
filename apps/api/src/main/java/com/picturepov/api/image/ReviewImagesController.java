@@ -41,7 +41,7 @@ class ReviewImagesController {
     ReviewImagePage listImages(@PathVariable UUID id,
                                @RequestParam(defaultValue = "30") @Min(1) @Max(MAX_LIMIT) int limit,
                                @RequestParam(required = false) String cursor,
-                               @Parameter(description = "Only this device's photos (RF-ORG-12); a guestId from GET /me/events/{id}/guests")
+                               @Parameter(description = "Only this device's photos (RF-ORG-12, RF-MOD-03); a guestId from GET /me/events/{id}/guests")
                                @RequestParam(required = false) UUID guestId,
                                @AuthenticationPrincipal(expression = USER_ID) UUID userId) {
         return reviewImagesService.listImages(id, userId, limit, cursor, guestId);

@@ -29,7 +29,7 @@ class ReviewImagesService {
         this.thumbnailUrlTtl = thumbnailUrlTtl;
     }
 
-    /** cursor is null for the first page; guestId null for every device, else that device's photos only (RF-ORG-12). */
+    /** cursor is null for the first page; guestId null for every device, else that device's photos only (RF-ORG-12, RF-MOD-03). */
     @Transactional(readOnly = true)
     ReviewImagePage listImages(UUID eventId, UUID userId, int limit, String cursor, UUID guestId) {
         ImageCursor after = cursor == null ? null : ImageCursor.decode(cursor);
@@ -37,16 +37,7 @@ class ReviewImagesService {
 
         // One extra row says whether another page follows.
         Limit fetch = Limit.of(limit + 1);
-        List<Image> images;
-        if (guestId == null) {
-            images = after == null
-                    ? imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, fetch)
-                    : imageRepository.findPageAfter(eventId, after.createdAt(), after.id(), fetch);
-        } else {
-            images = after == null
-                    ? imageRepository.findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(eventId, guestId, fetch)
-                    : imageRepository.findGuestPageAfter(eventId, guestId, after.createdAt(), after.id(), fetch);
-        }
+        List<Image> images = guestId == null ? eventPage(eventId, after, fetch) : guestPage(eventId, guestId, after, fetch);
 
         List<Image> page = images.subList(0, Math.min(limit, images.size()));
         String nextCursor = images.size() > limit ? ImageCursor.after(page.getLast()).encode() : null;
@@ -54,6 +45,18 @@ class ReviewImagesService {
                 .map(image -> new ReviewImageResponse(image.getId(), thumbnailUrl(image), image.isHidden(), image.getCreatedAt()))
                 .toList();
         return new ReviewImagePage(items, nextCursor);
+    }
+
+    private List<Image> eventPage(UUID eventId, ImageCursor after, Limit fetch) {
+        return after == null
+                ? imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, fetch)
+                : imageRepository.findPageAfter(eventId, after.createdAt(), after.id(), fetch);
+    }
+
+    private List<Image> guestPage(UUID eventId, UUID guestId, ImageCursor after, Limit fetch) {
+        return after == null
+                ? imageRepository.findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(eventId, guestId, fetch)
+                : imageRepository.findGuestPageAfter(eventId, guestId, after.createdAt(), after.id(), fetch);
     }
 
     /** null while the thumbnail is not generated yet. */

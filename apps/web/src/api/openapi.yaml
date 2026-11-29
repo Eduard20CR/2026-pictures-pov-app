@@ -793,7 +793,8 @@ paths:
           type: string
       - name: guestId
         in: query
-        description: "Only this device's photos (RF-ORG-12); a guestId from GET /me/events/{id}/guests"
+        description: "Only this device's photos (RF-ORG-12, RF-MOD-03); a guestId\
+          \ from GET /me/events/{id}/guests"
         required: false
         schema:
           type: string
