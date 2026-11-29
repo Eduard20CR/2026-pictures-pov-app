@@ -16,8 +16,6 @@ locals {
   timeout_seconds = 900
 }
 
-# QUEUES
-
 resource "aws_sqs_queue" "dlq" {
   name                      = "${var.name}-dlq"
   message_retention_seconds = 1209600 # 14 days, the maximum, to inspect failures.
@@ -34,8 +32,6 @@ resource "aws_sqs_queue" "this" {
   })
 }
 
-# ROL
-
 resource "aws_iam_role" "this" {
   name               = "${var.name}-lambda"
   assume_role_policy = data.aws_iam_policy_document.assume.json
@@ -45,8 +41,6 @@ resource "aws_iam_role_policy_attachment" "logs" {
   role       = aws_iam_role.this.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
-
-# POLICY
 
 data "aws_iam_policy_document" "this" {
   statement {
@@ -81,8 +75,6 @@ resource "aws_iam_role_policy" "this" {
   role   = aws_iam_role.this.id
   policy = data.aws_iam_policy_document.this.json
 }
-
-# LAMBDA
 
 resource "aws_lambda_function" "this" {
   function_name = var.name

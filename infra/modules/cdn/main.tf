@@ -1,5 +1,3 @@
-# CLOUDFRONT CONFIG
-
 resource "aws_cloudfront_origin_access_control" "web" {
   name                              = "${var.name}-web-oac"
   origin_access_control_origin_type = "s3"
@@ -25,8 +23,6 @@ resource "aws_cloudfront_function" "spa_rewrite" {
   publish = true
   code    = file("${path.module}/spa-rewrite.js")
 }
-
-# CLOUDFRONT
 
 resource "aws_cloudfront_distribution" "this" {
   enabled             = true
@@ -89,7 +85,6 @@ resource "aws_cloudfront_distribution" "this" {
 
 }
 
-# WEB BUCKET POLICY
 # Lives here, not in web_bucket, because it needs the distribution ARN.
 
 data "aws_iam_policy_document" "web_bucket" {
