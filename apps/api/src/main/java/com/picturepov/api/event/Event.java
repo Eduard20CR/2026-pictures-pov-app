@@ -47,7 +47,7 @@ public class Event {
     static Event createOpen(String name, LocalDate eventDate, String publicCode) {
         Event event = new Event();
         event.id = UUID.randomUUID();
-        event.name = name.trim();
+        event.rename(name);
         event.eventDate = eventDate;
         event.publicCode = publicCode;
         event.color = DEFAULT_COLOR;

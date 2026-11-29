@@ -6,62 +6,6 @@ servers:
 - url: http://localhost:8081/api
   description: Generated server url
 paths:
-  /me/events/{id}/name:
-    put:
-      tags:
-      - my-events-controller
-      operationId: renameEvent
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RenameEventRequest"
-        required: true
-      responses:
-        "200":
-          description: "The event with its new name, trimmed"
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/MyEventResponse"
-        "400":
-          description: Name blank or longer than 100 characters
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "401":
-          description: Missing or invalid access token
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "403":
-          description: "Moderator of the event: renaming is organizer-only"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "404":
-          description: "No Accepted invitation to the event, or it does not exist\
-            \ or was deleted"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "500":
-          description: Unexpected error
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/zip-export:
     get:
       tags:
@@ -420,6 +364,99 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /me/events/{id}:
+    get:
+      tags:
+      - my-events-controller
+      operationId: getMyEvent
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "The event, with the signed-in user's role"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyEventResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "No Accepted invitation to the event, or it does not exist\
+            \ or was deleted"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+    patch:
+      tags:
+      - my-events-controller
+      operationId: renameEvent
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameEventRequest"
+        required: true
+      responses:
+        "200":
+          description: "The event with its new name, trimmed"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyEventResponse"
+        "400":
+          description: Name blank or longer than 100 characters
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: "Moderator of the event: renaming is organizer-only"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "No Accepted invitation to the event, or it does not exist\
+            \ or was deleted"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/images/{imageId}:
     delete:
       tags:
@@ -588,44 +625,6 @@ paths:
                   $ref: "#/components/schemas/MyEventResponse"
         "401":
           description: Missing or invalid access token
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "500":
-          description: Unexpected error
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-  /me/events/{id}:
-    get:
-      tags:
-      - my-events-controller
-      operationId: getMyEvent
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "200":
-          description: "The event, with the signed-in user's role"
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/MyEventResponse"
-        "401":
-          description: Missing or invalid access token
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "404":
-          description: "No Accepted invitation to the event, or it does not exist\
-            \ or was deleted"
           content:
             application/problem+json:
               schema:
@@ -865,16 +864,6 @@ paths:
                 $ref: "#/components/schemas/ApiProblem"
 components:
   schemas:
-    RenameEventRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          example: Boda Ana y Luis
-          maxLength: 100
-          minLength: 0
-      required:
-      - name
     ApiProblem:
       type: object
       properties:
@@ -935,38 +924,6 @@ components:
       required:
       - field
       - message
-    MyEventResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        publicCode:
-          type: string
-        name:
-          type: string
-        eventDate:
-          type: string
-          format: date
-        status:
-          type: string
-          enum:
-          - OPEN
-          - CLOSED
-          - ARCHIVED
-        role:
-          type: string
-          description: The signed-in user's role on the event
-          enum:
-          - OWNER
-          - MODERATOR
-      required:
-      - eventDate
-      - id
-      - name
-      - publicCode
-      - role
-      - status
     ZipExportResponse:
       type: object
       properties:
@@ -1128,6 +1085,48 @@ components:
           enum:
           - ACCEPTED
       required:
+      - status
+    RenameEventRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Boda Ana y Luis
+          maxLength: 100
+          minLength: 0
+      required:
+      - name
+    MyEventResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        publicCode:
+          type: string
+        name:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - OPEN
+          - CLOSED
+          - ARCHIVED
+        role:
+          type: string
+          description: The signed-in user's role on the event
+          enum:
+          - OWNER
+          - MODERATOR
+      required:
+      - eventDate
+      - id
+      - name
+      - publicCode
+      - role
       - status
     UpdateImageRequest:
       type: object

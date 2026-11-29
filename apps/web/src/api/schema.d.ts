@@ -4,22 +4,6 @@
  */
 
 export interface paths {
-    "/me/events/{id}/name": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["renameEvent"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/me/events/{id}/zip-export": {
         parameters: {
             query?: never;
@@ -100,6 +84,22 @@ export interface paths {
         patch: operations["updateInvitation"];
         trace?: never;
     };
+    "/me/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyEvent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["renameEvent"];
+        trace?: never;
+    };
     "/me/events/{id}/images/{imageId}": {
         parameters: {
             query?: never;
@@ -156,22 +156,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listMyEvents"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/me/events/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMyEvent"];
         put?: never;
         post?: never;
         delete?: never;
@@ -264,10 +248,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        RenameEventRequest: {
-            /** @example Boda Ana y Luis */
-            name: string;
-        };
         ApiProblem: {
             /** Format: uri */
             type: string;
@@ -285,21 +265,6 @@ export interface components {
         FieldError: {
             field: string;
             message: string;
-        };
-        MyEventResponse: {
-            /** Format: uuid */
-            id: string;
-            publicCode: string;
-            name: string;
-            /** Format: date */
-            eventDate: string;
-            /** @enum {string} */
-            status: "OPEN" | "CLOSED" | "ARCHIVED";
-            /**
-             * @description The signed-in user's role on the event
-             * @enum {string}
-             */
-            role: "OWNER" | "MODERATOR";
         };
         ZipExportResponse: {
             /**
@@ -398,6 +363,25 @@ export interface components {
              */
             status: "ACCEPTED";
         };
+        RenameEventRequest: {
+            /** @example Boda Ana y Luis */
+            name: string;
+        };
+        MyEventResponse: {
+            /** Format: uuid */
+            id: string;
+            publicCode: string;
+            name: string;
+            /** Format: date */
+            eventDate: string;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "ARCHIVED";
+            /**
+             * @description The signed-in user's role on the event
+             * @enum {string}
+             */
+            role: "OWNER" | "MODERATOR";
+        };
         UpdateImageRequest: {
             /** @description true hides the photo from the gallery; false shows it again */
             hidden: boolean;
@@ -476,77 +460,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    renameEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RenameEventRequest"];
-            };
-        };
-        responses: {
-            /** @description The event with its new name, trimmed */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyEventResponse"];
-                };
-            };
-            /** @description Name blank or longer than 100 characters */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Moderator of the event: renaming is organizer-only */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Unexpected error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-        };
-    };
     getZipExport: {
         parameters: {
             query?: never;
@@ -1009,6 +922,126 @@ export interface operations {
             };
         };
     };
+    getMyEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The event, with the signed-in user's role */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyEventResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    renameEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameEventRequest"];
+            };
+        };
+        responses: {
+            /** @description The event with its new name, trimmed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyEventResponse"];
+                };
+            };
+            /** @description Name blank or longer than 100 characters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Moderator of the event: renaming is organizer-only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     deleteImage: {
         parameters: {
             query?: never;
@@ -1223,55 +1256,6 @@ export interface operations {
             };
             /** @description Missing or invalid access token */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Unexpected error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-        };
-    };
-    getMyEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The event, with the signed-in user's role */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyEventResponse"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

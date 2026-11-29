@@ -4,11 +4,11 @@ import com.picturepov.api.common.error.ApiProblem;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
-import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -45,7 +45,7 @@ class MyEventsController {
         return myEventsService.getMyEvent(id, userId);
     }
 
-    @PutMapping("/me/events/{id}/name")
+    @PatchMapping("/me/events/{id}")
     @ApiResponse(responseCode = "200", description = "The event with its new name, trimmed")
     @ApiResponse(responseCode = "400", description = "Name blank or longer than 100 characters",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))

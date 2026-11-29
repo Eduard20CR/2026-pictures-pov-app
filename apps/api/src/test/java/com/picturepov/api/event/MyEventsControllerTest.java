@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -133,7 +133,7 @@ class MyEventsControllerTest {
         // Act
         ResultActions list = mockMvc.perform(get("/me/events"));
         ResultActions open = mockMvc.perform(get("/me/events/{id}", UUID.randomUUID()));
-        ResultActions rename = mockMvc.perform(put("/me/events/{id}/name", UUID.randomUUID())
+        ResultActions rename = mockMvc.perform(patch("/me/events/{id}", UUID.randomUUID())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\": \"Boda de Ana\"}"));
 
@@ -145,7 +145,7 @@ class MyEventsControllerTest {
     }
 
     private ResultActions rename(UUID eventId, String name) throws Exception {
-        return mockMvc.perform(put("/me/events/{id}/name", eventId)
+        return mockMvc.perform(patch("/me/events/{id}", eventId)
                 .with(signedIn())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\": \"" + name + "\"}"));

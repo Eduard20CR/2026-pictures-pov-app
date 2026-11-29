@@ -30,7 +30,7 @@ class MyEventsService {
     @Transactional(readOnly = true)
     MyEventResponse getMyEvent(UUID eventId, UUID userId) {
         InvitationRole role = eventAccess.getUserRoleInEvent(eventId, userId);
-        return toResponse(findEvent(eventId), role);
+        return MyEventResponse.from(findEvent(eventId), role);
     }
 
     /** RF-ORG-06; the organizer's only (RN-05). */
@@ -39,17 +39,12 @@ class MyEventsService {
         eventAccess.requireOrganizer(eventId, userId);
         Event event = findEvent(eventId);
         event.rename(name);
-        return toResponse(event, InvitationRole.OWNER);
+        return MyEventResponse.from(event, InvitationRole.OWNER);
     }
 
     // Still 404 if the event is deleted right after the access check.
     private Event findEvent(UUID eventId) {
         return eventRepository.findById(eventId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.EVENT_NOT_FOUND, "Event not found"));
-    }
-
-    private static MyEventResponse toResponse(Event event, InvitationRole role) {
-        return new MyEventResponse(event.getId(), event.getPublicCode(), event.getName(),
-                event.getEventDate(), event.getStatus(), role);
     }
 }
