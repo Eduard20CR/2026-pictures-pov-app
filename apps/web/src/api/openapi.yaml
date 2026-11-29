@@ -365,6 +365,53 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/images/{imageId}:
+    delete:
+      tags:
+      - image-deletion-controller
+      operationId: deleteImage
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: "Original, thumbnail and record removed at once. Quota is not\
+            \ returned"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: "Moderator of the event: deleting is organizer-only"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "No Accepted invitation to the event, it does not exist or\
+            \ was deleted, or the photo is not the event's, was already deleted or\
+            \ is still processing"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
     patch:
       tags:
       - image-visibility-controller
