@@ -1,4 +1,4 @@
-import { apiError } from '../../../api/ApiError'
+import { toApiError } from '../../../api/ApiError'
 import { api } from '../../../api/client'
 import type { MyEvent } from '../types'
 
@@ -11,7 +11,7 @@ export async function renameEvent(accessToken: string, eventId: string, name: st
     })
 
     if (!response.ok || !data) {
-        throw apiError(error, response)
+        throw toApiError(error, response)
     }
 
     return data

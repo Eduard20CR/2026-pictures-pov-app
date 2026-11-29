@@ -17,7 +17,7 @@ export class ApiError extends Error {
 }
 
 /** A body from outside the API (e.g. a gateway error) has no code: falls back to HTTP_<status>. */
-export function apiError(error: ApiProblem | undefined, response: Response): ApiError {
+export function toApiError(error: ApiProblem | undefined, response: Response): ApiError {
     const fieldErrors: FieldErrors = {}
     error?.errors?.forEach(({ field, message }) => { fieldErrors[field] = message })
     return new ApiError(error?.code ?? `HTTP_${response.status}`, fieldErrors)
