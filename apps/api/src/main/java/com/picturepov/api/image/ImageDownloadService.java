@@ -17,16 +17,16 @@ class ImageDownloadService {
     private final EventAccess eventAccess;
     private final ImageRepository imageRepository;
     private final PhotoLinkSigner photoLinkSigner;
-    private final Duration downloadUrlTtl;
+    private final Duration originalUrlTtl;
 
     ImageDownloadService(EventAccess eventAccess,
                          ImageRepository imageRepository,
                          PhotoLinkSigner photoLinkSigner,
-                         @Value("${app.photos.download-url-ttl}") Duration downloadUrlTtl) {
+                         @Value("${app.photos.original-url-ttl}") Duration originalUrlTtl) {
         this.eventAccess = eventAccess;
         this.imageRepository = imageRepository;
         this.photoLinkSigner = photoLinkSigner;
-        this.downloadUrlTtl = downloadUrlTtl;
+        this.originalUrlTtl = originalUrlTtl;
     }
 
     /** 404 if the user holds no Accepted invitation or the photo is not the event's or is still processing; 403 for a moderator (RN-05). */
@@ -36,7 +36,7 @@ class ImageDownloadService {
         // A photo still processing may not have its original stored yet.
         Image image = imageRepository.findByIdAndEventIdAndStatus(imageId, eventId, ImageStatus.READY)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.IMAGE_NOT_FOUND, "Image not found"));
-        return new ImageDownloadResponse(photoLinkSigner.downloadLink(image.getS3Key(), fileName(image), downloadUrlTtl));
+        return new ImageDownloadResponse(photoLinkSigner.downloadLink(image.getS3Key(), fileName(image), originalUrlTtl));
     }
 
     private static String fileName(Image image) {

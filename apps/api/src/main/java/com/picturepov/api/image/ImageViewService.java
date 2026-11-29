@@ -17,16 +17,16 @@ class ImageViewService {
     private final EventAccess eventAccess;
     private final ImageRepository imageRepository;
     private final PhotoLinkSigner photoLinkSigner;
-    private final Duration viewUrlTtl;
+    private final Duration originalUrlTtl;
 
     ImageViewService(EventAccess eventAccess,
                      ImageRepository imageRepository,
                      PhotoLinkSigner photoLinkSigner,
-                     @Value("${app.photos.download-url-ttl}") Duration viewUrlTtl) { // P-12
+                     @Value("${app.photos.original-url-ttl}") Duration originalUrlTtl) { // P-12
         this.eventAccess = eventAccess;
         this.imageRepository = imageRepository;
         this.photoLinkSigner = photoLinkSigner;
-        this.viewUrlTtl = viewUrlTtl;
+        this.originalUrlTtl = originalUrlTtl;
     }
 
     /** Organizer and moderator alike; 404 if the user holds no Accepted invitation or the photo is not the event's or is still processing. */
@@ -35,6 +35,6 @@ class ImageViewService {
         eventAccess.getUserRoleInEvent(eventId, userId);
         Image image = imageRepository.findByIdAndEventIdAndStatus(imageId, eventId, ImageStatus.READY)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.IMAGE_NOT_FOUND, "Image not found"));
-        return new ImageViewResponse(photoLinkSigner.viewLink(image.getS3Key(), viewUrlTtl));
+        return new ImageViewResponse(photoLinkSigner.viewLink(image.getS3Key(), originalUrlTtl));
     }
 }
