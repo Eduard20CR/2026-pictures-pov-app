@@ -323,6 +323,35 @@ class EventRepositoryTest {
         assertThat(error).isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    @Test
+    void usageCountsAndSizesProcessedPhotosHiddenOrNotButNotPendingOnes() {
+        // Arrange
+        UUID event = data.event();
+        sized(data.photo(event, "2099-01-01T10:00:00Z", "READY"), 2_000_000);
+        sized(data.photoBy(event, UUID.randomUUID(), true), 3_000_000);
+        sized(data.photo(event, "2099-01-01T10:00:00Z", "PENDING"), 9_000_000);
+        sized(data.photo(data.event(), "2099-01-01T10:00:00Z", "READY"), 9_000_000);
+
+        // Act
+        EventUsageResponse usage = sut.findUsage(event);
+
+        // Assert
+        assertThat(usage).isEqualTo(new EventUsageResponse(2, 5_000_000));
+    }
+
+    @Test
+    void eventWithoutPhotosUsesNothing() {
+        // Act
+        EventUsageResponse usage = sut.findUsage(data.event());
+
+        // Assert
+        assertThat(usage).isEqualTo(new EventUsageResponse(0, 0));
+    }
+
+    private void sized(UUID photo, long sizeBytes) {
+        jdbc.sql("UPDATE images SET size_bytes = :size WHERE id = :id").param("size", sizeBytes).param("id", photo).update();
+    }
+
     private void deleteEventAt(UUID event, String deletedAt) {
         jdbc.sql("UPDATE events SET status = 'DELETED', deleted_at = CAST(:at AS TIMESTAMPTZ) WHERE id = :id")
                 .param("at", deletedAt).param("id", event).update();

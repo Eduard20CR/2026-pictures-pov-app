@@ -60,6 +60,15 @@ class AdminEventController {
         return adminEventService.getEvent(eventId);
     }
 
+    @GetMapping("/{eventId}/usage")
+    @ApiResponse(responseCode = "200", description = "Processed photos, hidden or not, and their originals' total size, counted now (RF-ADM-08)")
+    @ApiResponse(responseCode = "401", description = "Not signed in", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "403", description = "Not an administrator", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    EventUsageResponse getUsage(@PathVariable UUID eventId) {
+        return adminEventService.getUsage(eventId);
+    }
+
     @PatchMapping("/{eventId}")
     @ApiResponse(responseCode = "200", description = "The event with its new data; send every editable field, a null expectedGuests clears it")
     @ApiResponse(responseCode = "400", description = "Empty name, invalid date, limit outside 1-100 or expected guests below 1", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))

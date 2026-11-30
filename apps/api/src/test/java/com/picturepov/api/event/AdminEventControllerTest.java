@@ -169,6 +169,43 @@ class AdminEventControllerTest {
     }
 
     @Test
+    void gettingTheUsageAnswers200WithCountAndBytes() throws Exception {
+        // Arrange
+        when(adminEventService.getUsage(event.id())).thenReturn(new EventUsageResponse(2, 5_000_000_000L));
+
+        // Act
+        ResultActions result = mockMvc.perform(get("/admin/events/{id}/usage", event.id()).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.photoCount").value(2))
+                .andExpect(jsonPath("$.totalBytes").value(5_000_000_000L));
+    }
+
+    @Test
+    void usageOfAMissingOrDeletedEventAnswers404() throws Exception {
+        // Arrange
+        when(adminEventService.getUsage(event.id())).thenThrow(new NotFoundException(ErrorCode.EVENT_NOT_FOUND, "Event not found"));
+
+        // Act
+        ResultActions result = mockMvc.perform(get("/admin/events/{id}/usage", event.id()).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("EVENT_NOT_FOUND"));
+    }
+
+    @Test
+    void nonAdminCannotGetTheUsage() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(get("/admin/events/{id}/usage", event.id()).with(jwt()));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
     void deletingAnEventAnswers204() throws Exception {
         // Act
         ResultActions result = mockMvc.perform(delete("/admin/events/{id}", event.id()).with(asAdmin()));

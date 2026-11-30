@@ -162,6 +162,34 @@ class AdminEventServiceTest {
     }
 
     @ParameterizedTest
+    @EnumSource(value = EventStatus.class, names = {"OPEN", "CLOSED"})
+    void adminGetsTheEventsCurrentPhotoUsage(EventStatus status) {
+        // Arrange
+        Event event = EventFixtures.event(status, 10);
+        when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
+        when(eventRepository.findUsage(event.getId())).thenReturn(new EventUsageResponse(2, 5_000_000));
+
+        // Act
+        EventUsageResponse usage = sut.getUsage(event.getId());
+
+        // Assert
+        assertThat(usage).isEqualTo(new EventUsageResponse(2, 5_000_000));
+    }
+
+    @Test
+    void usageOfAMissingOrDeletedEventGets404() {
+        // Arrange
+        UUID eventId = UUID.randomUUID();
+
+        // Act
+        Throwable error = catchThrowable(() -> sut.getUsage(eventId));
+
+        // Assert
+        assertThat(error).isInstanceOf(NotFoundException.class);
+        verify(eventRepository, never()).findUsage(any());
+    }
+
+    @ParameterizedTest
     @CsvSource({"OPEN, CLOSED, CLOSED", "CLOSED, OPEN, OPEN", "OPEN, OPEN, OPEN", "CLOSED, CLOSED, CLOSED"})
     void adminSetsWhetherGuestsCanUpload(EventStatus current, ChangeableEventStatus wanted, EventStatus expected) {
         // Arrange

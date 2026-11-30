@@ -6,14 +6,16 @@ import { useDeleteEvent } from '../hooks/useDeleteEvent'
 import { useChangeEventStatus } from '../hooks/useChangeEventStatus'
 import { useEditEvent } from '../hooks/useEditEvent'
 import { useReassignEvent } from '../hooks/useReassignEvent'
+import { useEventUsage } from '../hooks/useEventUsage'
 import { ApiError } from '../../../api/ApiError'
 import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
 import { IMAGES_PER_USER_MAX } from '../../../shared/imagesPerUser'
 import { STATUS_LABELS } from '../labels'
 import { formatDeletedAt } from '../formatDeletedAt'
+import { formatBytes } from '../../../shared/formatBytes'
 import type { AdminEvent } from '../types'
 
-// Admin page of one event: its data and the actions on it (RF-ADM-03, RF-ADM-04, RF-ADM-14), read-only once Deleted (RF-ADM-15). Never its photos.
+// Admin page of one event: its data, its photo usage and the actions on it (RF-ADM-03, RF-ADM-04, RF-ADM-08, RF-ADM-14), read-only once Deleted (RF-ADM-15). Never its photos.
 export default function ManageEventPage() {
     const { eventId = '' } = useParams()
     const event = useAdminEvent(eventId)
@@ -45,6 +47,7 @@ export default function ManageEventPage() {
                     </dl>
                     {!isDeleted && (
                         <>
+                            <EventUsage eventId={event.data.id} />
                             <EditEvent event={event.data} />
                             <ReassignEvent eventId={event.data.id} />
                             <ChangeStatus eventId={event.data.id} status={event.data.status} />
@@ -68,6 +71,30 @@ function DeletedEventData({ event }: { event: AdminEvent }) {
             <dt className="font-semibold">Fecha de eliminación</dt>
             <dd>{event.deletedAt && formatDeletedAt(event.deletedAt)}</dd>
         </>
+    )
+}
+
+// Counted only on click, and again on each click, to control costs (RF-ADM-08, RNF-COS-02).
+function EventUsage({ eventId }: { eventId: string }) {
+    const usage = useEventUsage()
+
+    return (
+        <section className="flex flex-col gap-3 rounded border p-4">
+            <h2 className="text-lg font-semibold">Uso de fotos</h2>
+            {usage.data && (
+                <p role="status">
+                    {usage.data.photoCount.toLocaleString('es')} {usage.data.photoCount === 1 ? 'foto' : 'fotos'} · {formatBytes(usage.data.totalBytes)}
+                </p>
+            )}
+            {usage.isError && <p role="alert">No se pudo calcular el uso. Intenta de nuevo.</p>}
+            <button
+                onClick={() => usage.mutate(eventId)}
+                disabled={usage.isPending}
+                className="self-start rounded border px-4 py-2 disabled:opacity-50"
+            >
+                Calcular uso
+            </button>
+        </section>
     )
 }
 

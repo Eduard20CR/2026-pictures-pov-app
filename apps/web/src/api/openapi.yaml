@@ -1450,6 +1450,50 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /admin/events/{eventId}/usage:
+    get:
+      tags:
+      - admin-event-controller
+      operationId: getUsage
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "Processed photos, hidden or not, and their originals' total\
+            \ size, counted now (RF-ADM-08)"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EventUsageResponse"
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /admin/events/deleted:
     get:
       tags:
@@ -2137,6 +2181,19 @@ components:
       - size
       - totalItems
       - totalPages
+    EventUsageResponse:
+      type: object
+      properties:
+        photoCount:
+          type: integer
+          format: int64
+        totalBytes:
+          type: integer
+          format: int64
+          description: "Total size of the originals, in bytes"
+      required:
+      - photoCount
+      - totalBytes
     DeletedEventPage:
       type: object
       properties:

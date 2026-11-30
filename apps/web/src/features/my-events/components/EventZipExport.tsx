@@ -1,15 +1,12 @@
 import { useRequestZipExport } from '../hooks/useRequestZipExport'
 import { useZipExport } from '../hooks/useZipExport'
 import { ApiError } from '../../../api/ApiError'
+import { formatBytes } from '../../../shared/formatBytes'
 
 const ERROR_MESSAGES: Record<string, string> = {
     NO_PHOTOS_TO_EXPORT: 'El evento aún no tiene fotos para descargar.',
     // P-08: the count below already disables the button; this covers a count read before another request.
     ZIP_LIMIT_REACHED: 'Ya usaste las generaciones de ZIP de hoy. Podrás generar otro mañana.',
-}
-
-function formatSize(bytes: number): string {
-    return `${(bytes / 1_000_000).toLocaleString('es', { maximumFractionDigits: 1 })} MB`
 }
 
 // Organizer only: the server answers 403 to a moderator (RN-05). Nothing is sent by email: the status lives here.
@@ -57,7 +54,7 @@ export default function EventZipExport({ eventId }: { eventId: string }) {
                         Descargar ZIP
                     </button>
                     <span className="text-sm">
-                        {zip.data.imageCount} fotos, {formatSize(zip.data.sizeBytes ?? 0)}
+                        {zip.data.imageCount} fotos, {formatBytes(zip.data.sizeBytes ?? 0)}
                     </span>
                 </div>
             )}
