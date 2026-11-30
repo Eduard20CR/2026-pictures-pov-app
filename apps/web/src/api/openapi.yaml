@@ -1395,6 +1395,60 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /admin/events/deleted:
+    get:
+      tags:
+      - admin-event-controller
+      operationId: listDeletedEvents
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: "Deleted events, newest deletion first; never their photos"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DeletedEventPage"
+        "400":
+          description: Invalid page or size
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/invitations/{invitationId}:
     delete:
       tags:
@@ -2005,3 +2059,50 @@ components:
       - size
       - totalItems
       - totalPages
+    DeletedEventPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeletedEventResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      - totalPages
+    DeletedEventResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        organizerEmail:
+          type: string
+          description: Email of the OWNER invitation; null when the event has none
+        deletedAt:
+          type: string
+          format: date-time
+      required:
+      - deletedAt
+      - eventDate
+      - id
+      - name

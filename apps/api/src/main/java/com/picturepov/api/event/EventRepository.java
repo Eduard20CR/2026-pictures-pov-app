@@ -4,6 +4,7 @@ import com.picturepov.api.invitation.InvitationRole;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -33,6 +34,22 @@ interface EventRepository extends JpaRepository<Event, UUID> {
         WHERE e.id = :eventId
         """)
     Optional<AdminEventResponse> findWithOrganizerEmail(UUID eventId);
+
+    /**
+     * Deleted events, newest deletion first (RF-ADM-15). Native SQL: Event's soft-delete filter
+     * hides them from every JPQL query (ADR 0024).
+     */
+    @NativeQuery(value = """
+        SELECT e.id, e.name, e.event_date AS eventDate, i.email AS organizerEmail, e.deleted_at AS deletedAt
+        FROM events e
+        LEFT JOIN invitations i
+        ON i.event_id = e.id
+        AND i.role = 'OWNER'
+        WHERE e.status = 'DELETED'
+        ORDER BY e.deleted_at DESC, e.id DESC
+        """,
+        countQuery = "SELECT count(*) FROM events WHERE status = 'DELETED'")
+    Page<DeletedEventResponse> findDeletedWithOrganizerEmail(Pageable pageable);
 
     /**
      * The role the user holds on the event through an Accepted invitation (RN-04).

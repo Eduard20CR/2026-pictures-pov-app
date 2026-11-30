@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -97,6 +98,35 @@ class AdminEventControllerTest {
                 .andExpect(jsonPath("$.page").value(1))
                 .andExpect(jsonPath("$.totalItems").value(6))
                 .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    void listingDeletedEventsAnswers200WithTheRequestedPage() throws Exception {
+        // Arrange
+        DeletedEventResponse deleted = new DeletedEventResponse(UUID.randomUUID(), "Boda Ana y Luis",
+                LocalDate.of(2099, 12, 20), "ana@example.com", Instant.parse("2026-11-20T10:00:00Z"));
+        when(adminEventService.listDeletedEvents(1, 5)).thenReturn(new DeletedEventPage(List.of(deleted), 1, 5, 6, 2));
+
+        // Act
+        ResultActions result = mockMvc.perform(get("/admin/events/deleted").with(asAdmin()).param("page", "1").param("size", "5"));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].name").value("Boda Ana y Luis"))
+                .andExpect(jsonPath("$.items[0].organizerEmail").value("ana@example.com"))
+                .andExpect(jsonPath("$.items[0].deletedAt").value("2026-11-20T10:00:00Z"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    void nonAdminListingDeletedEventsGets403() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(get("/admin/events/deleted").with(jwt()));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+        verifyNoInteractions(adminEventService);
     }
 
     @Test

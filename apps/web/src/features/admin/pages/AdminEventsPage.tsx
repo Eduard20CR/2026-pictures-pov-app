@@ -75,6 +75,8 @@ export default function AdminEventsPage() {
                     Siguiente
                 </button>
             </div>
+
+            <Link to="/admin/events/deleted" className="self-start rounded border px-4 py-2">Eventos eliminados</Link>
         </main>
     )
 }

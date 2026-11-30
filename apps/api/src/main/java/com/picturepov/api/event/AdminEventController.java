@@ -42,6 +42,15 @@ class AdminEventController {
         return adminEventService.listAllEvents(page, size);
     }
 
+    @GetMapping("/deleted")
+    @ApiResponse(responseCode = "200", description = "Deleted events, newest deletion first; never their photos")
+    @ApiResponse(responseCode = "400", description = "Invalid page or size", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "401", description = "Not signed in", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "403", description = "Not an administrator", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    DeletedEventPage listDeletedEvents(@RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return adminEventService.listDeletedEvents(page, size);
+    }
+
     @GetMapping("/{eventId}")
     @ApiResponse(responseCode = "200", description = "The event's data with its organizer email; never its photos")
     @ApiResponse(responseCode = "401", description = "Not signed in", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))

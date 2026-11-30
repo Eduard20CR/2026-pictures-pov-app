@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/** Events as the administrator manages them: create, list, view, edit, reassign, open or close, and delete. */
+/** Events as the administrator manages them: create, list (deleted ones apart), view, edit, reassign, open or close, and delete. */
 @Service
 class AdminEventService {
 
@@ -40,6 +40,12 @@ class AdminEventService {
     @Transactional(readOnly = true)
     AdminEventPage listAllEvents(int page, int size) {
         return AdminEventPage.from(eventRepository.findAllWithOrganizerEmail(PageRequest.of(page, size, NEWEST_FIRST)));
+    }
+
+    /** RF-ADM-15: newest deletion first, as the query orders them. */
+    @Transactional(readOnly = true)
+    DeletedEventPage listDeletedEvents(int page, int size) {
+        return DeletedEventPage.from(eventRepository.findDeletedWithOrganizerEmail(PageRequest.of(page, size)));
     }
 
     @Transactional(readOnly = true)
