@@ -36,7 +36,7 @@ public final class TestData {
     }
 
     public void deleteEvent(UUID eventId) {
-        jdbc.sql("UPDATE events SET deleted_at = now() WHERE id = :id").param("id", eventId).update();
+        jdbc.sql("UPDATE events SET status = 'DELETED', deleted_at = now() WHERE id = :id").param("id", eventId).update();
     }
 
     public UUID user(String email) {

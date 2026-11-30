@@ -29,6 +29,7 @@ Key architecture decisions, one per file, in a short [MADR](https://adr.github.i
 | [0021](0021-rejected-upload-returns-quota.md) | Rejected or abandoned uploads return their quota | Accepted |
 | [0022](0022-thumbnails-sharp-heic-wasm.md) | Thumbnails with sharp, HEIC through libheif in WASM | Accepted |
 | [0023](0023-zip-daily-limit-and-retention.md) | ZIP daily limit without reuse, one ZIP kept per event | Accepted |
+| [0024](0024-deleted-event-state.md) | Deleted is an event state and replaces Archived | Accepted |
 
 ## Rules
 

@@ -50,10 +50,10 @@ class GuestEventServiceTest {
     }
 
     @Test
-    void archivedEventGets404AsIfItDidNotExist() {
+    void deletedEventGets404AsIfItDidNotExist() {
         // Arrange
         when(eventRepository.findByPublicCode(PUBLIC_CODE))
-                .thenReturn(Optional.of(EventFixtures.event(EventStatus.ARCHIVED, 10)));
+                .thenReturn(Optional.of(EventFixtures.event(EventStatus.DELETED, 10)));
 
         // Act
         Throwable thrown = catchThrowable(() -> sut.getGuestEvent(PUBLIC_CODE));

@@ -18,6 +18,7 @@ import RequireAdmin from './features/auth/components/RequireAdmin.tsx'
 import AppLayout from './app/AppLayout.tsx'
 import CreateEventPage from './features/admin/pages/CreateEventPage.tsx'
 import AdminEventsPage from './features/admin/pages/AdminEventsPage.tsx'
+import ManageEventPage from './features/admin/pages/ManageEventPage.tsx'
 
 const queryClient = new QueryClient()
 
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
             children: [
               { path: "/admin/events", element: <AdminEventsPage /> },
               { path: "/admin/events/new", element: <CreateEventPage /> },
+              { path: "/admin/events/:eventId", element: <ManageEventPage /> },
               // Any other /admin path: refused for non-admins, 404 for admins.
               { path: "/admin/*", element: <NotFoundPage /> },
             ],

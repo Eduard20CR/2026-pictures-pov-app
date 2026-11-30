@@ -1,5 +1,7 @@
 package com.picturepov.api.event;
 
+import com.picturepov.api.common.error.ErrorCode;
+import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.configuration.WebLayerTestConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,9 +19,11 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -98,6 +102,53 @@ class AdminEventControllerTest {
         result.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.errors[0].field").value("size"));
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
+    void gettingAnEventAnswers200WithIt() throws Exception {
+        // Arrange
+        when(adminEventService.getEvent(event.id())).thenReturn(event);
+
+        // Act
+        ResultActions result = mockMvc.perform(get("/admin/events/{id}", event.id()).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Boda Ana y Luis"))
+                .andExpect(jsonPath("$.organizerEmail").value("ana@example.com"));
+    }
+
+    @Test
+    void gettingAMissingEventAnswers404() throws Exception {
+        // Arrange
+        when(adminEventService.getEvent(event.id())).thenThrow(new NotFoundException(ErrorCode.EVENT_NOT_FOUND, "Event not found"));
+
+        // Act
+        ResultActions result = mockMvc.perform(get("/admin/events/{id}", event.id()).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("EVENT_NOT_FOUND"));
+    }
+
+    @Test
+    void deletingAnEventAnswers204() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(delete("/admin/events/{id}", event.id()).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isNoContent());
+        verify(adminEventService).deleteEvent(event.id());
+    }
+
+    @Test
+    void nonAdminCannotDeleteAnEvent() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(delete("/admin/events/{id}", event.id()).with(jwt()));
+
+        // Assert
+        result.andExpect(status().isForbidden());
         verifyNoInteractions(adminEventService);
     }
 

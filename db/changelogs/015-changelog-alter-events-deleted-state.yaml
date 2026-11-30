@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 15
+      author: "Oscar Vasquez"
+      comment: "RN-06, ADR 0024: DELETED replaces ARCHIVED as a state; deleted_at records when, and both always agree. Rows already deleted or archived become DELETED with a deletion date."
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE events DROP CONSTRAINT ck_events_status;
+              UPDATE events SET status = 'DELETED', deleted_at = COALESCE(deleted_at, now())
+              WHERE status = 'ARCHIVED' OR deleted_at IS NOT NULL;
+              ALTER TABLE events
+              ADD CONSTRAINT ck_events_status CHECK (status IN ('OPEN', 'CLOSED', 'DELETED'));
+              ALTER TABLE events
+              ADD CONSTRAINT ck_events_deleted CHECK ((status = 'DELETED') = (deleted_at IS NOT NULL));
+      # Rollback: Deleted rows come back Closed but stay hidden, since they keep deleted_at.
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE events DROP CONSTRAINT ck_events_deleted;
+              ALTER TABLE events DROP CONSTRAINT ck_events_status;
+              UPDATE events SET status = 'CLOSED' WHERE status = 'DELETED';
+              ALTER TABLE events
+              ADD CONSTRAINT ck_events_status CHECK (status IN ('OPEN', 'CLOSED', 'ARCHIVED'));

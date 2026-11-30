@@ -59,3 +59,9 @@ test('"Siguiente" asks for the next page', () => {
 
     expect(useAllEvents).toHaveBeenLastCalledWith(1)
 })
+
+test('each event name links to its admin page', () => {
+    renderPage()
+
+    expect(screen.getByRole('link', { name: 'Navidad' }).getAttribute('href')).toBe('/admin/events/1')
+})

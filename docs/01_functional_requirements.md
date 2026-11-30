@@ -4,9 +4,9 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Ready |
-| Date | 2026-11-29 |
+| Date | 2026-11-30 |
 | Owner | Oscar |
 
 ## Change history
@@ -33,6 +33,7 @@
 | 1.8 | 2026-11-29 | P-12 covers viewing an original at full size as well as downloading it. |
 | 1.9 | 2026-11-29 | RF-INV-06: the guest name is required before the first upload and can be changed. |
 | 1.10 | 2026-11-29 | Added RF-ORG-25, RF-MOD-08 and RN-11: ban a device from uploading to an event. |
+| 1.11 | 2026-11-30 | RN-06: states Open, Closed and Deleted; Deleted replaces Archived and is a state ([ADR 0024](adr/0024-deleted-event-state.md)); only the administrator opens, closes and deletes events; no upload window. Retired RF-ORG-04. Added RF-ADM-14 and RF-ADM-15. Updated RF-ADM-07, RF-SIS-05 and RN-10. |
 
 ---
 
@@ -77,11 +78,11 @@ Identifier format `RN-<NN>`, never reused.
 | RN-03 | Hiding or deleting a photo does not restore quota. A rejected or abandoned upload does ([ADR 0021](adr/0021-rejected-upload-returns-quota.md)). |
 | RN-04 | A user accesses an event only through an *Accepted* invitation whose email matches their verified email. Each email maps to one account. |
 | RN-05 | The permissions of each role are fixed (administrator, organizer, moderator; section 7 for the moderator) and are checked on the server for every request. |
-| RN-06 | An event is Open, Closed or Archived, and is created Open; only Open accepts guests. The organizer closes and reopens uploads; the upload window, if set, opens them at its start and closes them at its end, and a manual change in between stands. When P-05 elapses after the event date, the event becomes Archived and its photos are deleted; Archived is final. An administrator can delete an event in any state; it then disappears for everyone (RN-07). |
+| RN-06 | An event is Open, Closed or Deleted, and is created Open; only Open accepts guests. Only the administrator closes and reopens uploads, and deletes an event from any state. When P-05 elapses after the event date, the event becomes Deleted. Deleted is final: it cannot be restored, and it is gone for guests, organizers and moderators; administrators see its data, never its photos (RN-07, [ADR 0024](adr/0024-deleted-event-state.md)). |
 | RN-07 | Deletion takes effect for users immediately. Deleting a photo removes its original, thumbnail and record at once; a deleted event's files are physically removed after P-04. |
 | RN-08 | Original photos, thumbnails and ZIP files are accessible only through signed, temporary links (P-07, P-12, P-13). ZIP generation per event is limited by P-08. |
 | RN-09 | Blocking an organizer does not affect guests: their events remain accessible. |
-| RN-10 | A user who is the organizer of an event that is not Archived cannot be deleted until it is reassigned or deleted. Deleting a user removes their MODERATOR invitations. |
+| RN-10 | A user who is the organizer of an event that is not Deleted cannot be deleted until it is reassigned or deleted. Deleting a user removes their MODERATOR invitations. |
 | RN-11 | A ban applies to one device on one event: it stops new uploads only, keeps the device's photos and quota (RN-03), and can be lifted. It is a deterrent: a new device identifier is not banned (RN-02). |
 
 ### 3.2 Parameters
@@ -133,8 +134,10 @@ Applies to users: anyone with an account. Guests do not authenticate.
 | RF-ADM-04 | The system must allow the administrator to **delete an event**. | M |
 | RF-ADM-05 | The system must allow the administrator to **view all events**, paginated and sorted by date. | M |
 | RF-ADM-06 | The system must allow the administrator to **search events by organizer email**. | M |
-| RF-ADM-07 | The system must allow the administrator to **configure, per event,** the per-device photo limit and the upload window. | S |
+| RF-ADM-07 | The system must allow the administrator to **configure, per event,** the per-device photo limit. | S |
 | RF-ADM-08 | The system must show the administrator, per event, the **number of photos and the storage used**. | S |
+| RF-ADM-14 | The system must allow the administrator to **close and reopen uploads** of an event (RN-06). | S |
+| RF-ADM-15 | The system must allow the administrator to **view deleted events** in a separate list, with their data but no photos (RN-06). | S |
 
 ### 5.2 User management
 
@@ -162,7 +165,7 @@ Applies to users: anyone with an account. Guests do not authenticate.
 | RF-ORG-01 | The system must allow the organizer to **view the list of their events**. | M |
 | RF-ORG-02 | The system must allow the organizer to **get the event link** to share it with guests. | M |
 | RF-ORG-03 | The system must allow the organizer to **download the event's QR code** in a printable format (PNG and PDF). | M |
-| RF-ORG-04 | The system must allow the organizer to **close and reopen uploads** manually, regardless of the upload window (RN-06). | S |
+| RF-ORG-04 | *Retired.* | — |
 | RF-ORG-05 | The system must show the organizer **event statistics**: uploaded photos, participating devices and hidden photos. | C |
 
 ### 6.2 Customization
@@ -258,7 +261,7 @@ Behavior the system performs without direct user intervention.
 | RF-SIS-02 | The system must **generate a thumbnail** in WebP format for each uploaded photo. | M |
 | RF-SIS-03 | The system must **correct the orientation** of thumbnails according to their EXIF metadata and keep **no location metadata** in them; originals are kept unchanged. | S |
 | RF-SIS-04 | The system must generate each event's link with a **non-sequential, unpredictable identifier**. | M |
-| RF-SIS-05 | The system must **automatically delete the photos** of an event once the retention period P-05 has elapsed since the event date. | S |
+| RF-SIS-05 | The system must **automatically delete an event** once the retention period P-05 has elapsed since the event date (RN-06). | S |
 | RF-SIS-06 | The system must **notify by email** the invitee when an invitation is created for them, and the organizer before the automatic deletion of their event's photos. | S |
 | RF-SIS-07 | *Retired.* | — |
 

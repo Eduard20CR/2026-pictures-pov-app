@@ -45,13 +45,11 @@ Event that accepts guest uploads. Every event starts Open.
 _Avoid_: Active, Draft
 
 **Closed**:
-Event that does not accept uploads. The organizer can reopen it; organizer and moderators keep access to its photos.
+Event that does not accept uploads. The administrator can reopen it; organizer and moderators keep access to its photos.
 
-**Archived**:
-Event whose photos were deleted at the end of the retention period. Final.
-
-**Upload window**:
-Optional date and time interval; uploads open at its start and close at its end.
+**Deleted**:
+Event an administrator deleted, from any state, or whose retention period ended. Final: it cannot be restored. Gone for guests, organizers and moderators; administrators still see its data, never its photos. Its files are removed later (RN-07).
+_Avoid_: Archived
 
 ### Photos
 

@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "events")
-@SQLRestriction("deleted_at IS NULL") // a deleted event is gone for everyone (RN-06, RN-07)
+@SQLRestriction("status <> 'DELETED'") // a deleted event is gone for everyone (RN-06, ADR 0024)
 public class Event {
 
     @Id
@@ -39,6 +39,9 @@ public class Event {
     @Column(name = "created_at")
     private Instant createdAt;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     protected Event() {}
 
     public static final int NAME_MAX_LENGTH = 100;
@@ -63,6 +66,12 @@ public class Event {
         this.name = name.trim();
     }
 
+    /** Final (RN-06): the event leaves every query; deletedAt starts the P-04 wait before the purge. */
+    void delete() {
+        this.status = EventStatus.DELETED;
+        this.deletedAt = Instant.now();
+    }
+
     public UUID getId() { return id; }
     public String getName() { return name; }
     public String getColor() { return color; }
@@ -72,4 +81,5 @@ public class Event {
     public Integer getExpectedGuests() { return expectedGuests; }
     public EventStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
+    Instant getDeletedAt() { return deletedAt; }
 }

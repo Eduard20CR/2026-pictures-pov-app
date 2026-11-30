@@ -25,7 +25,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/GuestNameResponse"
         "404":
-          description: "Event does not exist, is archived or was deleted"
+          description: Event does not exist or was deleted
           content:
             application/problem+json:
               schema:
@@ -72,7 +72,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
         "404":
-          description: "Event does not exist, is archived or was deleted"
+          description: Event does not exist or was deleted
           content:
             application/problem+json:
               schema:
@@ -334,7 +334,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
         "404":
-          description: "Event does not exist, is archived or was deleted"
+          description: Event does not exist or was deleted
           content:
             application/problem+json:
               schema:
@@ -1048,7 +1048,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/GuestEventResponse"
         "404":
-          description: "Event does not exist, is archived or was deleted"
+          description: Event does not exist or was deleted
           content:
             application/problem+json:
               schema:
@@ -1084,7 +1084,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/UploadQuotaResponse"
         "404":
-          description: "Event does not exist, is archived or was deleted"
+          description: Event does not exist or was deleted
           content:
             application/problem+json:
               schema:
@@ -1121,13 +1121,95 @@ paths:
               schema:
                 $ref: "#/components/schemas/GuestBanResponse"
         "404":
-          description: "Event does not exist, is archived or was deleted"
+          description: Event does not exist or was deleted
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
         "409":
           description: Event is closed and no longer accepts photos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+  /admin/events/{eventId}:
+    get:
+      tags:
+      - admin-event-controller
+      operationId: getEvent
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: The event's data with its organizer email; never its photos
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminEventResponse"
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+    delete:
+      tags:
+      - admin-event-controller
+      operationId: deleteEvent
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: Event is Deleted for good (RN-06); its files are purged after
+            P-04
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was already deleted
           content:
             application/problem+json:
               schema:
@@ -1411,7 +1493,7 @@ components:
           enum:
           - OPEN
           - CLOSED
-          - ARCHIVED
+          - DELETED
         organizerEmail:
           type: string
           description: Email of the OWNER invitation; null when the event has none
@@ -1459,7 +1541,7 @@ components:
           enum:
           - OPEN
           - CLOSED
-          - ARCHIVED
+          - DELETED
         role:
           type: string
           description: The signed-in user's role on the event

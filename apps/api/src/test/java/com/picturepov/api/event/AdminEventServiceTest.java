@@ -1,5 +1,6 @@
 package com.picturepov.api.event;
 
+import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.invitation.Invitation;
 import com.picturepov.api.invitation.InvitationFixtures;
 import com.picturepov.api.invitation.InvitationRepository;
@@ -7,6 +8,8 @@ import com.picturepov.api.invitation.InvitationRole;
 import com.picturepov.api.invitation.InvitationStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -16,11 +19,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -93,5 +99,59 @@ class AdminEventServiceTest {
         verify(eventRepository).findAllWithOrganizerEmail(asked.capture());
         assertThat(asked.getValue()).isEqualTo(
                 PageRequest.of(2, 5, Sort.by(Sort.Order.desc("eventDate"), Sort.Order.desc("id"))));
+    }
+
+    @Test
+    void adminGetsTheEventWithItsOrganizer() {
+        // Arrange
+        AdminEventResponse event = new AdminEventResponse(UUID.randomUUID(), "code", "Boda", LocalDate.of(2099, 12, 20),
+                EventStatus.OPEN, "ana@example.com");
+        when(eventRepository.findWithOrganizerEmail(event.id())).thenReturn(Optional.of(event));
+
+        // Act
+        AdminEventResponse found = sut.getEvent(event.id());
+
+        // Assert
+        assertThat(found).isEqualTo(event);
+    }
+
+    @Test
+    void missingOrDeletedEventGets404() {
+        // Arrange
+        UUID eventId = UUID.randomUUID();
+
+        // Act
+        Throwable error = catchThrowable(() -> sut.getEvent(eventId));
+
+        // Assert
+        assertThat(error).isInstanceOf(NotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EventStatus.class, names = {"OPEN", "CLOSED"})
+    void deletingAnEventMakesItDeletedWithItsDeletionDate(EventStatus status) {
+        // Arrange
+        Event event = EventFixtures.event(status, 10);
+        when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
+        Instant before = Instant.now();
+
+        // Act
+        sut.deleteEvent(event.getId());
+
+        // Assert
+        assertThat(event.getStatus()).isEqualTo(EventStatus.DELETED);
+        assertThat(event.getDeletedAt()).isBetween(before, Instant.now());
+    }
+
+    @Test
+    void deletingAMissingOrAlreadyDeletedEventGets404() {
+        // Arrange
+        UUID eventId = UUID.randomUUID();
+
+        // Act
+        Throwable error = catchThrowable(() -> sut.deleteEvent(eventId));
+
+        // Assert
+        assertThat(error).isInstanceOf(NotFoundException.class);
     }
 }
