@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEvent"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteEvent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/events/{id}/invitations/{invitationId}": {
         parameters: {
             query?: never;
@@ -440,7 +456,7 @@ export interface components {
             /** Format: date */
             eventDate: string;
             /** @enum {string} */
-            status: "OPEN" | "CLOSED" | "ARCHIVED";
+            status: "OPEN" | "CLOSED" | "DELETED";
             /** @description Email of the OWNER invitation; null when the event has none */
             organizerEmail?: string;
         };
@@ -463,7 +479,7 @@ export interface components {
             /** Format: date */
             eventDate: string;
             /** @enum {string} */
-            status: "OPEN" | "CLOSED" | "ARCHIVED";
+            status: "OPEN" | "CLOSED" | "DELETED";
             /**
              * @description The signed-in user's role on the event
              * @enum {string}
@@ -592,7 +608,7 @@ export interface operations {
                     "*/*": components["schemas"]["GuestNameResponse"];
                 };
             };
-            /** @description Event does not exist, is archived or was deleted */
+            /** @description Event does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -654,7 +670,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
-            /** @description Event does not exist, is archived or was deleted */
+            /** @description Event does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -995,7 +1011,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
-            /** @description Event does not exist, is archived or was deleted */
+            /** @description Event does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1866,7 +1882,7 @@ export interface operations {
                     "*/*": components["schemas"]["GuestEventResponse"];
                 };
             };
-            /** @description Event does not exist, is archived or was deleted */
+            /** @description Event does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1915,7 +1931,7 @@ export interface operations {
                     "*/*": components["schemas"]["UploadQuotaResponse"];
                 };
             };
-            /** @description Event does not exist, is archived or was deleted */
+            /** @description Event does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1964,7 +1980,7 @@ export interface operations {
                     "*/*": components["schemas"]["GuestBanResponse"];
                 };
             };
-            /** @description Event does not exist, is archived or was deleted */
+            /** @description Event does not exist or was deleted */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1975,6 +1991,120 @@ export interface operations {
             };
             /** @description Event is closed and no longer accepts photos */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    getEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The event's data with its organizer email; never its photos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminEventResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Event does not exist or was deleted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event is Deleted for good (RN-06); its files are purged after P-04 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Event does not exist or was already deleted */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

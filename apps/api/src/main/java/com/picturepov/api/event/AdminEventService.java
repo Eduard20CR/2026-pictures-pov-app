@@ -1,5 +1,7 @@
 package com.picturepov.api.event;
 
+import com.picturepov.api.common.error.ErrorCode;
+import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.invitation.Invitation;
 import com.picturepov.api.invitation.InvitationService;
 import org.springframework.data.domain.PageRequest;
@@ -7,7 +9,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Events as the administrator manages them: create and list all. */
+import java.util.UUID;
+
+/** Events as the administrator manages them: create, list, view and delete. */
 @Service
 class AdminEventService {
 
@@ -36,5 +40,20 @@ class AdminEventService {
     @Transactional(readOnly = true)
     AdminEventPage listAllEvents(int page, int size) {
         return AdminEventPage.from(eventRepository.findAllWithOrganizerEmail(PageRequest.of(page, size, NEWEST_FIRST)));
+    }
+
+    @Transactional(readOnly = true)
+    AdminEventResponse getEvent(UUID eventId) {
+        return eventRepository.findWithOrganizerEmail(eventId).orElseThrow(AdminEventService::eventNotFound);
+    }
+
+    /** A Deleted event is filtered out, so deleting it again is a 404 like any missing event. */
+    @Transactional
+    void deleteEvent(UUID eventId) {
+        eventRepository.findById(eventId).orElseThrow(AdminEventService::eventNotFound).delete();
+    }
+
+    private static NotFoundException eventNotFound() {
+        return new NotFoundException(ErrorCode.EVENT_NOT_FOUND, "Event not found");
     }
 }

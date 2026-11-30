@@ -23,6 +23,17 @@ interface EventRepository extends JpaRepository<Event, UUID> {
         """)
     Page<AdminEventResponse> findAllWithOrganizerEmail(Pageable pageable);
 
+    @Query("""
+        SELECT new com.picturepov.api.event.AdminEventResponse(
+            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email)
+        FROM Event e
+        LEFT JOIN Invitation i
+        ON i.eventId = e.id
+        AND i.role = com.picturepov.api.invitation.InvitationRole.OWNER
+        WHERE e.id = :eventId
+        """)
+    Optional<AdminEventResponse> findWithOrganizerEmail(UUID eventId);
+
     /**
      * The role the user holds on the event through an Accepted invitation (RN-04).
      * The join on Event is required: it applies Event's soft-delete filter, so a deleted event yields nothing.

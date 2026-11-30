@@ -1,12 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { useAllEvents } from '../hooks/useAllEvents'
-import type { AdminEvent } from '../types'
-
-const STATUS_LABELS: Record<AdminEvent['status'], string> = {
-    OPEN: 'Abierto',
-    CLOSED: 'Cerrado',
-    ARCHIVED: 'Archivado',
-}
+import { STATUS_LABELS } from '../labels'
 
 // Admin page: every event on the platform, newest event date first, 20 per page.
 export default function AdminEventsPage() {
@@ -52,7 +46,9 @@ export default function AdminEventsPage() {
                     <tbody>
                         {items.map((event) => (
                             <tr key={event.id} className="border-b">
-                                <td className="py-2">{event.name}</td>
+                                <td className="py-2">
+                                    <Link to={`/admin/events/${event.id}`} className="underline">{event.name}</Link>
+                                </td>
                                 <td className="py-2">{event.eventDate}</td>
                                 <td className="py-2">{STATUS_LABELS[event.status]}</td>
                                 <td className="py-2">{event.organizerEmail ?? 'Sin organizador'}</td>

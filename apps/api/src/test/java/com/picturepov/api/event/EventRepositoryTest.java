@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -20,6 +21,7 @@ import static com.picturepov.api.invitation.InvitationRole.OWNER;
 import static com.picturepov.api.invitation.InvitationStatus.ACCEPTED;
 import static com.picturepov.api.invitation.InvitationStatus.PENDING;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.Assertions.tuple;
 
 /** The queries behind access and listings: Accepted invitations only, soft-deleted events left out (RN-04, RN-06). */
@@ -180,6 +182,78 @@ class EventRepositoryTest {
 
         // Assert
         assertThat(event).isEmpty();
+    }
+
+    @Test
+    void adminGetsOneEventWithItsOrganizerEmail() {
+        // Arrange
+        UUID event = data.event("Boda Ana y Luis", "2099-12-12");
+        data.invite(event, data.user("ana@example.com"), OWNER, ACCEPTED);
+
+        // Act
+        Optional<AdminEventResponse> found = sut.findWithOrganizerEmail(event);
+
+        // Assert
+        assertThat(found).hasValueSatisfying(e -> {
+            assertThat(e.name()).isEqualTo("Boda Ana y Luis");
+            assertThat(e.organizerEmail()).isEqualTo("ana@example.com");
+        });
+    }
+
+    @Test
+    void adminDoesNotGetADeletedEvent() {
+        // Arrange
+        UUID deleted = data.event();
+        data.deleteEvent(deleted);
+
+        // Act
+        Optional<AdminEventResponse> found = sut.findWithOrganizerEmail(deleted);
+
+        // Assert
+        assertThat(found).isEmpty();
+    }
+
+    @Test
+    void deletedEventIsStoredAndThenNotFound() {
+        // Arrange
+        UUID event = data.event();
+
+        // Act
+        sut.findById(event).orElseThrow().delete();
+        sut.flush();
+
+        // Assert
+        assertThat(sut.findWithOrganizerEmail(event)).isEmpty();
+        assertThat(jdbc.sql("SELECT status FROM events WHERE id = :id AND deleted_at IS NOT NULL")
+                .param("id", event).query(String.class).optional()).contains("DELETED");
+    }
+
+    @Test
+    void deletedStateNeedsADeletionDate() {
+        // Arrange
+        UUID event = data.event();
+
+        // Act
+        Throwable error = catchThrowable(() -> setEvent(event, "status = 'DELETED'"));
+
+        // Assert
+        assertThat(error).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void deletionDateNeedsTheDeletedState() {
+        // Arrange
+        UUID event = data.event();
+
+        // Act
+        Throwable error = catchThrowable(() -> setEvent(event, "deleted_at = now()"));
+
+        // Assert
+        assertThat(error).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private void setEvent(UUID event, String assignment) {
+        jdbc.sql("UPDATE events SET " + assignment + " WHERE id = :id").param("id", event).update();
     }
 
     /** The admin list with AdminEventService's sort, narrowed to these events so other rows do not matter. */

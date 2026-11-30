@@ -23,7 +23,7 @@ class GuestBanController {
 
     @GetMapping("/{publicCode}/guest-ban")
     @ApiResponse(responseCode = "200", description = "Whether the current device was banned from uploading to the event")
-    @ApiResponse(responseCode = "404", description = "Event does not exist, is archived or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "409", description = "Event is closed and no longer accepts photos", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     GuestBanResponse getBan(@PathVariable String publicCode, @RequestAttribute(GuestIdFilter.ATTRIBUTE) UUID guestId) {
         return guestBanService.getBan(publicCode, guestId);

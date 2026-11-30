@@ -20,7 +20,7 @@ class GuestNameController {
 
     @GetMapping("/{publicCode}/guest-name")
     @ApiResponse(responseCode = "200", description = "Name the current device gave for the event")
-    @ApiResponse(responseCode = "404", description = "Event does not exist, is archived or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "409", description = "Event is closed and no longer accepts photos", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     GuestNameResponse getGuestName(@PathVariable String publicCode, @RequestAttribute(GuestIdFilter.ATTRIBUTE) UUID guestId) {
         return guestNameService.getGuestName(publicCode, guestId);
@@ -29,7 +29,7 @@ class GuestNameController {
     @PutMapping("/{publicCode}/guest-name")
     @ApiResponse(responseCode = "200", description = "The name saved for the current device, trimmed")
     @ApiResponse(responseCode = "400", description = "Name blank or longer than " + GuestNameService.NAME_MAX_LENGTH + " characters", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
-    @ApiResponse(responseCode = "404", description = "Event does not exist, is archived or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "409", description = "Event is closed and no longer accepts photos", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     GuestNameResponse saveGuestName(@PathVariable String publicCode,
                                     @Valid @RequestBody GuestNameRequest request,
