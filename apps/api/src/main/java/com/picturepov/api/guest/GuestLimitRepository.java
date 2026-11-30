@@ -3,9 +3,12 @@ package com.picturepov.api.guest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 class GuestLimitRepository {
@@ -55,6 +58,23 @@ class GuestLimitRepository {
                 .param("guestId", guestId)
                 .query(String.class)
                 .optional();
+    }
+
+    /** The current name of each given device in the event; devices that gave none are left out. */
+    Map<UUID, String> findGuestNames(UUID eventId, Collection<UUID> guestIds) {
+        if (guestIds.isEmpty()) {
+            return Map.of();
+        }
+        return jdbc.sql("""
+                SELECT guest_id, guest_name
+                FROM guest_limits
+                WHERE event_id = :eventId AND guest_id IN (:guestIds) AND guest_name IS NOT NULL
+                """)
+                .param("eventId", eventId)
+                .param("guestIds", guestIds)
+                .query((rs, row) -> Map.entry(rs.getObject("guest_id", UUID.class), rs.getString("guest_name")))
+                .stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     void saveGuestName(UUID eventId, UUID guestId, String name) {

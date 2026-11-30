@@ -7,6 +7,8 @@ import com.picturepov.api.event.GuestEventService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.UUID;
 
 /** The name a guest gives per event and device (RF-INV-06); not verified (RN-02). */
@@ -29,6 +31,12 @@ public class GuestNameService {
         if (guestLimitRepository.findGuestName(eventId, guestId).isEmpty()) {
             throw new ConflictException(ErrorCode.GUEST_NAME_REQUIRED, "Give your name before uploading photos");
         }
+    }
+
+    /** The current name of each given device in the event, for the review (RF-ORG-10, RF-MOD-02, RF-INV-06); devices that gave none are left out. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> findNames(UUID eventId, Collection<UUID> guestIds) {
+        return guestLimitRepository.findGuestNames(eventId, guestIds);
     }
 
     @Transactional(readOnly = true)

@@ -1951,8 +1951,15 @@ components:
         createdAt:
           type: string
           format: date-time
+        guestName:
+          type:
+          - string
+          - "null"
+          description: Current name the uploading device gave for the event; null
+            if none
       required:
       - createdAt
+      - guestName
       - hidden
       - id
       - thumbnailUrl

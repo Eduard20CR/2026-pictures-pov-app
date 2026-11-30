@@ -2,6 +2,7 @@ package com.picturepov.api.guest;
 
 import com.picturepov.api.event.GuestEventService;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -31,7 +32,12 @@ public class InMemoryGuestLimits extends GuestLimitRepository {
 
     /** The guest gave a name for the event. */
     public void name(UUID eventId, UUID guestId) {
-        saveGuestName(eventId, guestId, "Guest");
+        name(eventId, guestId, "Guest");
+    }
+
+    /** The guest gave this name for the event. */
+    public void name(UUID eventId, UUID guestId, String name) {
+        saveGuestName(eventId, guestId, name);
     }
 
     @Override
@@ -52,6 +58,13 @@ public class InMemoryGuestLimits extends GuestLimitRepository {
     @Override
     Optional<String> findGuestName(UUID eventId, UUID guestId) {
         return Optional.ofNullable(names.get(List.of(eventId, guestId)));
+    }
+
+    @Override
+    Map<UUID, String> findGuestNames(UUID eventId, Collection<UUID> guestIds) {
+        Map<UUID, String> found = new HashMap<>();
+        guestIds.forEach(guestId -> findGuestName(eventId, guestId).ifPresent(name -> found.put(guestId, name)));
+        return found;
     }
 
     @Override

@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,6 +82,34 @@ public class GuestLimitRepositoryTest {
 
         // Act + Assert
         assertThat(sut.findGuestName(eventId, guestId)).isEmpty();
+    }
+
+    @Test
+    void findsTheCurrentNamesOfTheGivenDevicesInThisEventOnly() {
+        // Arrange
+        TestData data = new TestData(jdbc);
+        UUID renamed = UUID.randomUUID();
+        UUID unnamed = UUID.randomUUID();
+        UUID notAsked = UUID.randomUUID();
+        UUID otherEvent = data.event();
+        sut.saveGuestName(eventId, guestId, "Ana");
+        sut.saveGuestName(eventId, renamed, "Beto");
+        sut.saveGuestName(eventId, renamed, "Roberto");
+        sut.tryReserveUploadSlot(eventId, unnamed, 2);
+        sut.saveGuestName(eventId, notAsked, "Carla");
+        sut.saveGuestName(otherEvent, unnamed, "Elsewhere");
+
+        // Act
+        Map<UUID, String> names = sut.findGuestNames(eventId, List.of(guestId, renamed, unnamed));
+
+        // Assert
+        assertThat(names).containsExactlyInAnyOrderEntriesOf(Map.of(guestId, "Ana", renamed, "Roberto"));
+    }
+
+    @Test
+    void findsNoNamesForNoDevices() {
+        // Act + Assert
+        assertThat(sut.findGuestNames(eventId, List.of())).isEmpty();
     }
 
     @Test
