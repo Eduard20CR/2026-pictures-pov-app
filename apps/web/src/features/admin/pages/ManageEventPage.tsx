@@ -8,6 +8,7 @@ import { useEditEvent } from '../hooks/useEditEvent'
 import { useReassignEvent } from '../hooks/useReassignEvent'
 import { ApiError } from '../../../api/ApiError'
 import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
+import { IMAGES_PER_USER_MAX } from '../../../shared/imagesPerUser'
 import { STATUS_LABELS } from '../labels'
 import type { AdminEvent } from '../types'
 
@@ -45,8 +46,6 @@ export default function ManageEventPage() {
         </main>
     )
 }
-
-const IMAGES_PER_USER_MAX = 100
 
 // Sends every editable field; an empty expected guests clears it.
 function EditEvent({ event }: { event: AdminEvent }) {
@@ -103,10 +102,16 @@ function EditEvent({ event }: { event: AdminEvent }) {
     )
 }
 
+const REASSIGN_ERRORS: Record<string, string> = {
+    INVITATION_ALREADY_EXISTS: 'Ese correo ya es moderador del evento. Quítalo como moderador antes de reasignar.',
+    VALIDATION_FAILED: 'Escribe un correo válido.',
+}
+
 // The previous organizer loses access at once; the new email must accept its invitation (RF-AUT-05).
 function ReassignEvent({ eventId }: { eventId: string }) {
     const reassignEvent = useReassignEvent()
-    const errorCode = reassignEvent.error instanceof ApiError ? reassignEvent.error.code : undefined
+    const errorMessage = (reassignEvent.error instanceof ApiError && REASSIGN_ERRORS[reassignEvent.error.code])
+        || 'No se pudo reasignar el evento. Intenta de nuevo.'
 
     function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault()
@@ -121,17 +126,9 @@ function ReassignEvent({ eventId }: { eventId: string }) {
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
                 <label className="flex flex-col gap-1">
                     Nuevo correo del organizador
-                    <input name="organizerEmail" type="email" required className="rounded border px-3 py-2" />
+                    <input name="organizerEmail" type="email" required maxLength={320} className="rounded border px-3 py-2" />
                 </label>
-                {reassignEvent.isError && (
-                    <p role="alert">
-                        {errorCode === 'INVITATION_ALREADY_EXISTS'
-                            ? 'Ese correo ya es moderador del evento. Quítalo como moderador antes de reasignar.'
-                            : errorCode === 'VALIDATION_FAILED'
-                                ? 'Escribe un correo válido.'
-                                : 'No se pudo reasignar el evento. Intenta de nuevo.'}
-                    </p>
-                )}
+                {reassignEvent.isError && <p role="alert">{errorMessage}</p>}
                 {reassignEvent.isSuccess && <p role="status">Evento reasignado. Invitación pendiente.</p>}
                 <button type="submit" disabled={reassignEvent.isPending} className="self-start rounded border px-4 py-2 disabled:opacity-50">
                     Reasignar

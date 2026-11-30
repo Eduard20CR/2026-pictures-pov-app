@@ -31,6 +31,7 @@ public class InvitationService {
      * email: the previous organizer loses access at once and keeps no role. The current OWNER email changes nothing; an
      * email holding a MODERATOR invitation is a 409, so the moderator must be removed first.
      */
+    @Transactional
     public void replaceOwnerInvitation(UUID eventId, String email) {
         String newEmail = Invitation.normalizeEmail(email);
         List<Invitation> owners = invitationRepository.findByEventIdAndRoleOrderByCreatedAt(eventId, InvitationRole.OWNER);
@@ -41,6 +42,8 @@ public class InvitationService {
             throw invitationAlreadyExists();
         }
         owners.forEach(invitationRepository::delete);
+        // Hibernate inserts before it deletes: flush the delete first, or the new row breaks ux_invitations_one_owner.
+        invitationRepository.flush();
         try {
             // Flushed here so a concurrent invitation for the same email hits uq_invitations_event_email and gets 409, not 500.
             invitationRepository.saveAndFlush(Invitation.createOwner(eventId, newEmail));

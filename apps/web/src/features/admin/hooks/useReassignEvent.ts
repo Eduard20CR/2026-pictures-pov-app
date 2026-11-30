@@ -9,6 +9,7 @@ export function useReassignEvent() {
     return useMutation({
         mutationFn: ({ eventId, organizerEmail }: { eventId: string, organizerEmail: string }) =>
             reassignEvent(auth.user?.access_token ?? '', eventId, organizerEmail),
+        // The page shows the new data at once; the admin list refetches to agree with it.
         onSuccess: (event) => {
             queryClient.setQueryData(['admin-event', event.id], event)
             return queryClient.invalidateQueries({ queryKey: ['admin-events'] })
