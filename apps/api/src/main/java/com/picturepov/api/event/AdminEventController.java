@@ -51,6 +51,16 @@ class AdminEventController {
         return adminEventService.getEvent(eventId);
     }
 
+    @PutMapping("/{eventId}/status")
+    @ApiResponse(responseCode = "200", description = "The event in the requested state; setting its current state changes nothing")
+    @ApiResponse(responseCode = "400", description = "Status missing or not OPEN or CLOSED", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "401", description = "Not signed in", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "403", description = "Not an administrator", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    AdminEventResponse changeStatus(@PathVariable UUID eventId, @Valid @RequestBody ChangeEventStatusRequest request) {
+        return adminEventService.changeStatus(eventId, request.status());
+    }
+
     @DeleteMapping("/{eventId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @ApiResponse(responseCode = "204", description = "Event is Deleted for good (RN-06); its files are purged after P-04")

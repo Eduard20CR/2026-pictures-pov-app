@@ -89,6 +89,62 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /admin/events/{eventId}/status:
+    put:
+      tags:
+      - admin-event-controller
+      operationId: changeStatus
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeEventStatusRequest"
+        required: true
+      responses:
+        "200":
+          description: The event in the requested state; setting its current state
+            changes nothing
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminEventResponse"
+        "400":
+          description: Status missing or not OPEN or CLOSED
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/zip-export:
     get:
       tags:
@@ -1351,6 +1407,45 @@ components:
           description: Name the device gave for the event; null until given
       required:
       - name
+    ChangeEventStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - OPEN
+          - CLOSED
+          example: CLOSED
+      required:
+      - status
+    AdminEventResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        publicCode:
+          type: string
+        name:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - OPEN
+          - CLOSED
+          - DELETED
+        organizerEmail:
+          type: string
+          description: Email of the OWNER invitation; null when the event has none
+      required:
+      - eventDate
+      - id
+      - name
+      - publicCode
+      - status
     ZipExportResponse:
       type: object
       properties:
@@ -1475,34 +1570,6 @@ components:
       - eventDate
       - name
       - organizerEmail
-    AdminEventResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        publicCode:
-          type: string
-        name:
-          type: string
-        eventDate:
-          type: string
-          format: date
-        status:
-          type: string
-          enum:
-          - OPEN
-          - CLOSED
-          - DELETED
-        organizerEmail:
-          type: string
-          description: Email of the OWNER invitation; null when the event has none
-      required:
-      - eventDate
-      - id
-      - name
-      - publicCode
-      - status
     UpdateInvitationRequest:
       type: object
       properties:

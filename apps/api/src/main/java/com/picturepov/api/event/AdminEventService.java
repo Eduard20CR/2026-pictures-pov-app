@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/** Events as the administrator manages them: create, list, view and delete. */
+/** Events as the administrator manages them: create, list, view, open or close, and delete. */
 @Service
 class AdminEventService {
 
@@ -45,6 +45,13 @@ class AdminEventService {
     @Transactional(readOnly = true)
     AdminEventResponse getEvent(UUID eventId) {
         return eventRepository.findWithOrganizerEmail(eventId).orElseThrow(AdminEventService::eventNotFound);
+    }
+
+    /** Opens or closes guest uploads (RF-ADM-14); a Deleted event is filtered out, so it is a 404. */
+    @Transactional
+    AdminEventResponse changeStatus(UUID eventId, ChangeableEventStatus status) {
+        eventRepository.findById(eventId).orElseThrow(AdminEventService::eventNotFound).changeStatus(status);
+        return getEvent(eventId);
     }
 
     /** A Deleted event is filtered out, so deleting it again is a 404 like any missing event. */

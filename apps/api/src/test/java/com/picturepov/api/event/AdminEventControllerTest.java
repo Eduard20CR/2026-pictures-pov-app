@@ -4,6 +4,8 @@ import com.picturepov.api.common.error.ErrorCode;
 import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.configuration.WebLayerTestConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -12,6 +14,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.time.LocalDate;
@@ -26,6 +29,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -153,6 +157,57 @@ class AdminEventControllerTest {
     }
 
     @Test
+    void closingAnEventAnswers200WithTheEvent() throws Exception {
+        // Arrange
+        AdminEventResponse closed = new AdminEventResponse(event.id(), event.publicCode(), event.name(),
+                event.eventDate(), EventStatus.CLOSED, event.organizerEmail());
+        when(adminEventService.changeStatus(event.id(), ChangeableEventStatus.CLOSED)).thenReturn(closed);
+
+        // Act
+        ResultActions result = mockMvc.perform(changeStatus("{ \"status\": \"CLOSED\" }").with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CLOSED"))
+                .andExpect(jsonPath("$.organizerEmail").value("ana@example.com"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{ \"status\": \"DELETED\" }", "{ \"status\": \"ARCHIVED\" }", "{}"})
+    void aStatusOtherThanOpenOrClosedAnswers400(String body) throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(changeStatus(body).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
+    void changingTheStatusOfAMissingEventAnswers404() throws Exception {
+        // Arrange
+        when(adminEventService.changeStatus(event.id(), ChangeableEventStatus.OPEN))
+                .thenThrow(new NotFoundException(ErrorCode.EVENT_NOT_FOUND, "Event not found"));
+
+        // Act
+        ResultActions result = mockMvc.perform(changeStatus("{ \"status\": \"OPEN\" }").with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("EVENT_NOT_FOUND"));
+    }
+
+    @Test
+    void nonAdminCannotChangeTheStatus() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(changeStatus("{ \"status\": \"CLOSED\" }").with(jwt()));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
     void signedInUserWhoIsNotAnAdminGets403() throws Exception {
         // Act
         ResultActions result = mockMvc.perform(post("/admin/events").with(jwt())
@@ -176,5 +231,9 @@ class AdminEventControllerTest {
 
     private static RequestPostProcessor asAdmin() {
         return jwt().authorities(new SimpleGrantedAuthority("ROLE_admins"));
+    }
+
+    private MockHttpServletRequestBuilder changeStatus(String body) {
+        return put("/admin/events/{id}/status", event.id()).contentType(MediaType.APPLICATION_JSON).content(body);
     }
 }
