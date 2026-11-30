@@ -7,11 +7,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -214,6 +216,40 @@ class EventRepositoryTest {
     }
 
     @Test
+    void deletedListHasOnlyDeletedEventsNewestDeletionFirstWithTheOrganizerEmail() {
+        // Arrange
+        UUID deletedFirst = data.event("Primero", "2099-01-10");
+        data.invite(deletedFirst, data.user("ana@example.com"), OWNER, ACCEPTED);
+        UUID deletedLast = data.event("Último", "2099-12-31");
+        UUID notDeleted = data.event("Activo", "2099-06-01");
+        deleteEventAt(deletedFirst, "2026-11-01T10:00:00Z");
+        deleteEventAt(deletedLast, "2026-11-20T10:00:00Z");
+
+        // Act
+        List<DeletedEventResponse> events = listDeleted(List.of(deletedFirst, deletedLast, notDeleted));
+
+        // Assert
+        assertThat(events).extracting(DeletedEventResponse::name, DeletedEventResponse::organizerEmail, DeletedEventResponse::deletedAt)
+                .containsExactly(
+                        tuple("Último", null, Instant.parse("2026-11-20T10:00:00Z")),
+                        tuple("Primero", "ana@example.com", Instant.parse("2026-11-01T10:00:00Z")));
+    }
+
+    @Test
+    void deletedListIsPaged() {
+        // Arrange
+        data.deleteEvent(data.event());
+        data.deleteEvent(data.event());
+
+        // Act
+        Page<DeletedEventResponse> page = sut.findDeletedWithOrganizerEmail(PageRequest.of(0, 1));
+
+        // Assert
+        assertThat(page.getContent()).hasSize(1);
+        assertThat(page.getTotalElements()).isGreaterThanOrEqualTo(2);
+    }
+
+    @Test
     void deletedEventIsStoredAndThenNotFound() {
         // Arrange
         UUID event = data.event();
@@ -250,6 +286,18 @@ class EventRepositoryTest {
 
         // Assert
         assertThat(error).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private void deleteEventAt(UUID event, String deletedAt) {
+        jdbc.sql("UPDATE events SET status = 'DELETED', deleted_at = CAST(:at AS TIMESTAMPTZ) WHERE id = :id")
+                .param("at", deletedAt).param("id", event).update();
+    }
+
+    /** The deleted list narrowed to these events so other rows do not matter. */
+    private List<DeletedEventResponse> listDeleted(List<UUID> ids) {
+        return sut.findDeletedWithOrganizerEmail(PageRequest.of(0, 1000))
+                .filter(event -> ids.contains(event.id()))
+                .toList();
     }
 
     private void setEvent(UUID event, String assignment) {
