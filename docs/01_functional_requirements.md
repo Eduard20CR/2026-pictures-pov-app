@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Ready |
 | Date | 2026-11-30 |
 | Owner | Oscar |
@@ -34,6 +34,7 @@
 | 1.9 | 2026-11-29 | RF-INV-06: the guest name is required before the first upload and can be changed. |
 | 1.10 | 2026-11-29 | Added RF-ORG-25, RF-MOD-08 and RN-11: ban a device from uploading to an event. |
 | 1.11 | 2026-11-30 | RN-06: states Open, Closed and Deleted; Deleted replaces Archived and is a state ([ADR 0024](adr/0024-deleted-event-state.md)); only the administrator opens, closes and deletes events; no upload window. Retired RF-ORG-04. Added RF-ADM-14 and RF-ADM-15. Updated RF-ADM-07, RF-SIS-05 and RN-10. |
+| 1.12 | 2026-11-30 | RF-ADM-03 lists the editable event data: name, event date, per-device photo limit and expected guests. |
 
 ---
 
@@ -130,7 +131,7 @@ Applies to users: anyone with an account. Guests do not authenticate.
 |---|---|---|
 | RF-ADM-01 | The system must allow the administrator to **create an event** by providing a name, the event date and the organizer's email. | M |
 | RF-ADM-02 | The system must allow the administrator to **assign an event to an organizer** by creating an OWNER invitation for their email, even if the organizer does not yet have an account. | M |
-| RF-ADM-03 | The system must allow the administrator to **edit** an event's data and **reassign it** to another email by replacing its OWNER invitation. | S |
+| RF-ADM-03 | The system must allow the administrator to **edit** an event's name, event date, per-device photo limit (RF-ADM-07) and expected guests, and **reassign it** to another email by replacing its OWNER invitation. | S |
 | RF-ADM-04 | The system must allow the administrator to **delete an event**. | M |
 | RF-ADM-05 | The system must allow the administrator to **view all events**, paginated and sorted by date. | M |
 | RF-ADM-06 | The system must allow the administrator to **search events by organizer email**. | M |
