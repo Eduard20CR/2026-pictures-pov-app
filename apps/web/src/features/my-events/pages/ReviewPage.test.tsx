@@ -309,10 +309,12 @@ test('the viewer shows who uploaded each photo, or an unknown guest, as moderato
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
     const viewer = screen.getByRole('dialog')
-    expect(within(viewer).getByText('1 / 2 · Ana')).toBeTruthy()
+    expect(within(viewer).getByText('1 / 2')).toBeTruthy()
+    expect(within(viewer).getByText('Ana')).toBeTruthy()
 
     fireEvent.keyDown(window, { key: 'ArrowRight' })
-    expect(within(viewer).getByText('2 / 2 · Invitado desconocido · Oculta')).toBeTruthy()
+    expect(within(viewer).getByText('2 / 2 · Oculta')).toBeTruthy()
+    expect(within(viewer).getByText('Invitado desconocido')).toBeTruthy()
 })
 
 test('the arrow keys and buttons move to the next and previous photo', async () => {
@@ -584,7 +586,7 @@ test('the viewer opened from a group shows that guest\'s name', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
     fireEvent.click(within(screen.getByRole('list', { name: 'Fotos de Ana' })).getByRole('button', { name: 'Ver foto 1' }))
 
-    expect(within(screen.getByRole('dialog')).getByText('1 / 1 · Ana')).toBeTruthy()
+    expect(within(screen.getByRole('dialog')).getByText('Ana')).toBeTruthy()
 })
 
 test('I ban a device after confirming, and the guests refresh', async () => {

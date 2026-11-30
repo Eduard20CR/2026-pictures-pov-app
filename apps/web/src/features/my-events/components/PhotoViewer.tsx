@@ -72,9 +72,13 @@ export function PhotoViewer({ eventId, photos, index, onIndexChange, onClose }: 
                  if (distance <= -SWIPE_MIN_PX) next()
                  if (distance >= SWIPE_MIN_PX) previous()
              }}>
-            <div className="flex items-center justify-between p-2">
-                <span className="text-sm">{index + 1} / {photos.length} · {displayGuestName(photo.guestName)}{photo.hidden && ' · Oculta'}</span>
-                <button ref={closeButton} type="button" onClick={onClose} className="rounded px-3 py-1 text-sm font-semibold">
+            {/* Counter left, uploader centered, close right. */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 p-2">
+                <span className="text-sm">{index + 1} / {photos.length}{photo.hidden && ' · Oculta'}</span>
+                <span className="max-w-[50vw] truncate rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">
+                    {displayGuestName(photo.guestName)}
+                </span>
+                <button ref={closeButton} type="button" onClick={onClose} className="justify-self-end rounded px-3 py-1 text-sm font-semibold">
                     Cerrar
                 </button>
             </div>
