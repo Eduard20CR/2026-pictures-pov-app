@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/events/{eventId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/events/{id}/zip-export": {
         parameters: {
             query?: never;
@@ -370,6 +386,25 @@ export interface components {
             /** @description Name the device gave for the event; null until given */
             name: string | null;
         };
+        ChangeEventStatusRequest: {
+            /**
+             * @example CLOSED
+             * @enum {string}
+             */
+            status: "OPEN" | "CLOSED";
+        };
+        AdminEventResponse: {
+            /** Format: uuid */
+            id: string;
+            publicCode: string;
+            name: string;
+            /** Format: date */
+            eventDate: string;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "DELETED";
+            /** @description Email of the OWNER invitation; null when the event has none */
+            organizerEmail?: string;
+        };
         ZipExportResponse: {
             /**
              * @description IN_PROGRESS while queued or running, AVAILABLE once it can be downloaded, FAILED otherwise
@@ -447,18 +482,6 @@ export interface components {
              * @example ana@example.com
              */
             organizerEmail: string;
-        };
-        AdminEventResponse: {
-            /** Format: uuid */
-            id: string;
-            publicCode: string;
-            name: string;
-            /** Format: date */
-            eventDate: string;
-            /** @enum {string} */
-            status: "OPEN" | "CLOSED" | "DELETED";
-            /** @description Email of the OWNER invitation; null when the event has none */
-            organizerEmail?: string;
         };
         UpdateInvitationRequest: {
             /**
@@ -681,6 +704,77 @@ export interface operations {
             };
             /** @description Event is closed and no longer accepts photos */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeEventStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description The event in the requested state; setting its current state changes nothing */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminEventResponse"];
+                };
+            };
+            /** @description Status missing or not OPEN or CLOSED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Event does not exist or was deleted */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -9,6 +9,7 @@ import com.picturepov.api.invitation.InvitationStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -150,6 +151,36 @@ class AdminEventServiceTest {
 
         // Act
         Throwable error = catchThrowable(() -> sut.deleteEvent(eventId));
+
+        // Assert
+        assertThat(error).isInstanceOf(NotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"OPEN, CLOSED, CLOSED", "CLOSED, OPEN, OPEN", "OPEN, OPEN, OPEN", "CLOSED, CLOSED, CLOSED"})
+    void adminSetsWhetherGuestsCanUpload(EventStatus current, ChangeableEventStatus wanted, EventStatus expected) {
+        // Arrange
+        Event event = EventFixtures.event(current, 10);
+        when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
+        AdminEventResponse reloaded = new AdminEventResponse(event.getId(), "code", "Boda", LocalDate.of(2099, 12, 20),
+                expected, "ana@example.com");
+        when(eventRepository.findWithOrganizerEmail(event.getId())).thenReturn(Optional.of(reloaded));
+
+        // Act
+        AdminEventResponse response = sut.changeStatus(event.getId(), wanted);
+
+        // Assert
+        assertThat(event.getStatus()).isEqualTo(expected);
+        assertThat(response).isEqualTo(reloaded);
+    }
+
+    @Test
+    void changingTheStatusOfAMissingOrDeletedEventGets404() {
+        // Arrange
+        UUID eventId = UUID.randomUUID();
+
+        // Act
+        Throwable error = catchThrowable(() -> sut.changeStatus(eventId, ChangeableEventStatus.CLOSED));
 
         // Assert
         assertThat(error).isInstanceOf(NotFoundException.class);

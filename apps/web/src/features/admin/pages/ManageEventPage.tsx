@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAdminEvent } from '../hooks/useAdminEvent'
 import { useDeleteEvent } from '../hooks/useDeleteEvent'
+import { useChangeEventStatus } from '../hooks/useChangeEventStatus'
 import { STATUS_LABELS } from '../labels'
+import type { AdminEvent } from '../types'
 
-// Admin page of one event: its data and the actions on it (RF-ADM-04). Never its photos.
+// Admin page of one event: its data and the actions on it (RF-ADM-04, RF-ADM-14). Never its photos.
 export default function ManageEventPage() {
     const { eventId = '' } = useParams()
     const event = useAdminEvent(eventId)
@@ -29,10 +31,34 @@ export default function ManageEventPage() {
                         <dt className="font-semibold">Organizador</dt>
                         <dd>{event.data.organizerEmail ?? 'Sin organizador'}</dd>
                     </dl>
+                    <ChangeStatus eventId={event.data.id} status={event.data.status} />
                     <DeleteEvent eventId={event.data.id} name={event.data.name} />
                 </>
             )}
         </main>
+    )
+}
+
+// Reversible, so no confirmation, unlike delete.
+function ChangeStatus({ eventId, status }: { eventId: string, status: AdminEvent['status'] }) {
+    const changeStatus = useChangeEventStatus()
+
+    if (status === 'DELETED') {
+        return null
+    }
+    const isOpen = status === 'OPEN'
+
+    return (
+        <>
+            {changeStatus.isError && <p role="alert">No se pudo cambiar el estado. Intenta de nuevo.</p>}
+            <button
+                onClick={() => changeStatus.mutate({ eventId, status: isOpen ? 'CLOSED' : 'OPEN' })}
+                disabled={changeStatus.isPending}
+                className="self-start rounded border px-4 py-2 disabled:opacity-50"
+            >
+                {isOpen ? 'Cerrar subidas' : 'Reabrir subidas'}
+            </button>
+        </>
     )
 }
 

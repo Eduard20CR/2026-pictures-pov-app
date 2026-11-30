@@ -66,6 +66,11 @@ public class Event {
         this.name = name.trim();
     }
 
+    /** Idempotent: setting the current state changes nothing. */
+    void changeStatus(ChangeableEventStatus status) {
+        this.status = status.toEventStatus();
+    }
+
     /** Final (RN-06): the event leaves every query; deletedAt starts the P-04 wait before the purge. */
     void delete() {
         this.status = EventStatus.DELETED;
