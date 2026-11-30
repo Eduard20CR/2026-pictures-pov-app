@@ -44,6 +44,15 @@ interface EventRepository extends JpaRepository<Event, UUID> {
         return findRowWithOrganizerEmail(eventId).map(AdminEventRow::toResponse);
     }
 
+    /** RF-ADM-08: processed photos, hidden or not, and their originals' size; still-processing ones are not counted. */
+    @Query("""
+        SELECT new com.picturepov.api.event.EventUsageResponse(COUNT(i), COALESCE(SUM(i.sizeBytes), 0L))
+        FROM Image i
+        WHERE i.eventId = :eventId
+        AND i.status = com.picturepov.api.image.ImageStatus.READY
+        """)
+    EventUsageResponse findUsage(UUID eventId);
+
     /**
      * Deleted events, newest deletion first (RF-ADM-15). Native SQL: Event's soft-delete filter
      * hides them from every JPQL query (ADR 0024).

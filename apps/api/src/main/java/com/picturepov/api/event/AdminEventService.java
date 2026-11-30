@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/** Events as the administrator manages them: create, list (deleted ones apart), view, edit, reassign, open or close, and delete. */
+/** Events as the administrator manages them: create, list (deleted ones apart), view, count photo usage, edit, reassign, open or close, and delete. */
 @Service
 class AdminEventService {
 
@@ -52,6 +52,13 @@ class AdminEventService {
     @Transactional(readOnly = true)
     AdminEventResponse getEvent(UUID eventId) {
         return eventRepository.findWithOrganizerEmail(eventId).orElseThrow(AdminEventService::eventNotFound);
+    }
+
+    /** RF-ADM-08: counted live on every request, never stored; a Deleted event is filtered out, so it is a 404. */
+    @Transactional(readOnly = true)
+    EventUsageResponse getUsage(UUID eventId) {
+        eventRepository.findById(eventId).orElseThrow(AdminEventService::eventNotFound);
+        return eventRepository.findUsage(eventId);
     }
 
     /** Opens or closes guest uploads (RF-ADM-14); a Deleted event is filtered out, so it is a 404. */

@@ -8,6 +8,7 @@ import { useDeleteEvent } from '../hooks/useDeleteEvent'
 import { useChangeEventStatus } from '../hooks/useChangeEventStatus'
 import { useEditEvent } from '../hooks/useEditEvent'
 import { useReassignEvent } from '../hooks/useReassignEvent'
+import { useEventUsage } from '../hooks/useEventUsage'
 import { ApiError } from '../../../api/ApiError'
 import type { ChangeableEventStatus } from '../types'
 
@@ -16,11 +17,19 @@ vi.mock('../hooks/useDeleteEvent')
 vi.mock('../hooks/useChangeEventStatus')
 vi.mock('../hooks/useEditEvent')
 vi.mock('../hooks/useReassignEvent')
+vi.mock('../hooks/useEventUsage')
 
 const mutate = vi.fn()
 const changeStatus = vi.fn()
 const editEvent = vi.fn()
 const reassignEvent = vi.fn()
+const calculateUsage = vi.fn()
+
+function eventUsageReturns(result: { data?: { photoCount: number, totalBytes: number }, isError?: boolean }) {
+    vi.mocked(useEventUsage).mockReturnValue(
+        { mutate: calculateUsage, isPending: false, isError: false, data: undefined, ...result } as unknown as ReturnType<typeof useEventUsage>,
+    )
+}
 
 function editEventReturns(result: { isError?: boolean, error?: Error | null }) {
     vi.mocked(useEditEvent).mockReturnValue(
@@ -57,6 +66,7 @@ beforeEach(() => {
     )
     editEventReturns({})
     reassignEventReturns({})
+    eventUsageReturns({})
 })
 
 afterEach(cleanup)
@@ -99,6 +109,39 @@ test('deletes only once the event name is typed, then goes back to the list', ()
 
     expect(mutate).toHaveBeenCalledWith('1', expect.anything())
     expect(screen.getByText('Lista de eventos')).toBeTruthy()
+})
+
+test('usage is calculated only when the admin asks for it', () => {
+    renderPage()
+
+    expect(calculateUsage).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Calcular uso' }))
+
+    expect(calculateUsage).toHaveBeenCalledWith('1')
+})
+
+test('a Closed event can calculate its usage too', () => {
+    eventWithStatus('CLOSED')
+
+    renderPage()
+
+    expect(screen.getByRole('button', { name: 'Calcular uso' })).toBeTruthy()
+})
+
+test('the calculated usage shows the photo count and the readable size', () => {
+    eventUsageReturns({ data: { photoCount: 12345, totalBytes: 5_368_709_120 } })
+
+    renderPage()
+
+    expect(screen.getByText('12.345 fotos · 5 GB')).toBeTruthy()
+})
+
+test('a failed usage calculation shows an alert', () => {
+    eventUsageReturns({ isError: true })
+
+    renderPage()
+
+    expect(screen.getByRole('alert').textContent).toBe('No se pudo calcular el uso. Intenta de nuevo.')
 })
 
 test('a missing event shows "Evento no encontrado"', () => {
