@@ -37,7 +37,7 @@ class MyEventsControllerTest {
 
     UUID userId = UUID.randomUUID();
     MyEventResponse event = new MyEventResponse(UUID.randomUUID(), "bodaAnaYLuis0000000000", "Boda Ana y Luis",
-            LocalDate.of(2099, 12, 12), EventStatus.OPEN, InvitationRole.OWNER);
+            LocalDate.of(2099, 12, 12), EventStatus.OPEN, InvitationRole.OWNER, 10, null);
 
     @Test
     void listingAnswers200WithTheSignedInUsersEvents() throws Exception {

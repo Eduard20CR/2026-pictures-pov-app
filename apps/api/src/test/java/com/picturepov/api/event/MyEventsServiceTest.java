@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDate;
@@ -39,7 +40,8 @@ class MyEventsServiceTest {
     @EnumSource(InvitationRole.class)
     void invitedUserOpensTheEventWithTheirRole(InvitationRole role) {
         // Arrange
-        Event event = EventFixtures.openEvent(10);
+        Event event = EventFixtures.openEvent(25);
+        ReflectionTestUtils.setField(event, "expectedGuests", 120);
         when(eventRepository.findAcceptedInvitationRole(event.getId(), userId)).thenReturn(Optional.of(role));
         when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
 
@@ -48,7 +50,7 @@ class MyEventsServiceTest {
 
         // Assert
         assertThat(response).isEqualTo(new MyEventResponse(
-                event.getId(), PUBLIC_CODE, "Boda Ana y Luis", LocalDate.of(2099, 12, 12), EventStatus.OPEN, role));
+                event.getId(), PUBLIC_CODE, "Boda Ana y Luis", LocalDate.of(2099, 12, 12), EventStatus.OPEN, role, 25, 120));
     }
 
     @Test

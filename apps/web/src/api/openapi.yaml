@@ -1757,9 +1757,21 @@ components:
           enum:
           - OWNER
           - MODERATOR
+        imagesPerUser:
+          type: integer
+          format: int32
+          description: Per-device photo limit (RN-01)
+        expectedGuests:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Informative only; null when not set
       required:
       - eventDate
+      - expectedGuests
       - id
+      - imagesPerUser
       - name
       - publicCode
       - role

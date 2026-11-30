@@ -39,7 +39,7 @@ function givenRename(state: Partial<ReturnType<typeof useRenameEvent>>) {
     )
 }
 
-const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER' }
+const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null }
 
 function givenEvent(event: MyEvent | null) {
     vi.mocked(useMyEvent).mockReturnValue(
@@ -116,7 +116,7 @@ afterEach(() => {
 })
 
 test('shows the event name, date, status and my role in Spanish', () => {
-    givenEvent({ id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'CLOSED', role: 'MODERATOR' })
+    givenEvent({ id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'CLOSED', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null })
 
     renderPage()
 
@@ -125,6 +125,23 @@ test('shows the event name, date, status and my role in Spanish', () => {
     expect(screen.getByText('2026-12-12')).toBeTruthy()
     expect(screen.getByText('Cerrado')).toBeTruthy()
     expect(screen.getByText('Moderador')).toBeTruthy()
+})
+
+test('shows the photo limit per device and the expected guests the administrator set', () => {
+    givenEvent({ ...myEvent, imagesPerUser: 25, expectedGuests: 120 })
+
+    renderPage()
+
+    expect(screen.getByText('25')).toBeTruthy()
+    expect(screen.getByText('120')).toBeTruthy()
+})
+
+test('says when the expected guests are not set', () => {
+    givenEvent({ ...myEvent, expectedGuests: null })
+
+    renderPage()
+
+    expect(screen.getByText('Sin definir')).toBeTruthy()
 })
 
 test('says the event was not found when I cannot reach it', () => {
@@ -165,7 +182,7 @@ test('says the email already has an invitation', () => {
 })
 
 test('a moderator does not see the invite form', () => {
-    givenEvent({ ...myEvent, role: 'MODERATOR' })
+    givenEvent({ ...myEvent, role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null })
 
     renderPage()
 
@@ -313,7 +330,7 @@ test('when the server refuses for the daily limit, says to wait until tomorrow',
 })
 
 test('a moderator does not see the ZIP and never asks for it', () => {
-    givenEvent({ ...myEvent, role: 'MODERATOR' })
+    givenEvent({ ...myEvent, role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null })
 
     renderPage()
 
@@ -372,7 +389,7 @@ test('says to write a name when the server refuses a blank one', () => {
 })
 
 test('a moderator cannot edit the event name', () => {
-    givenEvent({ ...myEvent, role: 'MODERATOR' })
+    givenEvent({ ...myEvent, role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null })
 
     renderPage()
 
@@ -429,7 +446,7 @@ test('says the moderator could not be removed', () => {
 })
 
 test('a moderator does not see the moderators and never asks for them', () => {
-    givenEvent({ ...myEvent, role: 'MODERATOR' })
+    givenEvent({ ...myEvent, role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null })
 
     renderPage()
 

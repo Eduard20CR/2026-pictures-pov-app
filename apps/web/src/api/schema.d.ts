@@ -541,6 +541,16 @@ export interface components {
              * @enum {string}
              */
             role: "OWNER" | "MODERATOR";
+            /**
+             * Format: int32
+             * @description Per-device photo limit (RN-01)
+             */
+            imagesPerUser: number;
+            /**
+             * Format: int32
+             * @description Informative only; null when not set
+             */
+            expectedGuests: number | null;
         };
         UpdateImageRequest: {
             /** @description true hides the photo from the gallery; false shows it again */
