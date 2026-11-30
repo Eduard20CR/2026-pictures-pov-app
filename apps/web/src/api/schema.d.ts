@@ -446,6 +446,11 @@ export interface components {
              * @description Informative only; null when not set
              */
             expectedGuests: number | null;
+            /**
+             * Format: date-time
+             * @description When it was deleted; null unless Deleted (RN-06)
+             */
+            deletedAt: string | null;
         };
         ReassignEventRequest: {
             /**
@@ -1814,7 +1819,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The event's data with its organizer email; never its photos */
+            /** @description The event's data with its organizer email, Deleted ones included (read-only); never its photos */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1841,7 +1846,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
-            /** @description Event does not exist or was deleted */
+            /** @description Event does not exist */
             404: {
                 headers: {
                     [name: string]: unknown;

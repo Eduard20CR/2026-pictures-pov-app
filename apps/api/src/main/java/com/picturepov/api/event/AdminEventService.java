@@ -48,6 +48,7 @@ class AdminEventService {
         return DeletedEventPage.from(eventRepository.findDeletedWithOrganizerEmail(PageRequest.of(page, size)));
     }
 
+    /** Deleted events too, to read only (RF-ADM-15): every change loads the event through the soft-delete filter. */
     @Transactional(readOnly = true)
     AdminEventResponse getEvent(UUID eventId) {
         return eventRepository.findWithOrganizerEmail(eventId).orElseThrow(AdminEventService::eventNotFound);

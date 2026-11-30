@@ -45,7 +45,7 @@ class AdminEventControllerTest {
     @MockitoBean AdminEventService adminEventService;
 
     AdminEventResponse event = new AdminEventResponse(UUID.randomUUID(), "bodaAnaYLuis0000000000", "Boda Ana y Luis",
-            LocalDate.of(2099, 12, 20), EventStatus.OPEN, "ana@example.com", 10, null);
+            LocalDate.of(2099, 12, 20), EventStatus.OPEN, "ana@example.com", 10, null, null);
 
     @Test
     void creatingAnEventAnswers201WithTheEvent() throws Exception {
@@ -192,7 +192,7 @@ class AdminEventControllerTest {
     void closingAnEventAnswers200WithTheEvent() throws Exception {
         // Arrange
         AdminEventResponse closed = new AdminEventResponse(event.id(), event.publicCode(), event.name(),
-                event.eventDate(), EventStatus.CLOSED, event.organizerEmail(), 10, null);
+                event.eventDate(), EventStatus.CLOSED, event.organizerEmail(), 10, null, null);
         when(adminEventService.changeStatus(event.id(), ChangeableEventStatus.CLOSED)).thenReturn(closed);
 
         // Act
@@ -243,7 +243,7 @@ class AdminEventControllerTest {
     void editingAnEventAnswers200WithTheEvent() throws Exception {
         // Arrange
         AdminEventResponse edited = new AdminEventResponse(event.id(), event.publicCode(), "Boda civil",
-                LocalDate.of(2020, 1, 31), EventStatus.OPEN, event.organizerEmail(), 25, null);
+                LocalDate.of(2020, 1, 31), EventStatus.OPEN, event.organizerEmail(), 25, null, null);
         when(adminEventService.editEvent(event.id(), new EditEventRequest("Boda civil", LocalDate.of(2020, 1, 31), 25, null)))
                 .thenReturn(edited);
 
@@ -307,7 +307,7 @@ class AdminEventControllerTest {
     void reassigningAnEventAnswers200WithTheNewOrganizer() throws Exception {
         // Arrange
         AdminEventResponse reassigned = new AdminEventResponse(event.id(), event.publicCode(), event.name(),
-                event.eventDate(), EventStatus.OPEN, "luis@example.com", 10, null);
+                event.eventDate(), EventStatus.OPEN, "luis@example.com", 10, null, null);
         when(adminEventService.reassignEvent(event.id(), "luis@example.com")).thenReturn(reassigned);
 
         // Act

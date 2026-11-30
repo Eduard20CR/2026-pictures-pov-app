@@ -101,7 +101,7 @@ test('deletes only once the event name is typed, then goes back to the list', ()
     expect(screen.getByText('Lista de eventos')).toBeTruthy()
 })
 
-test('a missing or deleted event shows "Evento no encontrado"', () => {
+test('a missing event shows "Evento no encontrado"', () => {
     vi.mocked(useAdminEvent).mockReturnValue(
         { data: null, isPending: false, isError: false } as unknown as ReturnType<typeof useAdminEvent>,
     )
@@ -197,4 +197,44 @@ test('reassigning to a moderator explains to remove them first', () => {
 
     expect(screen.getByRole('alert').textContent)
         .toBe('Ese correo ya es moderador del evento. Quítalo como moderador antes de reasignar.')
+})
+
+function deletedEvent() {
+    vi.mocked(useAdminEvent).mockReturnValue({
+        data: {
+            id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2099-12-12', status: 'DELETED',
+            organizerEmail: 'ana@example.com', imagesPerUser: 10, expectedGuests: 120, deletedAt: '2026-11-20T10:00:00Z',
+        },
+        isPending: false,
+        isError: false,
+    } as unknown as ReturnType<typeof useAdminEvent>)
+}
+
+test('a deleted event shows its data and deletion date', () => {
+    deletedEvent()
+
+    renderPage()
+
+    expect(screen.getByText('Eliminado')).toBeTruthy()
+    expect(screen.getByText('ana@example.com')).toBeTruthy()
+    expect(screen.getByText('10')).toBeTruthy()
+    expect(screen.getByText('120')).toBeTruthy()
+    expect(screen.getByText(new Date('2026-11-20T10:00:00Z').toLocaleString('es'))).toBeTruthy()
+})
+
+test('a deleted event can only be read: no forms or actions', () => {
+    deletedEvent()
+
+    renderPage()
+
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0)
+})
+
+test('a deleted event links back to the deleted events list', () => {
+    deletedEvent()
+
+    renderPage()
+
+    expect(screen.getByRole('link', { name: 'Volver a Eventos eliminados' }).getAttribute('href')).toBe('/admin/events/deleted')
 })

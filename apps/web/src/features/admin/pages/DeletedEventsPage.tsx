@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import Pager from '../components/Pager'
+import { formatDeletedAt } from '../formatDeletedAt'
 import { useDeletedEvents } from '../hooks/useDeletedEvents'
 
 // Admin page: Deleted events, newest deletion first, 20 per page (RF-ADM-15). Never their photos.
@@ -49,7 +50,7 @@ export default function DeletedEventsPage() {
                                 </td>
                                 <td className="py-2">{event.eventDate}</td>
                                 <td className="py-2">{event.organizerEmail ?? 'Sin organizador'}</td>
-                                <td className="py-2">{new Date(event.deletedAt).toLocaleString('es')}</td>
+                                <td className="py-2">{formatDeletedAt(event.deletedAt)}</td>
                             </tr>
                         ))}
                     </tbody>
