@@ -12,7 +12,7 @@ import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
 import { IMAGES_PER_USER_MAX } from '../../../shared/imagesPerUser'
 import { STATUS_LABELS } from '../labels'
 import { formatDeletedAt } from '../formatDeletedAt'
-import { formatBytes } from '../formatBytes'
+import { formatBytes } from '../../../shared/formatBytes'
 import type { AdminEvent } from '../types'
 
 // Admin page of one event: its data, its photo usage and the actions on it (RF-ADM-03, RF-ADM-04, RF-ADM-08, RF-ADM-14), read-only once Deleted (RF-ADM-15). Never its photos.
