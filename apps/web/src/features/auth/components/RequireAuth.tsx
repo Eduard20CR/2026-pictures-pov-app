@@ -1,9 +1,35 @@
+import { useEffect, useRef } from 'react'
 import { Outlet } from 'react-router'
-import { withAuthenticationRequired } from 'react-oidc-context'
+import { useAuth } from 'react-oidc-context'
 
-// Layout route for private pages: the library sends signed-out users to Cognito.
-const RequireAuth = withAuthenticationRequired(Outlet, {
-    OnRedirecting: () => <p className="p-4 text-center">Redirigiendo al inicio de sesión...</p>,
-})
+// Layout route for private pages. The library renews tokens only before they expire, so a session
+// whose access token expired while the app was closed is renewed here with its refresh token;
+// only without one, or if Cognito refuses it (revoked, P-09), is the user sent to sign in.
+export default function RequireAuth() {
+    const auth = useAuth()
+    const hasStarted = useRef(false)
 
-export default RequireAuth
+    useEffect(() => {
+        if (auth.isAuthenticated) {
+            hasStarted.current = false // a later expiry gets its own renewal attempt
+            return
+        }
+        if (auth.isLoading || auth.activeNavigator || hasStarted.current) {
+            return
+        }
+        hasStarted.current = true
+        const refreshToken = auth.user?.refresh_token
+
+        void (async () => {
+            const renewed = refreshToken ? await auth.signinSilent() : null
+            if (!renewed) {
+                await auth.signinRedirect()
+            }
+        })()
+    }, [auth])
+
+    if (auth.isAuthenticated) {
+        return <Outlet />
+    }
+    return <p className="p-4 text-center">Redirigiendo al inicio de sesión...</p>
+}
