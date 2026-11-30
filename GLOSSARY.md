@@ -51,6 +51,9 @@ Event that does not accept uploads. The administrator can reopen it; organizer a
 Event an administrator deleted, from any state, or whose retention period ended. Final: it cannot be restored. Gone for guests, organizers and moderators; administrators still see its data, never its photos. Its files are removed later (RN-07).
 _Avoid_: Archived
 
+**Expected guests**:
+Number of attendees the administrator expects at an event. Informative only: it limits nothing.
+
 ### Photos
 
 **Gallery**:
