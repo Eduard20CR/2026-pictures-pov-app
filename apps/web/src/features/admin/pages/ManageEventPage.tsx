@@ -10,6 +10,7 @@ import { ApiError } from '../../../api/ApiError'
 import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
 import { IMAGES_PER_USER_MAX } from '../../../shared/imagesPerUser'
 import { STATUS_LABELS } from '../labels'
+import { formatDeletedAt } from '../formatDeletedAt'
 import type { AdminEvent } from '../types'
 
 // Admin page of one event: its data and the actions on it (RF-ADM-03, RF-ADM-04, RF-ADM-14), read-only once Deleted (RF-ADM-15). Never its photos.
@@ -17,11 +18,14 @@ export default function ManageEventPage() {
     const { eventId = '' } = useParams()
     const event = useAdminEvent(eventId)
     const isDeleted = event.data?.status === 'DELETED'
+    const backLink = isDeleted
+        ? { to: '/admin/events/deleted', label: 'Volver a Eventos eliminados' }
+        : { to: '/admin/events', label: 'Volver a Eventos' }
 
     return (
         <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
-            <Link to={isDeleted ? '/admin/events/deleted' : '/admin/events'} className="self-start text-sm underline">
-                {isDeleted ? 'Volver a Eventos eliminados' : 'Volver a Eventos'}
+            <Link to={backLink.to} className="self-start text-sm underline">
+                {backLink.label}
             </Link>
 
             {event.isPending && <p>Cargando evento...</p>}
@@ -62,7 +66,7 @@ function DeletedEventData({ event }: { event: AdminEvent }) {
             <dt className="font-semibold">Invitados esperados</dt>
             <dd>{event.expectedGuests ?? 'Sin definir'}</dd>
             <dt className="font-semibold">Fecha de eliminación</dt>
-            <dd>{event.deletedAt && new Date(event.deletedAt).toLocaleString('es')}</dd>
+            <dd>{event.deletedAt && formatDeletedAt(event.deletedAt)}</dd>
         </>
     )
 }

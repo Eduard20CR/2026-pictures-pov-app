@@ -203,6 +203,7 @@ class EventRepositoryTest {
         });
     }
 
+    /** The service edits and then re-reads through native SQL: the edit must be flushed before that read. */
     @Test
     void adminGetsAnEventEditedInTheSameTransaction() {
         // Arrange
