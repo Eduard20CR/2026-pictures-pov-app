@@ -52,10 +52,10 @@ class AdminEventController {
     }
 
     @GetMapping("/{eventId}")
-    @ApiResponse(responseCode = "200", description = "The event's data with its organizer email; never its photos")
+    @ApiResponse(responseCode = "200", description = "The event's data with its organizer email, Deleted ones included (read-only); never its photos")
     @ApiResponse(responseCode = "401", description = "Not signed in", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "403", description = "Not an administrator", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
-    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     AdminEventResponse getEvent(@PathVariable UUID eventId) {
         return adminEventService.getEvent(eventId);
     }

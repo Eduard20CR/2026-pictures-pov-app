@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -203,16 +204,37 @@ class EventRepositoryTest {
     }
 
     @Test
-    void adminDoesNotGetADeletedEvent() {
+    void adminGetsAnEventEditedInTheSameTransaction() {
         // Arrange
-        UUID deleted = data.event();
-        data.deleteEvent(deleted);
+        UUID event = data.event("Boda", "2099-12-12");
+        sut.findById(event).orElseThrow().edit("Boda civil", LocalDate.of(2099, 12, 13), 20, 150);
+
+        // Act
+        Optional<AdminEventResponse> found = sut.findWithOrganizerEmail(event);
+
+        // Assert
+        assertThat(found).hasValueSatisfying(e -> {
+            assertThat(e.name()).isEqualTo("Boda civil");
+            assertThat(e.imagesPerUser()).isEqualTo(20);
+        });
+    }
+
+    @Test
+    void adminGetsADeletedEventWithItsDeletionDate() {
+        // Arrange
+        UUID deleted = data.event("Boda Ana y Luis", "2099-12-12");
+        data.invite(deleted, data.user("ana@example.com"), OWNER, ACCEPTED);
+        deleteEventAt(deleted, "2026-11-20T10:00:00Z");
 
         // Act
         Optional<AdminEventResponse> found = sut.findWithOrganizerEmail(deleted);
 
         // Assert
-        assertThat(found).isEmpty();
+        assertThat(found).hasValueSatisfying(e -> {
+            assertThat(e.status()).isEqualTo(EventStatus.DELETED);
+            assertThat(e.organizerEmail()).isEqualTo("ana@example.com");
+            assertThat(e.deletedAt()).isEqualTo(Instant.parse("2026-11-20T10:00:00Z"));
+        });
     }
 
     @Test
@@ -250,7 +272,20 @@ class EventRepositoryTest {
     }
 
     @Test
-    void deletedEventIsStoredAndThenNotFound() {
+    void deletedEventCannotBeLoadedToChangeIt() {
+        // Arrange
+        UUID deleted = data.event();
+        data.deleteEvent(deleted);
+
+        // Act
+        Optional<Event> event = sut.findById(deleted);
+
+        // Assert
+        assertThat(event).isEmpty();
+    }
+
+    @Test
+    void deletedEventIsStoredAsDeleted() {
         // Arrange
         UUID event = data.event();
 
@@ -259,7 +294,6 @@ class EventRepositoryTest {
         sut.flush();
 
         // Assert
-        assertThat(sut.findWithOrganizerEmail(event)).isEmpty();
         assertThat(jdbc.sql("SELECT status FROM events WHERE id = :id AND deleted_at IS NOT NULL")
                 .param("id", event).query(String.class).optional()).contains("DELETED");
     }

@@ -92,7 +92,7 @@ class AdminEventServiceTest {
     void listsTheRequestedPageNewestEventDateFirst() {
         // Arrange
         AdminEventResponse event = new AdminEventResponse(UUID.randomUUID(), "code", "Boda", LocalDate.of(2099, 12, 20),
-                EventStatus.OPEN, "ana@example.com", 10, null);
+                EventStatus.OPEN, "ana@example.com", 10, null, null);
         when(eventRepository.findAllWithOrganizerEmail(any(Pageable.class)))
                 .thenAnswer(call -> new PageImpl<>(List.of(event), call.getArgument(0), 11));
         ArgumentCaptor<Pageable> asked = ArgumentCaptor.forClass(Pageable.class);
@@ -111,7 +111,7 @@ class AdminEventServiceTest {
     void adminGetsTheEventWithItsOrganizer() {
         // Arrange
         AdminEventResponse event = new AdminEventResponse(UUID.randomUUID(), "code", "Boda", LocalDate.of(2099, 12, 20),
-                EventStatus.OPEN, "ana@example.com", 10, null);
+                EventStatus.OPEN, "ana@example.com", 10, null, null);
         when(eventRepository.findWithOrganizerEmail(event.id())).thenReturn(Optional.of(event));
 
         // Act
@@ -168,7 +168,7 @@ class AdminEventServiceTest {
         Event event = EventFixtures.event(current, 10);
         when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
         AdminEventResponse reloaded = new AdminEventResponse(event.getId(), "code", "Boda", LocalDate.of(2099, 12, 20),
-                expected, "ana@example.com", 10, null);
+                expected, "ana@example.com", 10, null, null);
         when(eventRepository.findWithOrganizerEmail(event.getId())).thenReturn(Optional.of(reloaded));
 
         // Act
@@ -198,7 +198,7 @@ class AdminEventServiceTest {
         Event event = EventFixtures.event(status, 10);
         when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
         AdminEventResponse reloaded = new AdminEventResponse(event.getId(), "code", "Boda", LocalDate.of(2020, 1, 31),
-                status, "ana@example.com", 25, 80);
+                status, "ana@example.com", 25, 80, null);
         when(eventRepository.findWithOrganizerEmail(event.getId())).thenReturn(Optional.of(reloaded));
 
         // Act

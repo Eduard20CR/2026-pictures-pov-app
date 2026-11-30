@@ -16,7 +16,7 @@ interface EventRepository extends JpaRepository<Event, UUID> {
 
     @Query("""
         SELECT new com.picturepov.api.event.AdminEventResponse(
-            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email, e.imagesPerUser, e.expectedGuests)
+            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email, e.imagesPerUser, e.expectedGuests, e.deletedAt)
         FROM Event e
         LEFT JOIN Invitation i
         ON i.eventId = e.id
@@ -24,16 +24,25 @@ interface EventRepository extends JpaRepository<Event, UUID> {
         """)
     Page<AdminEventResponse> findAllWithOrganizerEmail(Pageable pageable);
 
-    @Query("""
-        SELECT new com.picturepov.api.event.AdminEventResponse(
-            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email, e.imagesPerUser, e.expectedGuests)
-        FROM Event e
-        LEFT JOIN Invitation i
-        ON i.eventId = e.id
-        AND i.role = com.picturepov.api.invitation.InvitationRole.OWNER
+    /**
+     * One event in any state, Deleted included, for the administrator (RF-ADM-15). Native SQL: Event's
+     * soft-delete filter hides Deleted events from every JPQL query (ADR 0024).
+     */
+    @NativeQuery("""
+        SELECT e.id, e.public_code AS publicCode, e.name, e.event_date AS eventDate, e.status,
+            i.email AS organizerEmail, e.images_per_user AS imagesPerUser, e.expected_guests AS expectedGuests,
+            e.deleted_at AS deletedAt
+        FROM events e
+        LEFT JOIN invitations i
+        ON i.event_id = e.id
+        AND i.role = 'OWNER'
         WHERE e.id = :eventId
         """)
-    Optional<AdminEventResponse> findWithOrganizerEmail(UUID eventId);
+    Optional<AdminEventRow> findRowWithOrganizerEmail(UUID eventId);
+
+    default Optional<AdminEventResponse> findWithOrganizerEmail(UUID eventId) {
+        return findRowWithOrganizerEmail(eventId).map(AdminEventRow::toResponse);
+    }
 
     /**
      * Deleted events, newest deletion first (RF-ADM-15). Native SQL: Event's soft-delete filter
