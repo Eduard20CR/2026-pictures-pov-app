@@ -6,18 +6,37 @@ import ManageEventPage from './ManageEventPage'
 import { useAdminEvent } from '../hooks/useAdminEvent'
 import { useDeleteEvent } from '../hooks/useDeleteEvent'
 import { useChangeEventStatus } from '../hooks/useChangeEventStatus'
+import { useEditEvent } from '../hooks/useEditEvent'
+import { useReassignEvent } from '../hooks/useReassignEvent'
+import { ApiError } from '../../../api/ApiError'
 import type { ChangeableEventStatus } from '../types'
 
 vi.mock('../hooks/useAdminEvent')
 vi.mock('../hooks/useDeleteEvent')
 vi.mock('../hooks/useChangeEventStatus')
+vi.mock('../hooks/useEditEvent')
+vi.mock('../hooks/useReassignEvent')
 
 const mutate = vi.fn()
 const changeStatus = vi.fn()
+const editEvent = vi.fn()
+const reassignEvent = vi.fn()
+
+function editEventReturns(result: { isError?: boolean, error?: Error | null }) {
+    vi.mocked(useEditEvent).mockReturnValue(
+        { mutate: editEvent, isPending: false, isError: false, error: null, ...result } as unknown as ReturnType<typeof useEditEvent>,
+    )
+}
+
+function reassignEventReturns(result: { isError?: boolean, error?: Error | null }) {
+    vi.mocked(useReassignEvent).mockReturnValue(
+        { mutate: reassignEvent, isPending: false, isError: false, error: null, ...result } as unknown as ReturnType<typeof useReassignEvent>,
+    )
+}
 
 function eventWithStatus(status: ChangeableEventStatus) {
     vi.mocked(useAdminEvent).mockReturnValue({
-        data: { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2099-12-12', status, organizerEmail: 'ana@example.com' },
+        data: { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2099-12-12', status, organizerEmail: 'ana@example.com', imagesPerUser: 10, expectedGuests: 120 },
         isPending: false,
         isError: false,
     } as unknown as ReturnType<typeof useAdminEvent>)
@@ -36,6 +55,8 @@ beforeEach(() => {
     vi.mocked(useDeleteEvent).mockReturnValue(
         { mutate, isPending: false, isError: false } as unknown as ReturnType<typeof useDeleteEvent>,
     )
+    editEventReturns({})
+    reassignEventReturns({})
 })
 
 afterEach(cleanup)
@@ -120,4 +141,60 @@ test('a failed status change shows an alert', () => {
     renderPage()
 
     expect(screen.getByRole('alert').textContent).toBe('No se pudo cambiar el estado. Intenta de nuevo.')
+})
+
+test('the edit form starts with the event data and saves the changes', () => {
+    renderPage()
+
+    expect(screen.getByLabelText('Nombre')).toHaveProperty('value', 'Boda Ana y Luis')
+    expect(screen.getByLabelText('Fecha')).toHaveProperty('value', '2099-12-12')
+    expect(screen.getByLabelText('Fotos por dispositivo')).toHaveProperty('value', '10')
+    expect(screen.getByLabelText('Invitados esperados')).toHaveProperty('value', '120')
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Boda civil' } })
+    fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2020-01-31' } })
+    fireEvent.change(screen.getByLabelText('Fotos por dispositivo'), { target: { value: '25' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(editEvent).toHaveBeenCalledWith({
+        eventId: '1',
+        body: { name: 'Boda civil', eventDate: '2020-01-31', imagesPerUser: 25, expectedGuests: 120 },
+    })
+})
+
+test('clearing the expected guests saves them empty', () => {
+    renderPage()
+
+    fireEvent.change(screen.getByLabelText('Invitados esperados'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(editEvent).toHaveBeenCalledWith(expect.objectContaining({
+        body: expect.objectContaining({ expectedGuests: null }),
+    }))
+})
+
+test('invalid event data shows the error per field', () => {
+    editEventReturns({ isError: true, error: new ApiError('VALIDATION_FAILED', { imagesPerUser: 'must be less than or equal to 100' }) })
+
+    renderPage()
+
+    expect(screen.getByRole('alert').textContent).toBe('must be less than or equal to 100')
+})
+
+test('reassigning sends the new organizer email', () => {
+    renderPage()
+
+    fireEvent.change(screen.getByLabelText('Nuevo correo del organizador'), { target: { value: 'luis@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Reasignar' }))
+
+    expect(reassignEvent).toHaveBeenCalledWith({ eventId: '1', organizerEmail: 'luis@example.com' })
+})
+
+test('reassigning to a moderator explains to remove them first', () => {
+    reassignEventReturns({ isError: true, error: new ApiError('INVITATION_ALREADY_EXISTS') })
+
+    renderPage()
+
+    expect(screen.getByRole('alert').textContent)
+        .toBe('Ese correo ya es moderador del evento. Quítalo como moderador antes de reasignar.')
 })

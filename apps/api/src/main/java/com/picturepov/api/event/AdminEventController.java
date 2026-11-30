@@ -51,6 +51,27 @@ class AdminEventController {
         return adminEventService.getEvent(eventId);
     }
 
+    @PatchMapping("/{eventId}")
+    @ApiResponse(responseCode = "200", description = "The event with its new data; send every editable field, a null expectedGuests clears it")
+    @ApiResponse(responseCode = "400", description = "Empty name, invalid date, limit outside 1-100 or expected guests below 1", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "401", description = "Not signed in", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "403", description = "Not an administrator", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    AdminEventResponse editEvent(@PathVariable UUID eventId, @Valid @RequestBody EditEventRequest request) {
+        return adminEventService.editEvent(eventId, request);
+    }
+
+    @PutMapping("/{eventId}/owner")
+    @ApiResponse(responseCode = "200", description = "The event with its new organizer email, whose OWNER invitation is Pending; the current email changes nothing")
+    @ApiResponse(responseCode = "400", description = "Invalid or missing email", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "401", description = "Not signed in", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "403", description = "Not an administrator", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "Event does not exist or was deleted", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "409", description = "The email holds a MODERATOR invitation to the event; remove it first", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    AdminEventResponse reassignEvent(@PathVariable UUID eventId, @Valid @RequestBody ReassignEventRequest request) {
+        return adminEventService.reassignEvent(eventId, request.organizerEmail());
+    }
+
     @PutMapping("/{eventId}/status")
     @ApiResponse(responseCode = "200", description = "The event in the requested state; setting its current state changes nothing")
     @ApiResponse(responseCode = "400", description = "Status missing or not OPEN or CLOSED", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))

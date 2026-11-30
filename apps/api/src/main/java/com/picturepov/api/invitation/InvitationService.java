@@ -26,6 +26,29 @@ public class InvitationService {
         return invitationRepository.save(Invitation.createOwner(eventId, email));
     }
 
+    /**
+     * Administrator only (RF-ADM-03). Replaces the OWNER invitation, Pending or Accepted, with a Pending one for the new
+     * email: the previous organizer loses access at once and keeps no role. The current OWNER email changes nothing; an
+     * email holding a MODERATOR invitation is a 409, so the moderator must be removed first.
+     */
+    public void replaceOwnerInvitation(UUID eventId, String email) {
+        String newEmail = Invitation.normalizeEmail(email);
+        List<Invitation> owners = invitationRepository.findByEventIdAndRoleOrderByCreatedAt(eventId, InvitationRole.OWNER);
+        if (owners.stream().anyMatch(owner -> owner.getEmail().equals(newEmail))) {
+            return;
+        }
+        if (invitationRepository.existsByEventIdAndEmail(eventId, newEmail)) {
+            throw invitationAlreadyExists();
+        }
+        owners.forEach(invitationRepository::delete);
+        try {
+            // Flushed here so a concurrent invitation for the same email hits uq_invitations_event_email and gets 409, not 500.
+            invitationRepository.saveAndFlush(Invitation.createOwner(eventId, newEmail));
+        } catch (DataIntegrityViolationException e) {
+            throw invitationAlreadyExists();
+        }
+    }
+
     /** Organizer only (RN-05); the invitee needs no account yet (RF-ORG-22). One invitation per event and email. */
     @Transactional
     InvitationResponse inviteModerator(UUID eventId, UUID userId, String email) {
