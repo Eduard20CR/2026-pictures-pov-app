@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
+import Pager from '../components/Pager'
 import { useAllEvents } from '../hooks/useAllEvents'
 import { STATUS_LABELS } from '../labels'
 
@@ -21,8 +22,6 @@ export default function AdminEventsPage() {
     }
 
     const { items, totalPages } = events.data
-    const isFirstPage = page === 0
-    const isLastPage = page >= totalPages - 1
 
     return (
         <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
@@ -58,23 +57,7 @@ export default function AdminEventsPage() {
                 </table>
             )}
 
-            <div className="flex items-center gap-4">
-                <button
-                    onClick={() => goToPage(page - 1)}
-                    disabled={isFirstPage}
-                    className="rounded border px-4 py-2 disabled:opacity-50"
-                >
-                    Anterior
-                </button>
-                <span>Página {page + 1} de {Math.max(totalPages, 1)}</span>
-                <button
-                    onClick={() => goToPage(page + 1)}
-                    disabled={isLastPage}
-                    className="rounded border px-4 py-2 disabled:opacity-50"
-                >
-                    Siguiente
-                </button>
-            </div>
+            <Pager page={page} totalPages={totalPages} onPageChange={goToPage} />
 
             <Link to="/admin/events/deleted" className="self-start rounded border px-4 py-2">Eventos eliminados</Link>
         </main>

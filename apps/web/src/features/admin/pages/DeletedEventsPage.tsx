@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
+import Pager from '../components/Pager'
 import { useDeletedEvents } from '../hooks/useDeletedEvents'
 
 // Admin page: Deleted events, newest deletion first, 20 per page (RF-ADM-15). Never their photos.
@@ -20,8 +21,6 @@ export default function DeletedEventsPage() {
     }
 
     const { items, totalPages } = events.data
-    const isFirstPage = page === 0
-    const isLastPage = page >= totalPages - 1
 
     return (
         <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
@@ -39,7 +38,7 @@ export default function DeletedEventsPage() {
                             <th className="py-2">Nombre</th>
                             <th className="py-2">Fecha</th>
                             <th className="py-2">Organizador</th>
-                            <th className="py-2">Eliminado el</th>
+                            <th className="py-2">Fecha de eliminación</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -57,23 +56,7 @@ export default function DeletedEventsPage() {
                 </table>
             )}
 
-            <div className="flex items-center gap-4">
-                <button
-                    onClick={() => goToPage(page - 1)}
-                    disabled={isFirstPage}
-                    className="rounded border px-4 py-2 disabled:opacity-50"
-                >
-                    Anterior
-                </button>
-                <span>Página {page + 1} de {Math.max(totalPages, 1)}</span>
-                <button
-                    onClick={() => goToPage(page + 1)}
-                    disabled={isLastPage}
-                    className="rounded border px-4 py-2 disabled:opacity-50"
-                >
-                    Siguiente
-                </button>
-            </div>
+            <Pager page={page} totalPages={totalPages} onPageChange={goToPage} />
         </main>
     )
 }

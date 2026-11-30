@@ -39,7 +39,7 @@ function renderPage() {
 test('shows each deleted event with its organizer and deletion date', () => {
     renderPage()
 
-    expect(screen.getByRole('columnheader', { name: 'Eliminado el' })).toBeTruthy()
+    expect(screen.getByRole('columnheader', { name: 'Fecha de eliminación' })).toBeTruthy()
     expect(screen.getByText('ana@example.com')).toBeTruthy()
     expect(screen.getByText('Sin organizador')).toBeTruthy()
     expect(screen.getByText(new Date('2026-11-20T10:00:00Z').toLocaleString('es'))).toBeTruthy()
