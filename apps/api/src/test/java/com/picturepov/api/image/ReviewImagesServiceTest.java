@@ -4,6 +4,7 @@ import com.picturepov.api.common.error.BadRequestException;
 import com.picturepov.api.common.error.ErrorCode;
 import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.event.EventFixtures;
+import com.picturepov.api.guest.InMemoryGuestLimits;
 import com.picturepov.api.invitation.InvitationRole;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +30,7 @@ class ReviewImagesServiceTest {
     static final Instant NOON = Instant.parse("2099-01-01T12:00:00Z");
 
     @Mock ImageRepository imageRepository;
+    InMemoryGuestLimits guestLimits = new InMemoryGuestLimits();
 
     UUID eventId = UUID.randomUUID();
     UUID userId = UUID.randomUUID();
@@ -159,20 +161,40 @@ class ReviewImagesServiceTest {
         Image second = ImageFixtures.readyPhoto(eventId, NOON.minusSeconds(60));
         when(imageRepository.findByEventIdAndGuestIdOrderByCreatedAtDescIdDesc(eventId, guestId, Limit.of(2))).thenReturn(List.of(first, second));
         when(imageRepository.findGuestPageAfter(eventId, guestId, first.getCreatedAt(), first.getId(), Limit.of(2))).thenReturn(List.of(second));
+        guestLimits.name(eventId, first.getGuestId(), "Ana");
         ReviewImagePage firstPage = sut.listImages(eventId, userId, 1, null, guestId);
 
         // Act
         ReviewImagePage nextPage = sut.listImages(eventId, userId, 1, firstPage.nextCursor(), guestId);
 
         // Assert
-        assertThat(firstPage.items()).extracting(ReviewImageResponse::id).containsExactly(first.getId());
+        assertThat(firstPage.items()).extracting(ReviewImageResponse::id, ReviewImageResponse::guestName).containsExactly(tuple(first.getId(), "Ana"));
         assertThat(nextPage.items()).extracting(ReviewImageResponse::id).containsExactly(second.getId());
         assertThat(nextPage.nextCursor()).isNull();
+    }
+
+    @Test
+    void eachPhotoCarriesItsUploadersNameOrNoneIfTheyGaveNone() {
+        // Arrange
+        ReviewImagesService sut = serviceFor(InvitationRole.OWNER);
+        Image byAna = ImageFixtures.readyPhoto(eventId, NOON);
+        Image byUnnamed = ImageFixtures.readyPhoto(eventId, NOON.minusSeconds(60));
+        guestLimits.name(eventId, byAna.getGuestId(), "Ana");
+        when(imageRepository.findByEventIdOrderByCreatedAtDescIdDesc(eventId, Limit.of(31))).thenReturn(List.of(byAna, byUnnamed));
+
+        // Act
+        ReviewImagePage page = sut.listImages(eventId, userId, 30, null, null);
+
+        // Assert
+        assertThat(page.items()).extracting(ReviewImageResponse::id, ReviewImageResponse::guestName)
+                .containsExactly(
+                        tuple(byAna.getId(), "Ana"),
+                        tuple(byUnnamed.getId(), null));
     }
 
     /** userId holds the role on eventId; anyone else has no access. */
     private ReviewImagesService serviceFor(InvitationRole role) {
         return new ReviewImagesService(EventFixtures.eventAccess(eventId, userId, role), imageRepository,
-                ImageFixtures.photoLinkSigner(), Duration.ofMinutes(15));
+                guestLimits.guestNameService(null), ImageFixtures.photoLinkSigner(), Duration.ofMinutes(15));
     }
 }

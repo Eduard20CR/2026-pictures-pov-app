@@ -39,7 +39,7 @@ class ReviewImagesControllerTest {
         // Arrange
         UUID photo = UUID.randomUUID();
         when(reviewImagesService.listImages(eventId, userId, 30, null, null)).thenReturn(new ReviewImagePage(
-                List.of(new ReviewImageResponse(photo, "https://thumb", true, Instant.parse("2099-01-01T10:00:00Z"))), "next"));
+                List.of(new ReviewImageResponse(photo, "https://thumb", true, Instant.parse("2099-01-01T10:00:00Z"), "Ana")), "next"));
 
         // Act
         ResultActions result = mockMvc.perform(get("/me/events/{id}/images", eventId).with(signedIn()));
@@ -50,6 +50,7 @@ class ReviewImagesControllerTest {
                 .andExpect(jsonPath("$.items[0].thumbnailUrl").value("https://thumb"))
                 .andExpect(jsonPath("$.items[0].hidden").value(true))
                 .andExpect(jsonPath("$.items[0].createdAt").value("2099-01-01T10:00:00Z"))
+                .andExpect(jsonPath("$.items[0].guestName").value("Ana"))
                 .andExpect(jsonPath("$.nextCursor").value("next"));
     }
 

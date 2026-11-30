@@ -56,6 +56,7 @@ public class Image {
     }
 
     public UUID getId() { return id; }
+    public UUID getGuestId() { return guestId; }
     public String getS3Key() { return s3Key; }
     public String getContentType() { return contentType; }
     public long getSizeBytes() { return sizeBytes; }

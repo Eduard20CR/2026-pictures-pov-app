@@ -1,6 +1,7 @@
 package com.picturepov.api.image;
 
 import com.picturepov.api.event.EventAccess;
+import com.picturepov.api.guest.GuestNameService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -8,7 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** The review: every photo of an event, hidden ones included (RF-ORG-10, RF-MOD-02). */
 @Service
@@ -16,15 +20,18 @@ class ReviewImagesService {
 
     private final EventAccess eventAccess;
     private final ImageRepository imageRepository;
+    private final GuestNameService guestNameService;
     private final PhotoLinkSigner photoLinkSigner;
     private final Duration thumbnailUrlTtl;
 
     ReviewImagesService(EventAccess eventAccess,
                         ImageRepository imageRepository,
+                        GuestNameService guestNameService,
                         PhotoLinkSigner photoLinkSigner,
                         @Value("${app.photos.thumbnail-url-ttl}") Duration thumbnailUrlTtl) {
         this.eventAccess = eventAccess;
         this.imageRepository = imageRepository;
+        this.guestNameService = guestNameService;
         this.photoLinkSigner = photoLinkSigner;
         this.thumbnailUrlTtl = thumbnailUrlTtl;
     }
@@ -41,8 +48,12 @@ class ReviewImagesService {
 
         List<Image> page = images.subList(0, Math.min(limit, images.size()));
         String nextCursor = images.size() > limit ? ImageCursor.after(page.getLast()).encode() : null;
+        // Read now, not copied at upload, so a renamed guest shows their new name.
+        Set<UUID> guestIds = page.stream().map(Image::getGuestId).collect(Collectors.toSet());
+        Map<UUID, String> names = guestNameService.findNames(eventId, guestIds);
         List<ReviewImageResponse> items = page.stream()
-                .map(image -> new ReviewImageResponse(image.getId(), thumbnailUrl(image), image.isHidden(), image.getCreatedAt()))
+                .map(image -> new ReviewImageResponse(image.getId(), thumbnailUrl(image), image.isHidden(), image.getCreatedAt(),
+                        names.get(image.getGuestId())))
                 .toList();
         return new ReviewImagePage(items, nextCursor);
     }

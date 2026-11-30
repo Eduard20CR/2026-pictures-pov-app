@@ -30,7 +30,7 @@ const fetchNextPage = vi.fn()
 const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null }
 
 function photo(id: string, overrides: Partial<ReviewImage> = {}): ReviewImage {
-    return { id, thumbnailUrl: `https://s3.example/thumbs/${id}.webp?sig`, hidden: false, createdAt: '2026-12-12T18:00:00Z', ...overrides }
+    return { id, thumbnailUrl: `https://s3.example/thumbs/${id}.webp?sig`, hidden: false, createdAt: '2026-12-12T18:00:00Z', guestName: null, ...overrides }
 }
 
 function givenEvent(event: MyEvent | null) {

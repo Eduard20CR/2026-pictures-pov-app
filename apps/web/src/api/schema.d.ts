@@ -630,6 +630,8 @@ export interface components {
             hidden: boolean;
             /** Format: date-time */
             createdAt: string;
+            /** @description Current name the uploading device gave for the event; null if none */
+            guestName: string | null;
         };
         ImageViewResponse: {
             /** @description Temporary signed link to the original file, shown inline (RNF-SEG-05) */
