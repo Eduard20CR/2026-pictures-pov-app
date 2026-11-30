@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { displayGuestName } from '../../../shared/guestName'
 import { useEventGuests } from '../hooks/useEventGuests'
 import { useSetGuestBanned } from '../hooks/useSetGuestBanned'
 import { ReviewPhotos } from './ReviewPhotos'
@@ -38,7 +39,7 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
 
             <ul className="flex flex-col gap-2">
                 {guests.data?.map((guest) => {
-                    const name = guest.name ?? 'Invitado desconocido'
+                    const name = displayGuestName(guest.name)
                     const isExpanded = expanded.has(guest.guestId)
                     return (
                         <li key={guest.guestId} className="flex flex-col gap-2 rounded border p-3">

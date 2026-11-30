@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { displayGuestName } from '../../../shared/guestName'
 import { useImageViewUrl } from '../hooks/useImageViewUrl'
 import type { ReviewImage } from '../types'
 
@@ -13,7 +14,7 @@ type Props = {
     onClose: () => void
 }
 
-/** One photo at full size, with next and previous by arrow key, button or swipe (RF-ORG-11, RF-MOD-02). */
+/** One photo at full size with who uploaded it, and next and previous by arrow key, button or swipe (RF-ORG-11, RF-MOD-02). */
 export function PhotoViewer({ eventId, photos, index, onIndexChange, onClose }: Props) {
     const photo = photos[index]
     const original = useImageViewUrl(eventId, photo.id)
@@ -72,7 +73,7 @@ export function PhotoViewer({ eventId, photos, index, onIndexChange, onClose }: 
                  if (distance >= SWIPE_MIN_PX) previous()
              }}>
             <div className="flex items-center justify-between p-2">
-                <span className="text-sm">{index + 1} / {photos.length}{photo.hidden && ' · Oculta'}</span>
+                <span className="text-sm">{index + 1} / {photos.length} · {displayGuestName(photo.guestName)}{photo.hidden && ' · Oculta'}</span>
                 <button ref={closeButton} type="button" onClick={onClose} className="rounded px-3 py-1 text-sm font-semibold">
                     Cerrar
                 </button>
