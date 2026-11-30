@@ -301,6 +301,22 @@ test('opening a photo requests its original only then and shows it full size, as
     expect(getImageViewUrl).toHaveBeenCalledExactlyOnceWith('token', '1', 'p1')
 })
 
+test('the viewer shows who uploaded each photo, or an unknown guest, as moderator too', () => {
+    givenEvent({ ...myEvent, role: 'MODERATOR' })
+    givenPhotos([[photo('p1', { guestName: 'Ana' }), photo('p2', { hidden: true })]])
+    vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p?sig')
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto 1' }))
+    const viewer = screen.getByRole('dialog')
+    expect(within(viewer).getByText('1 / 2')).toBeTruthy()
+    expect(within(viewer).getByText('Ana')).toBeTruthy()
+
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(within(viewer).getByText('2 / 2 · Oculta')).toBeTruthy()
+    expect(within(viewer).getByText('Invitado desconocido')).toBeTruthy()
+})
+
 test('the arrow keys and buttons move to the next and previous photo', async () => {
     givenPhotos([[photo('p1')], [photo('p2')]])
     vi.mocked(getImageViewUrl).mockImplementation(async (_token, _event, imageId) => `https://s3.example/originals/${imageId}?sig`)
@@ -559,6 +575,18 @@ test('the viewer moves only among the photos of the group it was opened from', (
     fireEvent.click(within(screen.getByRole('list', { name: 'Fotos de Ana' })).getByRole('button', { name: 'Ver foto 2' }))
 
     expect(screen.getByRole('dialog', { name: 'Foto 2 de 2' })).toBeTruthy()
+})
+
+test('the viewer opened from a group shows that guest\'s name', () => {
+    givenGuests([ana])
+    givenGuestPhotos({ g1: [photo('p1', { guestName: 'Ana' })] })
+    vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p?sig')
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+    fireEvent.click(within(screen.getByRole('list', { name: 'Fotos de Ana' })).getByRole('button', { name: 'Ver foto 1' }))
+
+    expect(within(screen.getByRole('dialog')).getByText('Ana')).toBeTruthy()
 })
 
 test('I ban a device after confirming, and the guests refresh', async () => {
