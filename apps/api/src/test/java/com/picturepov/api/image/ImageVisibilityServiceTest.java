@@ -15,6 +15,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -76,6 +77,33 @@ class ImageVisibilityServiceTest {
 
         // Act
         Throwable thrown = catchThrowable(() -> sut.setHidden(eventId, UUID.randomUUID(), UUID.randomUUID(), true));
+
+        // Assert
+        assertThat(thrown).isInstanceOf(NotFoundException.class)
+                .extracting("code").isEqualTo(ErrorCode.EVENT_NOT_FOUND);
+        verifyNoInteractions(imageRepository);
+    }
+
+    @Test
+    void moderatorHidesAllOfADevicesProcessedPhotos() {
+        // Arrange
+        ImageVisibilityService sut = serviceFor(InvitationRole.MODERATOR);
+        UUID guestId = UUID.randomUUID();
+
+        // Act
+        sut.hideGuestImages(eventId, guestId, userId);
+
+        // Assert
+        verify(imageRepository).hideProcessedGuestImages(eventId, guestId);
+    }
+
+    @Test
+    void hidingADevicesPhotosWithoutAnAcceptedInvitationGets404() {
+        // Arrange
+        ImageVisibilityService sut = serviceFor(InvitationRole.OWNER);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> sut.hideGuestImages(eventId, UUID.randomUUID(), UUID.randomUUID()));
 
         // Assert
         assertThat(thrown).isInstanceOf(NotFoundException.class)

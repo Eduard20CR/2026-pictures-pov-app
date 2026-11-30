@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 interface ImageRepository extends JpaRepository<Image, UUID> {
@@ -37,4 +38,13 @@ interface ImageRepository extends JpaRepository<Image, UUID> {
             ORDER BY i.createdAt DESC, i.id DESC
             """)
     List<Image> findGuestPageAfter(UUID eventId, UUID guestId, Instant createdAt, UUID id, Limit limit);
+
+    /** Hides every processed photo of one device in the event; ones still processing are left alone (RF-ORG-19, RF-MOD-09). */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE Image i SET i.hidden = true
+            WHERE i.eventId = :eventId AND i.guestId = :guestId
+              AND i.status = com.picturepov.api.image.ImageStatus.READY
+            """)
+    void hideProcessedGuestImages(UUID eventId, UUID guestId);
 }

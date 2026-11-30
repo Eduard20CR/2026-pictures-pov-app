@@ -42,4 +42,20 @@ class ImageVisibilityController {
                      @AuthenticationPrincipal(expression = USER_ID) UUID userId) {
         imageVisibilityService.setHidden(id, imageId, userId, request.hidden());
     }
+
+    @PatchMapping("/me/events/{id}/guests/{guestId}/images")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ApiResponse(responseCode = "204", description = "The device's processed photos are hidden from the gallery; they stay in the review and in downloads. Photos still processing are left alone")
+    @ApiResponse(responseCode = "400", description = "hidden missing or not true",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "401", description = "Missing or invalid access token",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    @ApiResponse(responseCode = "404", description = "No Accepted invitation to the event, or it does not exist or was deleted",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
+    void hideGuestImages(@PathVariable UUID id,
+                         @PathVariable UUID guestId,
+                         @Valid @RequestBody HideGuestImagesRequest request,
+                         @AuthenticationPrincipal(expression = USER_ID) UUID userId) {
+        imageVisibilityService.hideGuestImages(id, guestId, userId);
+    }
 }

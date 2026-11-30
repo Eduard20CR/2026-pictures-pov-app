@@ -137,6 +137,23 @@ class ImageRepositoryTest {
         assertThat(page).extracting(Image::getId).containsExactly(oldest);
     }
 
+    @Test
+    void hidingADevicesPhotosHidesOnlyItsProcessedOnesInThatEvent() {
+        // Arrange
+        UUID guest = UUID.randomUUID();
+        UUID processed = data.photo(event, guest, "2099-01-01T10:00:00Z", "READY");
+        UUID processing = data.photo(event, guest, "2099-01-01T10:00:00Z", "PENDING");
+        UUID otherGuest = data.photo(event, "2099-01-01T10:00:00Z", "READY");
+        UUID otherEvent = data.photo(data.event(), guest, "2099-01-01T10:00:00Z", "READY");
+
+        // Act
+        sut.hideProcessedGuestImages(event, guest);
+
+        // Assert
+        assertThat(sut.findAllById(List.of(processed, processing, otherGuest, otherEvent)))
+                .filteredOn(Image::isHidden).extracting(Image::getId).containsExactly(processed);
+    }
+
     /** Same instant: the larger id comes first, as Postgres orders uuids. */
     private static List<UUID> newestFirst(UUID... sameInstant) {
         return Stream.of(sameInstant).sorted(Comparator.comparing(UUID::toString).reversed()).toList();
