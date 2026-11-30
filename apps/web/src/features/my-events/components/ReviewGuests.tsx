@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { displayGuestName } from '../../../shared/guestName'
 import { useEventGuests } from '../hooks/useEventGuests'
 import { useSetGuestBanned } from '../hooks/useSetGuestBanned'
+import { useHideGuestImages } from '../hooks/useHideGuestImages'
 import { ReviewPhotos } from './ReviewPhotos'
 
 type Props = { eventId: string, isOrganizer: boolean }
@@ -9,10 +10,12 @@ type Props = { eventId: string, isOrganizer: boolean }
 // The review's By guest tab: one group per device, names and counts only (RF-ORG-12, RF-MOD-03).
 // A group loads its photos only once expanded, so opening the tab loads none.
 // Banning a device stops its uploads to this event only (RF-ORG-25, RF-MOD-08).
+// Hide all hides a device's processed photos in one go (RF-ORG-19, RF-MOD-09).
 export function ReviewGuests({ eventId, isOrganizer }: Props) {
     const guests = useEventGuests(eventId)
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
     const setBanned = useSetGuestBanned(eventId)
+    const hideAll = useHideGuestImages(eventId)
 
     function ban(guestId: string, name: string) {
         if (window.confirm(`¿Banear a ${name}? Ya no podrá subir fotos a este evento; sus fotos se mantienen.`)) {
@@ -36,6 +39,7 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
             {guests.isError && <p role="alert">No se pudieron cargar los invitados. Intenta de nuevo.</p>}
             {guests.data?.length === 0 && <p>Este evento aún no tiene fotos.</p>}
             {setBanned.isError && <p role="alert">No se pudo cambiar el baneo. Intenta de nuevo.</p>}
+            {hideAll.isError && <p role="alert">No se pudieron ocultar las fotos. Intenta de nuevo.</p>}
 
             <ul className="flex flex-col gap-2">
                 {guests.data?.map((guest) => {
@@ -63,6 +67,14 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
                                 <ReviewPhotos eventId={eventId} isOrganizer={isOrganizer} label={`Fotos de ${name}`}
                                               emptyText="Este invitado ya no tiene fotos."
                                               guestId={guest.guestId} />
+                            )}
+                            {isExpanded && guest.photoCount > 0 && (
+                                <button type="button" disabled={hideAll.isPending}
+                                        aria-label={`Ocultar todas las fotos de ${name}`}
+                                        onClick={() => hideAll.mutate(guest.guestId)}
+                                        className="self-end rounded border px-3 py-1 text-sm">
+                                    Ocultar todas
+                                </button>
                             )}
                         </li>
                     )

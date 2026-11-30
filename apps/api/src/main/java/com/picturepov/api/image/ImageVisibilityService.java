@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/** Hiding a photo from the gallery and showing it again (RF-ORG-16, RF-ORG-17, RF-MOD-06). Quota is untouched (RN-03). */
+/** Hiding photos from the gallery and showing them again (RF-ORG-16, RF-ORG-17, RF-ORG-19, RF-MOD-06, RF-MOD-09). Quota is untouched (RN-03). */
 @Service
 class ImageVisibilityService {
 
@@ -28,5 +28,12 @@ class ImageVisibilityService {
         Image image = imageRepository.findByIdAndEventId(imageId, eventId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.IMAGE_NOT_FOUND, "Image not found"));
         image.setHidden(hidden);
+    }
+
+    /** Hides all of one device's processed photos, in one statement; organizer and moderator alike; 404 without an Accepted invitation. */
+    @Transactional
+    void hideGuestImages(UUID eventId, UUID guestId, UUID userId) {
+        eventAccess.getUserRoleInEvent(eventId, userId);
+        imageRepository.hideProcessedGuestImages(eventId, guestId);
     }
 }

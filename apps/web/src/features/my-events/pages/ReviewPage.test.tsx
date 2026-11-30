@@ -13,6 +13,7 @@ import { setImageHidden } from '../api/setImageHidden'
 import { deleteImage } from '../api/deleteImage'
 import { getImageViewUrl } from '../api/getImageViewUrl'
 import { setGuestBanned } from '../api/setGuestBanned'
+import { hideGuestImages } from '../api/hideGuestImages'
 import type { EventGuest, MyEvent, ReviewImage } from '../types'
 
 vi.mock('../hooks/useMyEvent')
@@ -23,6 +24,7 @@ vi.mock('../api/setImageHidden')
 vi.mock('../api/deleteImage')
 vi.mock('../api/getImageViewUrl')
 vi.mock('../api/setGuestBanned')
+vi.mock('../api/hideGuestImages')
 vi.mock('react-oidc-context')
 
 const fetchNextPage = vi.fn()
@@ -587,6 +589,42 @@ test('the viewer opened from a group shows that guest\'s name', () => {
     fireEvent.click(within(screen.getByRole('list', { name: 'Fotos de Ana' })).getByRole('button', { name: 'Ver foto 1' }))
 
     expect(within(screen.getByRole('dialog')).getByText('Ana')).toBeTruthy()
+})
+
+test('a moderator hides all of a device\'s photos in one go, and the review refreshes', async () => {
+    givenGuests([ana])
+    givenGuestPhotos({ g1: [photo('p1'), photo('p2')] })
+    vi.mocked(hideGuestImages).mockResolvedValue()
+    const queryClient = renderPage('/my-events/1/review?view=guests')
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar todas las fotos de Ana' }))
+
+    await waitFor(() => expect(hideGuestImages).toHaveBeenCalledExactlyOnceWith('token', '1', 'g1'))
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['my-events', 'u1', '1', 'review'] }))
+})
+
+test('a group with no photos left offers no hide all', () => {
+    givenGuests([{ ...ana, photoCount: 0 }])
+    givenGuestPhotos({ g1: [] })
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 0 fotos' }))
+
+    expect(screen.queryByRole('button', { name: 'Ocultar todas las fotos de Ana' })).toBeNull()
+})
+
+test('says hiding all failed so I can try again', async () => {
+    givenGuests([ana])
+    givenGuestPhotos({ g1: [photo('p1'), photo('p2')] })
+    vi.mocked(hideGuestImages).mockRejectedValue(new Error('HTTP_500'))
+    renderPage('/my-events/1/review?view=guests')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana · 2 fotos' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar todas las fotos de Ana' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe('No se pudieron ocultar las fotos. Intenta de nuevo.')
 })
 
 test('I ban a device after confirming, and the guests refresh', async () => {

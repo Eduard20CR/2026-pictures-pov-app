@@ -25,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ImageVisibilityControllerTest {
 
     static final String PATH = "/me/events/{id}/images/{imageId}";
+    static final String GUEST_PATH = "/me/events/{id}/guests/{guestId}/images";
 
     @Autowired MockMvc mockMvc;
     @MockitoBean ImageVisibilityService imageVisibilityService;
@@ -63,6 +64,42 @@ class ImageVisibilityControllerTest {
 
         // Assert
         result.andExpect(status().isUnauthorized());
+        verifyNoInteractions(imageVisibilityService);
+    }
+
+    @Test
+    void hidingAllOfADevicesPhotosAnswers204() throws Exception {
+        // Arrange
+        UUID guestId = UUID.randomUUID();
+
+        // Act
+        ResultActions result = mockMvc.perform(patch(GUEST_PATH, eventId, guestId).with(signedIn())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"hidden\":true}"));
+
+        // Assert
+        result.andExpect(status().isNoContent());
+        verify(imageVisibilityService).hideGuestImages(eventId, guestId, userId);
+    }
+
+    @Test
+    void showingAllOfADevicesPhotosAnswers400() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(patch(GUEST_PATH, eventId, UUID.randomUUID()).with(signedIn())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"hidden\":false}"));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(imageVisibilityService);
+    }
+
+    @Test
+    void hidingAllWithoutHiddenAnswers400() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(patch(GUEST_PATH, eventId, UUID.randomUUID()).with(signedIn())
+                .contentType(MediaType.APPLICATION_JSON).content("{}"));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
         verifyNoInteractions(imageVisibilityService);
     }
 

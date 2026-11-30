@@ -180,6 +180,22 @@ export interface paths {
         patch: operations["updateGuest"];
         trace?: never;
     };
+    "/me/events/{id}/guests/{guestId}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["hideGuestImages"];
+        trace?: never;
+    };
     "/admin/events/{eventId}": {
         parameters: {
             query?: never;
@@ -580,6 +596,10 @@ export interface components {
         UpdateGuestRequest: {
             /** @description true bans the device from uploading to this event; false lifts the ban */
             banned: boolean;
+        };
+        HideGuestImagesRequest: {
+            /** @description Must be true: hides the device's processed photos from the gallery */
+            hidden: boolean;
         };
         EditEventRequest: {
             /** @example Boda Ana y Luis */
@@ -1773,6 +1793,67 @@ export interface operations {
                 content?: never;
             };
             /** @description banned missing */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    hideGuestImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                guestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideGuestImagesRequest"];
+            };
+        };
+        responses: {
+            /** @description The device's processed photos are hidden from the gallery; they stay in the review and in downloads. Photos still processing are left alone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description hidden missing or not true */
             400: {
                 headers: {
                     [name: string]: unknown;
