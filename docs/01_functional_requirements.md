@@ -35,7 +35,7 @@
 | 1.10 | 2026-11-29 | Added RF-ORG-25, RF-MOD-08 and RN-11: ban a device from uploading to an event. |
 | 1.11 | 2026-11-30 | RN-06: states Open, Closed and Deleted; Deleted replaces Archived and is a state ([ADR 0024](adr/0024-deleted-event-state.md)); only the administrator opens, closes and deletes events; no upload window. Retired RF-ORG-04. Added RF-ADM-14 and RF-ADM-15. Updated RF-ADM-07, RF-SIS-05 and RN-10. |
 | 1.12 | 2026-11-30 | RF-ADM-03 lists the editable event data: name, event date, per-device photo limit and expected guests. |
-| 1.13 | 2026-11-30 | Added RF-MOD-09: the moderator hides all photos from a device in a single action; deleting them stays organizer-only (RF-ORG-19). |
+| 1.13 | 2026-11-30 | RF-ORG-19 hides all photos from a device; deleting them is one by one (RF-ORG-18). Added RF-MOD-09: the moderator does the same. |
 
 ---
 
@@ -201,7 +201,7 @@ The **gallery** shows an event's visible photos; the **review** shows all of the
 | RF-ORG-16 | The system must allow the organizer to **hide** a photo from the gallery. | M |
 | RF-ORG-17 | The system must allow the organizer to **show again** a hidden photo. | M |
 | RF-ORG-18 | The system must allow the organizer to **delete** a photo. | M |
-| RF-ORG-19 | The system must allow the organizer to **hide or delete all photos from a device** in a single action. | S |
+| RF-ORG-19 | The system must allow the organizer to **hide all photos from a device** in a single action. | S |
 | RF-ORG-25 | The system must allow the organizer to **ban a device** from uploading to the event and **lift the ban** (RN-11). | S |
 | RF-ORG-20 | The system must allow the organizer to choose between **post-moderation**, in which photos enter the gallery when uploaded, and **pre-moderation**, in which they start hidden until shown. | C |
 
@@ -228,7 +228,7 @@ A moderator can do only what this section lists, and only on events where they h
 | RF-MOD-06 | The system must allow the moderator to **hide** a photo and **show again** a hidden photo (as in RF-ORG-16 and RF-ORG-17). | M |
 | RF-MOD-07 | *Retired.* | — |
 | RF-MOD-08 | The system must allow the moderator to **ban a device** and **lift the ban** (as in RF-ORG-25). | S |
-| RF-MOD-09 | The system must allow the moderator to **hide all photos from a device** in a single action (as in RF-ORG-19, without deleting). | S |
+| RF-MOD-09 | The system must allow the moderator to **hide all photos from a device** in a single action (as in RF-ORG-19). | S |
 
 ---
 
