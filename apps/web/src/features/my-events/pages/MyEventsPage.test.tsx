@@ -49,8 +49,8 @@ afterEach(cleanup)
 
 test('shows each event with its name, date, status and my role in Spanish', () => {
     givenEvents([
-        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER' },
-        { id: '2', publicCode: 'b', name: 'Navidad', eventDate: '2026-11-01', status: 'CLOSED', role: 'MODERATOR' },
+        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null },
+        { id: '2', publicCode: 'b', name: 'Navidad', eventDate: '2026-11-01', status: 'CLOSED', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null },
     ])
 
     renderPage()
@@ -73,7 +73,7 @@ test('says so when I have no events', () => {
 
 test('each event links to its page', () => {
     givenEvents([
-        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER' },
+        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null },
     ])
 
     renderPage()
@@ -85,8 +85,8 @@ test('I copy the public link of an event from its row', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     givenEvents([
-        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER' },
-        { id: '2', publicCode: 'b', name: 'Navidad', eventDate: '2026-11-01', status: 'CLOSED', role: 'MODERATOR' },
+        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null },
+        { id: '2', publicCode: 'b', name: 'Navidad', eventDate: '2026-11-01', status: 'CLOSED', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null },
     ])
 
     renderPage()
@@ -99,7 +99,7 @@ test('I copy the public link of an event from its row', async () => {
 
 test('shows my pending invitations with event name and role, above my events', () => {
     givenEvents([
-        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER' },
+        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null },
     ])
     givenPendingInvitations([{ id: '9', eventId: '2', eventName: 'Navidad', role: 'MODERATOR' }])
 

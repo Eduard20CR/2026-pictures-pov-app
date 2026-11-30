@@ -1,5 +1,6 @@
 package com.picturepov.api.event;
 
+import com.picturepov.api.common.error.ConflictException;
 import com.picturepov.api.common.error.ErrorCode;
 import com.picturepov.api.common.error.NotFoundException;
 import com.picturepov.api.configuration.WebLayerTestConfiguration;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -42,7 +44,7 @@ class AdminEventControllerTest {
     @MockitoBean AdminEventService adminEventService;
 
     AdminEventResponse event = new AdminEventResponse(UUID.randomUUID(), "bodaAnaYLuis0000000000", "Boda Ana y Luis",
-            LocalDate.of(2099, 12, 20), EventStatus.OPEN, "ana@example.com");
+            LocalDate.of(2099, 12, 20), EventStatus.OPEN, "ana@example.com", 10, null);
 
     @Test
     void creatingAnEventAnswers201WithTheEvent() throws Exception {
@@ -160,7 +162,7 @@ class AdminEventControllerTest {
     void closingAnEventAnswers200WithTheEvent() throws Exception {
         // Arrange
         AdminEventResponse closed = new AdminEventResponse(event.id(), event.publicCode(), event.name(),
-                event.eventDate(), EventStatus.CLOSED, event.organizerEmail());
+                event.eventDate(), EventStatus.CLOSED, event.organizerEmail(), 10, null);
         when(adminEventService.changeStatus(event.id(), ChangeableEventStatus.CLOSED)).thenReturn(closed);
 
         // Act
@@ -208,6 +210,120 @@ class AdminEventControllerTest {
     }
 
     @Test
+    void editingAnEventAnswers200WithTheEvent() throws Exception {
+        // Arrange
+        AdminEventResponse edited = new AdminEventResponse(event.id(), event.publicCode(), "Boda civil",
+                LocalDate.of(2020, 1, 31), EventStatus.OPEN, event.organizerEmail(), 25, null);
+        when(adminEventService.editEvent(event.id(), new EditEventRequest("Boda civil", LocalDate.of(2020, 1, 31), 25, null)))
+                .thenReturn(edited);
+
+        // Act
+        ResultActions result = mockMvc.perform(editEvent("""
+                { "name": "Boda civil", "eventDate": "2020-01-31", "imagesPerUser": 25, "expectedGuests": null }
+                """).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Boda civil"))
+                .andExpect(jsonPath("$.imagesPerUser").value(25));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{ \"name\": \" \", \"eventDate\": \"2099-12-20\", \"imagesPerUser\": 10 }",
+            "{ \"name\": \"Boda\", \"eventDate\": \"2099-02-30\", \"imagesPerUser\": 10 }",
+            "{ \"name\": \"Boda\", \"eventDate\": \"2099-12-20\", \"imagesPerUser\": 0 }",
+            "{ \"name\": \"Boda\", \"eventDate\": \"2099-12-20\", \"imagesPerUser\": 101 }",
+            "{ \"name\": \"Boda\", \"eventDate\": \"2099-12-20\", \"imagesPerUser\": 10, \"expectedGuests\": 0 }",
+            "{ \"name\": \"Boda\", \"eventDate\": \"2099-12-20\" }"})
+    void invalidEventDataAnswers400AndChangesNothing(String body) throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(editEvent(body).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
+    void editingAMissingEventAnswers404() throws Exception {
+        // Arrange
+        when(adminEventService.editEvent(any(), any()))
+                .thenThrow(new NotFoundException(ErrorCode.EVENT_NOT_FOUND, "Event not found"));
+
+        // Act
+        ResultActions result = mockMvc.perform(editEvent("""
+                { "name": "Boda", "eventDate": "2099-12-20", "imagesPerUser": 10 }
+                """).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("EVENT_NOT_FOUND"));
+    }
+
+    @Test
+    void nonAdminCannotEditAnEvent() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(editEvent("""
+                { "name": "Boda", "eventDate": "2099-12-20", "imagesPerUser": 10 }
+                """).with(jwt()));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
+    void reassigningAnEventAnswers200WithTheNewOrganizer() throws Exception {
+        // Arrange
+        AdminEventResponse reassigned = new AdminEventResponse(event.id(), event.publicCode(), event.name(),
+                event.eventDate(), EventStatus.OPEN, "luis@example.com", 10, null);
+        when(adminEventService.reassignEvent(event.id(), "luis@example.com")).thenReturn(reassigned);
+
+        // Act
+        ResultActions result = mockMvc.perform(reassign("{ \"organizerEmail\": \"luis@example.com\" }").with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.organizerEmail").value("luis@example.com"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{ \"organizerEmail\": \"not-an-email\" }", "{}"})
+    void invalidOrganizerEmailAnswers400(String body) throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(reassign(body).with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
+    void reassigningToAModeratorAnswers409() throws Exception {
+        // Arrange
+        when(adminEventService.reassignEvent(event.id(), "mod@example.com"))
+                .thenThrow(new ConflictException(ErrorCode.INVITATION_ALREADY_EXISTS, "The email already has an invitation"));
+
+        // Act
+        ResultActions result = mockMvc.perform(reassign("{ \"organizerEmail\": \"mod@example.com\" }").with(asAdmin()));
+
+        // Assert
+        result.andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVITATION_ALREADY_EXISTS"));
+    }
+
+    @Test
+    void nonAdminCannotReassignAnEvent() throws Exception {
+        // Act
+        ResultActions result = mockMvc.perform(reassign("{ \"organizerEmail\": \"luis@example.com\" }").with(jwt()));
+
+        // Assert
+        result.andExpect(status().isForbidden());
+        verifyNoInteractions(adminEventService);
+    }
+
+    @Test
     void signedInUserWhoIsNotAnAdminGets403() throws Exception {
         // Act
         ResultActions result = mockMvc.perform(post("/admin/events").with(jwt())
@@ -235,5 +351,13 @@ class AdminEventControllerTest {
 
     private MockHttpServletRequestBuilder changeStatus(String body) {
         return put("/admin/events/{id}/status", event.id()).contentType(MediaType.APPLICATION_JSON).content(body);
+    }
+
+    private MockHttpServletRequestBuilder editEvent(String body) {
+        return patch("/admin/events/{id}", event.id()).contentType(MediaType.APPLICATION_JSON).content(body);
+    }
+
+    private MockHttpServletRequestBuilder reassign(String body) {
+        return put("/admin/events/{id}/owner", event.id()).contentType(MediaType.APPLICATION_JSON).content(body);
     }
 }

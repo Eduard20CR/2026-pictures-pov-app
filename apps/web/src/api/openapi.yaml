@@ -145,6 +145,69 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /admin/events/{eventId}/owner:
+    put:
+      tags:
+      - admin-event-controller
+      operationId: reassignEvent
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReassignEventRequest"
+        required: true
+      responses:
+        "200":
+          description: "The event with its new organizer email, whose OWNER invitation\
+            \ is Pending; the current email changes nothing"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminEventResponse"
+        "400":
+          description: Invalid or missing email
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "409":
+          description: The email holds a MODERATOR invitation to the event; remove
+            it first
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/zip-export:
     get:
       tags:
@@ -803,6 +866,144 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /admin/events/{eventId}:
+    get:
+      tags:
+      - admin-event-controller
+      operationId: getEvent
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: The event's data with its organizer email; never its photos
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminEventResponse"
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+    delete:
+      tags:
+      - admin-event-controller
+      operationId: deleteEvent
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: Event is Deleted for good (RN-06); its files are purged after
+            P-04
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was already deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+    patch:
+      tags:
+      - admin-event-controller
+      operationId: editEvent
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditEventRequest"
+        required: true
+      responses:
+        "200":
+          description: "The event with its new data; send every editable field, a\
+            \ null expectedGuests clears it"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminEventResponse"
+        "400":
+          description: "Empty name, invalid date, limit outside 1-100 or expected\
+            \ guests below 1"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "401":
+          description: Not signed in
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "403":
+          description: Not an administrator
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: Event does not exist or was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /me:
     get:
       tags:
@@ -1194,88 +1395,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
-  /admin/events/{eventId}:
-    get:
-      tags:
-      - admin-event-controller
-      operationId: getEvent
-      parameters:
-      - name: eventId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "200":
-          description: The event's data with its organizer email; never its photos
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/AdminEventResponse"
-        "401":
-          description: Not signed in
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "403":
-          description: Not an administrator
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "404":
-          description: Event does not exist or was deleted
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "500":
-          description: Unexpected error
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-    delete:
-      tags:
-      - admin-event-controller
-      operationId: deleteEvent
-      parameters:
-      - name: eventId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "204":
-          description: Event is Deleted for good (RN-06); its files are purged after
-            P-04
-        "401":
-          description: Not signed in
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "403":
-          description: Not an administrator
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "404":
-          description: Event does not exist or was already deleted
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-        "500":
-          description: Unexpected error
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
   /me/events/{id}/invitations/{invitationId}:
     delete:
       tags:
@@ -1440,12 +1559,35 @@ components:
         organizerEmail:
           type: string
           description: Email of the OWNER invitation; null when the event has none
+        imagesPerUser:
+          type: integer
+          format: int32
+          description: Per-device photo limit (RN-01)
+        expectedGuests:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Informative only; null when not set
       required:
       - eventDate
+      - expectedGuests
       - id
+      - imagesPerUser
       - name
       - publicCode
       - status
+    ReassignEventRequest:
+      type: object
+      properties:
+        organizerEmail:
+          type: string
+          format: email
+          example: luis@example.com
+          maxLength: 320
+          minLength: 0
+      required:
+      - organizerEmail
     ZipExportResponse:
       type: object
       properties:
@@ -1615,9 +1757,21 @@ components:
           enum:
           - OWNER
           - MODERATOR
+        imagesPerUser:
+          type: integer
+          format: int32
+          description: Per-device photo limit (RN-01)
+        expectedGuests:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Informative only; null when not set
       required:
       - eventDate
+      - expectedGuests
       - id
+      - imagesPerUser
       - name
       - publicCode
       - role
@@ -1639,6 +1793,37 @@ components:
             the ban
       required:
       - banned
+    EditEventRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Boda Ana y Luis
+          maxLength: 100
+          minLength: 0
+        eventDate:
+          type: string
+          format: date
+          description: "Any date, past or future"
+          example: 2026-12-20
+        imagesPerUser:
+          type: integer
+          format: int32
+          example: 10
+          maximum: 100
+          minimum: 1
+        expectedGuests:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Informative only; null clears it
+          example: 120
+          minimum: 1
+      required:
+      - eventDate
+      - imagesPerUser
+      - name
     CurrentUserResponse:
       type: object
       properties:

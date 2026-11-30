@@ -5,7 +5,7 @@ public final class InvitationFixtures {
 
     private InvitationFixtures() {}
 
-    /** For createOwnerInvitation, which checks no access. */
+    /** For createOwnerInvitation and replaceOwnerInvitation, which check no access. */
     public static InvitationService invitationService(InvitationRepository invitationRepository) {
         return new InvitationService(invitationRepository, null);
     }

@@ -63,6 +63,22 @@ class InvitationRepositoryTest {
     }
 
     @Test
+    void replacingTheOwnerFitsTheOneOwnerPerEventIndex() {
+        // Arrange: ux_invitations_one_owner allows one OWNER row per event, so the old one must go first
+        UUID event = data.event();
+        sut.saveAndFlush(Invitation.createOwner(event, "ana@example.com"));
+        InvitationService invitations = InvitationFixtures.invitationService(sut);
+
+        // Act
+        Throwable thrown = catchThrowable(() -> invitations.replaceOwnerInvitation(event, "luis@example.com"));
+
+        // Assert
+        assertThat(thrown).isNull();
+        assertThat(sut.findByEventIdAndRoleOrderByCreatedAt(event, InvitationRole.OWNER))
+                .extracting(Invitation::getEmail).containsExactly("luis@example.com");
+    }
+
+    @Test
     void anInvitationExistsOnlyForItsOwnEvent() {
         // Arrange
         UUID event = data.event();

@@ -15,7 +15,7 @@ interface EventRepository extends JpaRepository<Event, UUID> {
 
     @Query("""
         SELECT new com.picturepov.api.event.AdminEventResponse(
-            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email)
+            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email, e.imagesPerUser, e.expectedGuests)
         FROM Event e
         LEFT JOIN Invitation i
         ON i.eventId = e.id
@@ -25,7 +25,7 @@ interface EventRepository extends JpaRepository<Event, UUID> {
 
     @Query("""
         SELECT new com.picturepov.api.event.AdminEventResponse(
-            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email)
+            e.id, e.publicCode, e.name, e.eventDate, e.status, i.email, e.imagesPerUser, e.expectedGuests)
         FROM Event e
         LEFT JOIN Invitation i
         ON i.eventId = e.id
@@ -51,7 +51,7 @@ interface EventRepository extends JpaRepository<Event, UUID> {
     /** Same rule as {@link #findAcceptedInvitationRole}, for every event of the user. */
     @Query("""
         SELECT new com.picturepov.api.event.MyEventResponse(
-            e.id, e.publicCode, e.name, e.eventDate, e.status, i.role)
+            e.id, e.publicCode, e.name, e.eventDate, e.status, i.role, e.imagesPerUser, e.expectedGuests)
         FROM Invitation i
         JOIN Event e ON e.id = i.eventId
         WHERE i.userId = :userId

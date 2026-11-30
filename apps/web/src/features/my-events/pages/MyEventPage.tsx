@@ -32,6 +32,10 @@ export default function MyEventPage() {
                         <dd>{STATUS_LABELS[event.data.status]}</dd>
                         <dt className="font-semibold">Mi rol</dt>
                         <dd>{ROLE_LABELS[event.data.role]}</dd>
+                        <dt className="font-semibold">Fotos por dispositivo</dt>
+                        <dd>{event.data.imagesPerUser}</dd>
+                        <dt className="font-semibold">Invitados esperados</dt>
+                        <dd>{event.data.expectedGuests ?? 'Sin definir'}</dd>
                     </dl>
                     <div className="flex flex-wrap items-center gap-2">
                         <Link to={`/my-events/${event.data.id}/review`} className="rounded border px-3 py-1 text-sm">

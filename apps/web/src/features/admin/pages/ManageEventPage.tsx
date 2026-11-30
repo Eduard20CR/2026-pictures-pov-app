@@ -1,12 +1,18 @@
 import { useState } from 'react'
+import type { SubmitEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAdminEvent } from '../hooks/useAdminEvent'
 import { useDeleteEvent } from '../hooks/useDeleteEvent'
 import { useChangeEventStatus } from '../hooks/useChangeEventStatus'
+import { useEditEvent } from '../hooks/useEditEvent'
+import { useReassignEvent } from '../hooks/useReassignEvent'
+import { ApiError } from '../../../api/ApiError'
+import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
+import { IMAGES_PER_USER_MAX } from '../../../shared/imagesPerUser'
 import { STATUS_LABELS } from '../labels'
 import type { AdminEvent } from '../types'
 
-// Admin page of one event: its data and the actions on it (RF-ADM-04, RF-ADM-14). Never its photos.
+// Admin page of one event: its data and the actions on it (RF-ADM-03, RF-ADM-04, RF-ADM-14). Never its photos.
 export default function ManageEventPage() {
     const { eventId = '' } = useParams()
     const event = useAdminEvent(eventId)
@@ -31,11 +37,104 @@ export default function ManageEventPage() {
                         <dt className="font-semibold">Organizador</dt>
                         <dd>{event.data.organizerEmail ?? 'Sin organizador'}</dd>
                     </dl>
+                    <EditEvent event={event.data} />
+                    <ReassignEvent eventId={event.data.id} />
                     <ChangeStatus eventId={event.data.id} status={event.data.status} />
                     <DeleteEvent eventId={event.data.id} name={event.data.name} />
                 </>
             )}
         </main>
+    )
+}
+
+// Sends every editable field; an empty expected guests clears it.
+function EditEvent({ event }: { event: AdminEvent }) {
+    const editEvent = useEditEvent()
+    const fieldErrors = editEvent.error instanceof ApiError ? editEvent.error.fieldErrors : {}
+    const hasFieldErrors = Object.keys(fieldErrors).length > 0
+
+    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+        e.preventDefault()
+        const form = new FormData(e.currentTarget)
+        const expectedGuests = String(form.get('expectedGuests')).trim()
+        editEvent.mutate({
+            eventId: event.id,
+            body: {
+                name: String(form.get('name')),
+                eventDate: String(form.get('eventDate')),
+                imagesPerUser: Number(form.get('imagesPerUser')),
+                expectedGuests: expectedGuests === '' ? null : Number(expectedGuests),
+            },
+        })
+    }
+
+    return (
+        <section className="flex flex-col gap-3 rounded border p-4">
+            <h2 className="text-lg font-semibold">Editar datos</h2>
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+                <label className="flex flex-col gap-1">
+                    Nombre
+                    <input name="name" defaultValue={event.name} required maxLength={EVENT_NAME_MAX_LENGTH} className="rounded border px-3 py-2" />
+                    {fieldErrors.name && <span role="alert" className="text-sm text-red-600">{fieldErrors.name}</span>}
+                </label>
+                <label className="flex flex-col gap-1">
+                    Fecha
+                    <input name="eventDate" type="date" defaultValue={event.eventDate} required className="rounded border px-3 py-2" />
+                    {fieldErrors.eventDate && <span role="alert" className="text-sm text-red-600">{fieldErrors.eventDate}</span>}
+                </label>
+                <label className="flex flex-col gap-1">
+                    Fotos por dispositivo
+                    <input name="imagesPerUser" type="number" min={1} max={IMAGES_PER_USER_MAX} defaultValue={event.imagesPerUser} required className="rounded border px-3 py-2" />
+                    {fieldErrors.imagesPerUser && <span role="alert" className="text-sm text-red-600">{fieldErrors.imagesPerUser}</span>}
+                </label>
+                <label className="flex flex-col gap-1">
+                    Invitados esperados
+                    <input name="expectedGuests" type="number" min={1} defaultValue={event.expectedGuests ?? ''} className="rounded border px-3 py-2" />
+                    {fieldErrors.expectedGuests && <span role="alert" className="text-sm text-red-600">{fieldErrors.expectedGuests}</span>}
+                </label>
+                {editEvent.isError && !hasFieldErrors && <p role="alert">No se pudieron guardar los cambios. Intenta de nuevo.</p>}
+                {editEvent.isSuccess && <p role="status">Cambios guardados.</p>}
+                <button type="submit" disabled={editEvent.isPending} className="self-start rounded border px-4 py-2 disabled:opacity-50">
+                    Guardar cambios
+                </button>
+            </form>
+        </section>
+    )
+}
+
+const REASSIGN_ERRORS: Record<string, string> = {
+    INVITATION_ALREADY_EXISTS: 'Ese correo ya es moderador del evento. Quítalo como moderador antes de reasignar.',
+    VALIDATION_FAILED: 'Escribe un correo válido.',
+}
+
+// The previous organizer loses access at once; the new email must accept its invitation (RF-AUT-05).
+function ReassignEvent({ eventId }: { eventId: string }) {
+    const reassignEvent = useReassignEvent()
+    const errorMessage = (reassignEvent.error instanceof ApiError && REASSIGN_ERRORS[reassignEvent.error.code])
+        || 'No se pudo reasignar el evento. Intenta de nuevo.'
+
+    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+        e.preventDefault()
+        const form = new FormData(e.currentTarget)
+        reassignEvent.mutate({ eventId, organizerEmail: String(form.get('organizerEmail')).trim() })
+    }
+
+    return (
+        <section className="flex flex-col gap-3 rounded border p-4">
+            <h2 className="text-lg font-semibold">Reasignar evento</h2>
+            <p className="text-sm">El organizador actual pierde el acceso. El nuevo debe aceptar la invitación para ver el evento.</p>
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+                <label className="flex flex-col gap-1">
+                    Nuevo correo del organizador
+                    <input name="organizerEmail" type="email" required maxLength={320} className="rounded border px-3 py-2" />
+                </label>
+                {reassignEvent.isError && <p role="alert">{errorMessage}</p>}
+                {reassignEvent.isSuccess && <p role="status">Evento reasignado. Invitación pendiente.</p>}
+                <button type="submit" disabled={reassignEvent.isPending} className="self-start rounded border px-4 py-2 disabled:opacity-50">
+                    Reasignar
+                </button>
+            </form>
+        </section>
     )
 }
 

@@ -45,6 +45,7 @@ public class Event {
     protected Event() {}
 
     public static final int NAME_MAX_LENGTH = 100;
+    public static final int IMAGES_PER_USER_MAX = 100;
 
     private static final String DEFAULT_COLOR = "#000000";
     private static final int DEFAULT_IMAGES_PER_USER = 10;
@@ -64,6 +65,14 @@ public class Event {
 
     void rename(String name) {
         this.name = name.trim();
+    }
+
+    /** RF-ADM-03. A lower limit keeps the photos already uploaded; the device just has none left (RN-01, RN-03). */
+    void edit(String name, LocalDate eventDate, int imagesPerUser, Integer expectedGuests) {
+        rename(name);
+        this.eventDate = eventDate;
+        this.imagesPerUser = imagesPerUser;
+        this.expectedGuests = expectedGuests;
     }
 
     /** Idempotent: setting the current state changes nothing. */

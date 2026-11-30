@@ -27,7 +27,7 @@ vi.mock('react-oidc-context')
 
 const fetchNextPage = vi.fn()
 
-const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'MODERATOR' }
+const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null }
 
 function photo(id: string, overrides: Partial<ReviewImage> = {}): ReviewImage {
     return { id, thumbnailUrl: `https://s3.example/thumbs/${id}.webp?sig`, hidden: false, createdAt: '2026-12-12T18:00:00Z', ...overrides }
@@ -162,7 +162,7 @@ test('says the event was not found when I cannot reach it', () => {
 })
 
 test('the organizer downloads a photo\'s original, hidden ones too', async () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1', { hidden: true })]])
     vi.mocked(getImageDownloadUrl).mockResolvedValue('https://s3.example/originals/p1?sig')
 
@@ -182,7 +182,7 @@ test('a moderator is not offered the download', () => {
 })
 
 test('says the download failed so I can try again', async () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1')]])
     vi.mocked(getImageDownloadUrl).mockRejectedValue(new Error('HTTP_500'))
 
@@ -194,7 +194,7 @@ test('says the download failed so I can try again', async () => {
 })
 
 test('a photo still processing cannot be downloaded yet', () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1', { thumbnailUrl: null })]])
 
     renderPage()
@@ -213,7 +213,7 @@ test('I hide a visible photo, as moderator or organizer', async () => {
 })
 
 test('I show a hidden photo again', async () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1', { hidden: true })]])
     vi.mocked(setImageHidden).mockResolvedValue()
 
@@ -234,7 +234,7 @@ test('says hiding or showing failed so I can try again', async () => {
 })
 
 test('the organizer deletes a photo after confirming', async () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1')]])
     const confirm = vi.fn().mockReturnValue(true)
     vi.stubGlobal('confirm', confirm)
@@ -248,7 +248,7 @@ test('the organizer deletes a photo after confirming', async () => {
 })
 
 test('nothing is deleted when the organizer does not confirm', () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1')]])
     vi.stubGlobal('confirm', vi.fn().mockReturnValue(false))
 
@@ -267,7 +267,7 @@ test('a moderator is not offered the delete', () => {
 })
 
 test('a photo still processing cannot be deleted yet', () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1', { thumbnailUrl: null })]])
 
     renderPage()
@@ -276,7 +276,7 @@ test('a photo still processing cannot be deleted yet', () => {
 })
 
 test('says the delete failed so I can try again', async () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1')]])
     vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
     vi.mocked(deleteImage).mockRejectedValue(new Error('HTTP_500'))
@@ -288,7 +288,7 @@ test('says the delete failed so I can try again', async () => {
 })
 
 test('opening a photo requests its original only then and shows it full size, as moderator too', async () => {
-    givenEvent({ ...myEvent, role: 'MODERATOR' })
+    givenEvent({ ...myEvent, role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null })
     givenPhotos([[photo('p1'), photo('p2')]])
     vi.mocked(getImageViewUrl).mockResolvedValue('https://s3.example/originals/p1?sig')
 
@@ -533,7 +533,7 @@ test('in a group a moderator hides a photo and is not offered download or delete
 })
 
 test('the organizer deletes a photo from a group, and the guests\' counts refresh', async () => {
-    givenEvent({ ...myEvent, role: 'OWNER' })
+    givenEvent({ ...myEvent, role: 'OWNER', imagesPerUser: 10, expectedGuests: null })
     givenGuests([ana])
     givenGuestPhotos({ g1: [photo('p1')] })
     vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))

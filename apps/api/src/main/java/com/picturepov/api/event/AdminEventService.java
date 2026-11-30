@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/** Events as the administrator manages them: create, list, view, open or close, and delete. */
+/** Events as the administrator manages them: create, list, view, edit, reassign, open or close, and delete. */
 @Service
 class AdminEventService {
 
@@ -51,6 +51,22 @@ class AdminEventService {
     @Transactional
     AdminEventResponse changeStatus(UUID eventId, ChangeableEventStatus status) {
         eventRepository.findById(eventId).orElseThrow(AdminEventService::eventNotFound).changeStatus(status);
+        return getEvent(eventId);
+    }
+
+    /** RF-ADM-03: any state but Deleted, which is filtered out and so a 404. */
+    @Transactional
+    AdminEventResponse editEvent(UUID eventId, EditEventRequest request) {
+        eventRepository.findById(eventId).orElseThrow(AdminEventService::eventNotFound)
+                .edit(request.name(), request.eventDate(), request.imagesPerUser(), request.expectedGuests());
+        return getEvent(eventId);
+    }
+
+    /** RF-ADM-03: the new email gets a Pending OWNER invitation (RF-AUT-05); a Deleted event is a 404. */
+    @Transactional
+    AdminEventResponse reassignEvent(UUID eventId, String organizerEmail) {
+        eventRepository.findById(eventId).orElseThrow(AdminEventService::eventNotFound);
+        invitationService.replaceOwnerInvitation(eventId, organizerEmail);
         return getEvent(eventId);
     }
 

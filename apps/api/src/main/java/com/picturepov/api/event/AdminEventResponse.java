@@ -11,11 +11,14 @@ public record AdminEventResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate eventDate,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) EventStatus status,
-        @Schema(description = "Email of the OWNER invitation; null when the event has none") String organizerEmail
+        @Schema(description = "Email of the OWNER invitation; null when the event has none") String organizerEmail,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Per-device photo limit (RN-01)") int imagesPerUser,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"integer", "null"}, description = "Informative only; null when not set") Integer expectedGuests
 ) {
     static AdminEventResponse from(Event event, Invitation ownerInvitation) {
         return new AdminEventResponse(
                 event.getId(), event.getPublicCode(), event.getName(),
-                event.getEventDate(), event.getStatus(), ownerInvitation.getEmail());
+                event.getEventDate(), event.getStatus(), ownerInvitation.getEmail(),
+                event.getImagesPerUser(), event.getExpectedGuests());
     }
 }
