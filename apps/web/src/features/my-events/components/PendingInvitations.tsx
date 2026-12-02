@@ -3,6 +3,7 @@ import { usePendingInvitations } from '../hooks/usePendingInvitations'
 import { ROLE_LABELS } from '../labels'
 import { Button } from '../../../shared/ui/Button'
 import { List, ListItem } from '../../../shared/ui/Card'
+import { ErrorText } from '../../../shared/ui/ErrorText'
 
 // Invitations for my verified email; hidden when there are none.
 export default function PendingInvitations() {
@@ -31,7 +32,7 @@ export default function PendingInvitations() {
                     />
                 ))}
             </List>
-            {accept.isError && <p role="alert" className="text-sm text-red-700">No se pudo aceptar la invitación. Intenta de nuevo.</p>}
+            {accept.isError && <ErrorText>No se pudo aceptar la invitación. Intenta de nuevo.</ErrorText>}
         </section>
     )
 }

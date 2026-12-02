@@ -3,6 +3,7 @@ import { eventLink } from '../eventLink'
 import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
 import { Button } from '../../../shared/ui/Button'
 import { Icon } from '../../../shared/ui/Icon'
+import { ErrorText } from '../../../shared/ui/ErrorText'
 
 // Printable QR code of the event link, for organizers and moderators alike (RF-ORG-03, RF-MOD-05).
 export default function DownloadEventQrButtons({ publicCode, eventName }: { publicCode: string; eventName: string }) {
@@ -36,7 +37,7 @@ export default function DownloadEventQrButtons({ publicCode, eventName }: { publ
                 <Icon name="download" />
                 Descargar QR (PDF)
             </Button>
-            {failed && <p role="alert" className="text-sm text-red-700">No se pudo generar el código QR. Intenta de nuevo.</p>}
+            {failed && <ErrorText>No se pudo generar el código QR. Intenta de nuevo.</ErrorText>}
         </div>
     )
 }

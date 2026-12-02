@@ -3,14 +3,15 @@ import { useSearchParams } from 'react-router'
 import { Button } from '../../../shared/ui/Button'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { Icon } from '../../../shared/ui/Icon'
+import { Tabs } from '../../../shared/ui/Tabs'
 import { EventScreen } from '../components/EventScreen'
 import EventZipExport from '../components/EventZipExport'
 import { ReviewPhotos } from '../components/ReviewPhotos'
 import { ReviewGuests } from '../components/ReviewGuests'
 
 const TABS = [
-    { view: 'all', label: 'Todas' },
-    { view: 'guests', label: 'Por invitado' },
+    { value: 'all', label: 'Todas' },
+    { value: 'guests', label: 'Por invitado' },
 ] as const
 
 // Private page: RequireAuth guarantees there is a session here.
@@ -40,15 +41,8 @@ export default function ReviewPage() {
                     <>
                         {/* inert: while the dialog is open, nothing behind it takes focus or clicks. */}
                         <div inert={zipOpen} className="flex flex-col gap-4">
-                            <div role="tablist" aria-label="Vista" className="flex gap-1 self-start rounded-full bg-white p-1 shadow-card">
-                                {TABS.map((tab) => (
-                                    <button key={tab.view} type="button" role="tab" aria-selected={view === tab.view}
-                                            onClick={() => setSearchParams(tab.view === 'all' ? {} : { view: tab.view })}
-                                            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${view === tab.view ? 'bg-accent text-white' : 'text-muted'}`}>
-                                        {tab.label}
-                                    </button>
-                                ))}
-                            </div>
+                            <Tabs label="Vista" tabs={TABS} selected={view}
+                                  onSelect={(next) => setSearchParams(next === 'all' ? {} : { view: next })} />
 
                             {view === 'all'
                                 ? <ReviewPhotos eventId={event.id} isOrganizer={isOrganizer} label="Fotos"

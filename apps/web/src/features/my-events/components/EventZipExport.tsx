@@ -4,6 +4,7 @@ import { ApiError } from '../../../api/ApiError'
 import { formatBytes } from '../../../shared/formatBytes'
 import { Button } from '../../../shared/ui/Button'
 import { Icon } from '../../../shared/ui/Icon'
+import { ErrorText } from '../../../shared/ui/ErrorText'
 
 const ERROR_MESSAGES: Record<string, string> = {
     NO_PHOTOS_TO_EXPORT: 'El evento aún no tiene fotos para descargar.',
@@ -37,10 +38,10 @@ export default function EventZipExport({ eventId }: { eventId: string }) {
 
     return (
         <section className="flex flex-col gap-3 text-sm">
-            {zip.isError && <p role="alert" className="text-red-700">No se pudo consultar el ZIP. Intenta de nuevo.</p>}
+            {zip.isError && <ErrorText>No se pudo consultar el ZIP. Intenta de nuevo.</ErrorText>}
 
             {status === 'IN_PROGRESS' && (
-                <p>ZIP en preparación. Puedes salir de esta página; aquí verás cuando esté listo.</p>
+                <p>ZIP en preparación. Puedes salir de esta página; vuelve a Descargar todas para ver cuando esté listo.</p>
             )}
 
             {status === 'AVAILABLE' && zip.data?.downloadUrl && (
@@ -78,7 +79,7 @@ export default function EventZipExport({ eventId }: { eventId: string }) {
             )}
 
             {request.isError && (
-                <p role="alert" className="text-red-700">{ERROR_MESSAGES[errorCode] ?? 'No se pudo solicitar el ZIP. Intenta de nuevo.'}</p>
+                <ErrorText>{ERROR_MESSAGES[errorCode] ?? 'No se pudo solicitar el ZIP. Intenta de nuevo.'}</ErrorText>
             )}
         </section>
     )

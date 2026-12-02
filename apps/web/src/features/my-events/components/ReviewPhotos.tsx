@@ -6,10 +6,8 @@ import { useDeleteImage } from '../hooks/useDeleteImage'
 import { PhotoViewer } from './PhotoViewer'
 import { Badge } from '../../../shared/ui/Badge'
 import { Button } from '../../../shared/ui/Button'
-import { Icon } from '../../../shared/ui/Icon'
-
-/** Round icon button over a thumbnail: 36 px, so three fit on a 360 px screen's 3-column grid. */
-const TILE_ACTION = 'absolute grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink shadow-card disabled:opacity-50'
+import { IconButton } from '../../../shared/ui/IconButton'
+import { ErrorText } from '../../../shared/ui/ErrorText'
 
 // label names the grid and emptyText says it has no photos; guestId limits it to one device's photos (RF-ORG-12), so the viewer moves only among them.
 type Props = { eventId: string, isOrganizer: boolean, label: string, emptyText: string, guestId?: string }
@@ -39,10 +37,10 @@ export function ReviewPhotos({ eventId, isOrganizer, label, emptyText, guestId }
     return (
         <>
             {photos.isPending && <p className="text-muted">Cargando fotos...</p>}
-            {photos.isError && <p role="alert" className="text-sm text-red-700">No se pudieron cargar las fotos. Intenta de nuevo.</p>}
-            {downloadImage.isError && <p role="alert" className="text-sm text-red-700">No se pudo descargar la foto. Intenta de nuevo.</p>}
-            {setHidden.isError && <p role="alert" className="text-sm text-red-700">No se pudo cambiar la foto. Intenta de nuevo.</p>}
-            {deletePhoto.isError && <p role="alert" className="text-sm text-red-700">No se pudo eliminar la foto. Intenta de nuevo.</p>}
+            {photos.isError && <ErrorText>No se pudieron cargar las fotos. Intenta de nuevo.</ErrorText>}
+            {downloadImage.isError && <ErrorText>No se pudo descargar la foto. Intenta de nuevo.</ErrorText>}
+            {setHidden.isError && <ErrorText>No se pudo cambiar la foto. Intenta de nuevo.</ErrorText>}
+            {deletePhoto.isError && <ErrorText>No se pudo eliminar la foto. Intenta de nuevo.</ErrorText>}
             {photos.data && items.length === 0 && <p className="text-muted">{emptyText}</p>}
 
             <ul aria-label={label} className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
@@ -62,30 +60,25 @@ export function ReviewPhotos({ eventId, isOrganizer, label, emptyText, guestId }
                         {photo.hidden && (
                             <span className="absolute left-1.5 top-1.5"><Badge>Oculta</Badge></span>
                         )}
-                        <button type="button" disabled={setHidden.isPending}
-                                onClick={() => setHidden.mutate({ imageId: photo.id, hidden: !photo.hidden })}
-                                aria-label={`${photo.hidden ? 'Mostrar' : 'Ocultar'} foto ${index + 1}`}
-                                className={`${TILE_ACTION} bottom-1.5 left-1.5`}>
-                            <Icon name={photo.hidden ? 'eye' : 'eyeOff'} className="h-4 w-4" />
-                        </button>
+                        {/* 36 px each, so three fit on a tile of a 360 px screen's 3-column grid. */}
+                        <IconButton size="sm" icon={photo.hidden ? 'eye' : 'eyeOff'} disabled={setHidden.isPending}
+                                    onClick={() => setHidden.mutate({ imageId: photo.id, hidden: !photo.hidden })}
+                                    aria-label={`${photo.hidden ? 'Mostrar' : 'Ocultar'} foto ${index + 1}`}
+                                    className="absolute bottom-1.5 left-1.5" />
                         {isOrganizer && photo.thumbnailUrl && (
-                            <button type="button" onClick={() => downloadImage.mutate(photo.id)}
-                                    aria-label={`Descargar foto ${index + 1}`}
-                                    className={`${TILE_ACTION} bottom-1.5 right-1.5`}>
-                                <Icon name="download" className="h-4 w-4" />
-                            </button>
+                            <IconButton size="sm" icon="download" onClick={() => downloadImage.mutate(photo.id)}
+                                        aria-label={`Descargar foto ${index + 1}`}
+                                        className="absolute bottom-1.5 right-1.5" />
                         )}
                         {isOrganizer && photo.thumbnailUrl && (
-                            <button type="button" disabled={deletePhoto.isPending}
-                                    onClick={() => {
-                                        if (window.confirm('¿Eliminar esta foto? No se puede deshacer.')) {
-                                            deletePhoto.mutate(photo.id)
-                                        }
-                                    }}
-                                    aria-label={`Eliminar foto ${index + 1}`}
-                                    className={`${TILE_ACTION} right-1.5 top-1.5 text-red-700`}>
-                                <Icon name="trash" className="h-4 w-4" />
-                            </button>
+                            <IconButton size="sm" icon="trash" danger disabled={deletePhoto.isPending}
+                                        onClick={() => {
+                                            if (window.confirm('¿Eliminar esta foto? No se puede deshacer.')) {
+                                                deletePhoto.mutate(photo.id)
+                                            }
+                                        }}
+                                        aria-label={`Eliminar foto ${index + 1}`}
+                                        className="absolute right-1.5 top-1.5" />
                         )}
                     </li>
                 ))}

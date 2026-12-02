@@ -4,6 +4,9 @@ import { useImageViewUrl } from '../hooks/useImageViewUrl'
 import type { ReviewImage } from '../types'
 import { Button } from '../../../shared/ui/Button'
 import { Icon } from '../../../shared/ui/Icon'
+import { IconButton } from '../../../shared/ui/IconButton'
+import { Card } from '../../../shared/ui/Card'
+import { ErrorText } from '../../../shared/ui/ErrorText'
 
 /** Horizontal distance, in pixels, that counts as a swipe. */
 const SWIPE_MIN_PX = 50
@@ -80,14 +83,11 @@ export function PhotoViewer({ eventId, photos, index, onIndexChange, onClose }: 
                 <span className="max-w-[45vw] truncate rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">
                     {displayGuestName(photo.guestName)}
                 </span>
-                <button ref={closeButton} type="button" onClick={onClose} aria-label="Cerrar"
-                        className="grid h-11 w-11 place-items-center justify-self-end rounded-full bg-white text-ink shadow-card">
-                    <Icon name="close" />
-                </button>
+                <IconButton ref={closeButton} icon="close" onClick={onClose} aria-label="Cerrar" className="justify-self-end" />
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center px-2">
                 {original.isPending && <p className="text-sm text-stone-300">Cargando foto...</p>}
-                {isBroken && <p role="alert" className="rounded-2xl bg-white px-4 py-3 text-sm text-red-700">No se pudo cargar la foto. Intenta de nuevo.</p>}
+                {isBroken && <Card><ErrorText>No se pudo cargar la foto. Intenta de nuevo.</ErrorText></Card>}
                 {original.data && !isBroken && (
                     <img src={original.data} alt={`Foto ${index + 1}`} onError={onImageError} onLoad={onImageLoad}
                          className="max-h-full max-w-full rounded-2xl object-contain" />
