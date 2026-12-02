@@ -1,24 +1,25 @@
-// DESIGN REFERENCE (#375): fake data for style A.
-// Accent candidates: all keep ≥ 4.5:1 contrast with white text.
+// DESIGN REFERENCE (#375): fake data for the reference screens.
+// Accent candidates for the guest page: all keep ≥ 4.5:1 contrast with white text.
 export const ACCENTS = ['#e11d48', '#7c3aed', '#0f766e', '#c2410c', '#2563eb', '#be185d']
 
 export const EVENT = {
     name: 'Cumpleaños de Sofía',
-    date: 'Sáb 20 dic 2026',
-    status: 'Abierto',
-    photos: 128,
-    guests: 42,
-    storage: '1,2 GB',
+    date: 'sábado, 20 de diciembre de 2026',
+    shortDate: '2026-12-20',
     perDevice: 20,
     remaining: 14,
+    expectedGuests: 40,
     guestName: 'Carlos',
+    link: 'https://picturespov.app/e/K7P2QX',
 }
 
 export const MY_EVENTS = [
-    { name: 'Cumpleaños de Sofía', date: '20 dic 2026', status: 'Abierto', role: 'Organizador', photos: 128 },
-    { name: 'Boda Ana & Luis', date: '10 ene 2027', status: 'Abierto', role: 'Moderador', photos: 0 },
-    { name: 'Graduación 2026', date: '28 nov 2026', status: 'Cerrado', role: 'Organizador', photos: 342 },
+    { name: 'Cumpleaños de Sofía', date: '2026-12-20', status: 'Abierto', role: 'Organizador' },
+    { name: 'Boda Ana & Luis', date: '2027-01-10', status: 'Abierto', role: 'Moderador' },
+    { name: 'Graduación 2026', date: '2026-11-28', status: 'Cerrado', role: 'Organizador' },
 ]
+
+export const INVITATIONS = [{ eventName: 'Bautizo de Mateo', role: 'Moderador' }]
 
 export const MODERATORS = [
     { email: 'maria@correo.com', status: 'Aceptada' },
@@ -26,11 +27,30 @@ export const MODERATORS = [
 ]
 
 export const UPLOADS = [
-    { name: 'IMG_2041.jpg', status: 'Subida', progress: 100 },
-    { name: 'IMG_2042.jpg', status: 'Subiendo', progress: 60 },
-    { name: 'IMG_2043.jpg', status: 'En cola', progress: 0 },
+    { name: 'IMG_2041.jpg', label: 'Lista ✓', tone: 'success' },
+    { name: 'IMG_2042.jpg', label: 'Subiendo...', tone: 'warning' },
+    { name: 'IMG_2043.jpg', label: 'Falló', tone: 'danger', error: 'No pudimos subir la foto. Intenta de nuevo.' },
+] as const
+
+export const GUESTS = [
+    { name: 'Carlos', photos: 6, banned: false },
+    { name: 'Ana', photos: 3, banned: false },
+    { name: 'Invitado sin nombre', photos: 1, banned: true },
 ]
 
+export const ADMIN_EVENTS = [
+    { name: 'Cumpleaños de Sofía', date: '2026-12-20', organizer: 'oscar@correo.com', status: 'Abierto' },
+    { name: 'Boda Ana & Luis', date: '2027-01-10', organizer: 'ana@correo.com', status: 'Abierto' },
+    { name: 'Graduación 2026', date: '2026-11-28', organizer: null, status: 'Cerrado' },
+]
+
+export const USERS = [
+    { email: 'oscar@correo.com', created: '2/12/2026', admin: true },
+    { email: 'ana@correo.com', created: '28/11/2026', admin: false },
+    { email: 'maria@correo.com', created: '15/11/2026', admin: false },
+]
+
+// Stand-ins for photo thumbnails.
 const GRADIENTS = [
     'from-amber-200 to-rose-300',
     'from-sky-200 to-indigo-300',
@@ -43,13 +63,26 @@ const GRADIENTS = [
     'from-cyan-200 to-blue-300',
 ]
 
-export const PHOTOS = GRADIENTS.map((g, i) => ({ id: i, gradient: g, guest: ['Carlos', 'Ana', 'Pedro'][i % 3], hidden: i === 4 }))
+export const PHOTOS = GRADIENTS.map((gradient, i) => ({ id: i, gradient, hidden: i === 4, processing: i === 8 }))
 
-export type Screen = 'guest' | 'dialog' | 'events' | 'event'
+export type Screen =
+    | 'home' | 'guest' | 'dialog' | 'closed'
+    | 'events' | 'event' | 'photos' | 'guests' | 'moderators' | 'share' | 'settings'
+    | 'admin' | 'users' | 'notfound'
 
 export const SCREENS: { key: Screen; name: string }[] = [
+    { key: 'home', name: 'Inicio' },
     { key: 'guest', name: 'Invitado' },
-    { key: 'dialog', name: 'Modal' },
+    { key: 'dialog', name: 'Nombre' },
+    { key: 'closed', name: 'Cerrado' },
     { key: 'events', name: 'Mis eventos' },
     { key: 'event', name: 'Evento' },
+    { key: 'photos', name: 'Fotos' },
+    { key: 'guests', name: 'Por invitado' },
+    { key: 'moderators', name: 'Moderadores' },
+    { key: 'share', name: 'QR' },
+    { key: 'settings', name: 'Ajustes' },
+    { key: 'admin', name: 'Admin' },
+    { key: 'users', name: 'Usuarios' },
+    { key: 'notfound', name: '404' },
 ]
