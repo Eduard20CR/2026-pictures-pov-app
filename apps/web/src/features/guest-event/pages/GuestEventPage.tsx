@@ -81,11 +81,7 @@ function GuestEventPage() {
                     // Fixed at the bottom: a guest with a name starts uploading with one tap (RNF-USA-03).
                     bottomAction={
                         <div className="flex flex-col gap-2">
-                            <PhotoPicker
-                                disabled={banned || isUploading || remaining === 0 || name === null}
-                                onSelect={addFiles}
-                            />
-                            {/* Under the main action, always in view. */}
+                            {/* Right above the main action, always in view. */}
                             <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
                                 <Icon name="lock" className="h-4 w-4" />
                                 {/* New tab: leaving the page would lose the upload list. */}
@@ -93,6 +89,10 @@ function GuestEventPage() {
                                     Acerca de la privacidad
                                 </Link>
                             </p>
+                            <PhotoPicker
+                                disabled={banned || isUploading || remaining === 0 || name === null}
+                                onSelect={addFiles}
+                            />
                         </div>
                     }
                 >
