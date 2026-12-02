@@ -9,6 +9,8 @@ import { Dialog } from './Dialog'
 import { EmptyState } from './EmptyState'
 import { Field } from './Field'
 import { PageLayout } from './PageLayout'
+import { IconButton } from './IconButton'
+import { Tabs } from './Tabs'
 
 afterEach(cleanup)
 
@@ -87,4 +89,22 @@ test('an empty state shows its title, text and action', () => {
     screen.getByRole('heading', { name: 'Aún no tienes eventos' })
     screen.getByText('Aparecerán aquí.')
     screen.getByRole('button', { name: 'Crear' })
+})
+
+test('an icon button is named by its label', () => {
+    const onClick = vi.fn()
+    render(<IconButton icon="close" aria-label="Cerrar" onClick={onClick} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(onClick).toHaveBeenCalled()
+})
+
+test('tabs mark the selected one and report the one chosen', () => {
+    const onSelect = vi.fn()
+    render(<Tabs label="Vista" selected="all" onSelect={onSelect}
+                 tabs={[{ value: 'all', label: 'Todas' }, { value: 'guests', label: 'Por invitado' }]} />)
+
+    expect(screen.getByRole('tab', { name: 'Todas' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('tab', { name: 'Por invitado' }))
+    expect(onSelect).toHaveBeenCalledWith('guests')
 })

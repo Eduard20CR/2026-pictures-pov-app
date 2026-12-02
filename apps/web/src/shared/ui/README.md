@@ -24,6 +24,9 @@ Visual reference: style A "Crema cálida" from the #375 prototype. Screens use t
 | `Field`, `Checkbox` | Labelled input with hint and error. |
 | `Card`, `Stat`, `List`, `ListItem` | Surfaces, figures and rows. |
 | `Badge` | Status: `success`, `warning`, `danger`, `neutral`. |
+| `IconButton` | Round button with only an icon (close, actions over a photo); `aria-label` required. |
+| `Tabs` | Segmented pill tabs between views. |
+| `ErrorText` | A failed action or load (`role="alert"`). |
 | `Dialog` | Centered modal; mark the page behind `inert`. |
 | `EmptyState` | Empty lists. |
 | `Icon`, `IconBadge` | Line icons; add a path to `Icon.tsx` when one is missing. |

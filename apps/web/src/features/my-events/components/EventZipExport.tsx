@@ -2,6 +2,9 @@ import { useRequestZipExport } from '../hooks/useRequestZipExport'
 import { useZipExport } from '../hooks/useZipExport'
 import { ApiError } from '../../../api/ApiError'
 import { formatBytes } from '../../../shared/formatBytes'
+import { Button } from '../../../shared/ui/Button'
+import { Icon } from '../../../shared/ui/Icon'
+import { ErrorText } from '../../../shared/ui/ErrorText'
 
 const ERROR_MESSAGES: Record<string, string> = {
     NO_PHOTOS_TO_EXPORT: 'El evento aún no tiene fotos para descargar.',
@@ -34,55 +37,49 @@ export default function EventZipExport({ eventId }: { eventId: string }) {
     }
 
     return (
-        <section className="flex flex-col gap-3">
-            <h2 className="text-xl font-semibold">Descargar todas las fotos</h2>
-
-            {zip.isError && <p role="alert">No se pudo consultar el ZIP. Intenta de nuevo.</p>}
+        <section className="flex flex-col gap-3 text-sm">
+            {zip.isError && <ErrorText>No se pudo consultar el ZIP. Intenta de nuevo.</ErrorText>}
 
             {status === 'IN_PROGRESS' && (
-                <p>ZIP en preparación. Puedes salir de esta página; aquí verás cuando esté listo.</p>
+                <p>ZIP en preparación. Puedes salir de esta página; vuelve a Descargar todas para ver cuando esté listo.</p>
             )}
 
             {status === 'AVAILABLE' && zip.data?.downloadUrl && (
-                <div className="flex flex-wrap items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={download}
-                        disabled={zip.isFetching}
-                        className="rounded border px-4 py-2 disabled:opacity-50"
-                    >
+                <div className="flex flex-col gap-2">
+                    <Button onClick={download} disabled={zip.isFetching} fullWidth>
+                        <Icon name="download" />
                         Descargar ZIP
-                    </button>
-                    <span className="text-sm">
+                    </Button>
+                    <p className="text-center text-muted">
                         {zip.data.imageCount} fotos, {formatBytes(zip.data.sizeBytes ?? 0)}
-                    </span>
+                    </p>
                 </div>
             )}
 
             {status === 'FAILED' && <p>No se pudo generar el ZIP. Intenta de nuevo.</p>}
 
             {canRequest && (
-                <div className="flex flex-col gap-1">
-                    <button
-                        type="button"
+                <div className="flex flex-col gap-2">
+                    <Button
+                        variant={status === 'AVAILABLE' ? 'secondary' : 'primary'}
                         onClick={() => request.mutate()}
                         disabled={request.isPending || noneLeft}
-                        className="self-start rounded border px-4 py-2 disabled:opacity-50"
+                        fullWidth
                     >
                         {request.isPending ? 'Solicitando...' : requestLabel}
-                    </button>
+                    </Button>
                     {hasZip && (
-                        <span className="text-sm">
+                        <p className="text-center text-muted">
                             {noneLeft
                                 ? `Ya usaste las ${perDay} generaciones de ZIP de hoy. Podrás generar otro mañana.`
                                 : `Te quedan ${left} de ${perDay} generaciones de ZIP hoy.`}
-                        </span>
+                        </p>
                     )}
                 </div>
             )}
 
             {request.isError && (
-                <p role="alert">{ERROR_MESSAGES[errorCode] ?? 'No se pudo solicitar el ZIP. Intenta de nuevo.'}</p>
+                <ErrorText>{ERROR_MESSAGES[errorCode] ?? 'No se pudo solicitar el ZIP. Intenta de nuevo.'}</ErrorText>
             )}
         </section>
     )

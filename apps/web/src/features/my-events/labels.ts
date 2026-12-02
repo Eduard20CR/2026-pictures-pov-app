@@ -15,3 +15,9 @@ export const INVITATION_STATUS_LABELS: Record<Invitation['status'], string> = {
     PENDING: 'Pendiente',
     ACCEPTED: 'Aceptada',
 }
+
+export const STATUS_TONES: Record<MyEvent['status'], 'success' | 'neutral' | 'danger'> = {
+    OPEN: 'success',
+    CLOSED: 'neutral',
+    DELETED: 'danger',
+}
