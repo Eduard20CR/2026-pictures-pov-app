@@ -42,10 +42,10 @@ export function LandingHero({ title, subtitle, actions }: Props) {
                     <div className="mt-2 hidden flex-wrap gap-3 sm:flex">{actions}</div>
                 </div>
 
-                <div aria-hidden className="relative mx-auto h-84 w-full max-w-sm sm:h-80">
+                <div aria-hidden className="relative mx-auto h-64 w-full max-w-sm sm:h-80">
                     <Photo caption="Ana" icon="image" className="top-4 left-0 -rotate-8" delay="0s" />
                     <Photo caption="Luis" icon="users" className="top-0 right-0 rotate-6" delay="-2s" />
-                    <Photo caption="Sofía" icon="camera" className="right-2 bottom-0 rotate-2 sm:right-auto sm:left-1/2 sm:-translate-x-1/2" delay="-4s" />
+                    <Photo caption="Sofía" icon="camera" className="bottom-0 left-[40%] rotate-2 sm:left-1/2 sm:-translate-x-1/2" delay="-4s" />
                     <p className="absolute bottom-6 -left-2 z-10 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-ink shadow-xl sm:-left-6">
                         <Icon name="check" className="h-4 w-4 text-accent" />
                         Sin cuenta
