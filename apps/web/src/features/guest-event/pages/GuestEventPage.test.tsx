@@ -144,7 +144,7 @@ test('shows "Lista ✓" when the photo uploads successfully', async () => {
     expect(await screen.findByText('Lista ✓')).toBeDefined()
 })
 
-test('disables the buttons when the guest has no photos left', () => {
+test('disables the camera button when the guest has no photos left', () => {
     // Arrange: an active event, and the guest has used the whole quota
     mockActiveEvent()
     vi.mocked(useUploadQuota).mockReturnValue(
@@ -289,7 +289,7 @@ test('asks for the name when it cannot be loaded', async () => {
     expect(await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })).toBeDefined()
 })
 
-test('tells a banned device it can no longer upload and disables the buttons', async () => {
+test('tells a banned device it can no longer upload and disables the camera button', async () => {
     // Arrange: an active event, and the organizer banned this device
     mockActiveEvent()
     vi.mocked(getGuestBan).mockResolvedValue({ banned: true })

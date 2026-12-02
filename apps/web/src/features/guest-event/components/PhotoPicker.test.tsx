@@ -6,28 +6,29 @@ import { PhotoPicker } from './PhotoPicker'
 afterEach(cleanup)
 
 function photo(name: string) {
-    return new File(['contenido'], name, { type: 'image/jpeg' })
+    return new File(['content'], name, { type: 'image/jpeg' })
 }
 
-test('solo ofrece la cámara, sin galería', () => {
-    // Arrange / Act
+test('offers only the camera, without the photo library', () => {
+    // Arrange
+    // Act
     render(<PhotoPicker color="#000000" disabled={false} onSelect={vi.fn()} />)
 
-    // Assert: un solo botón, que abre la cámara y toma una foto a la vez
+    // Assert: a single button that opens the camera and takes one photo at a time
     expect(screen.queryByLabelText('Elegir de galería')).toBeNull()
     const camera = screen.getByLabelText('Tomar foto') as HTMLInputElement
     expect(camera.getAttribute('capture')).toBe('environment')
     expect(camera.multiple).toBe(false)
 })
-test('entrega la foto tomada', () => {
+test('hands over the photo taken', () => {
     // Arrange
     const onSelect = vi.fn()
     render(<PhotoPicker color="#000000" disabled={false} onSelect={onSelect} />)
 
-    // Act: toma una foto
+    // Act: the guest takes a photo
     fireEvent.change(screen.getByLabelText('Tomar foto'), { target: { files: [photo('a.jpg')] } })
 
-    // Assert: se entrega esa foto
+    // Assert: that photo is handed over
     expect(onSelect).toHaveBeenCalledOnce()
     expect(onSelect.mock.calls[0][0]).toEqual([expect.objectContaining({ name: 'a.jpg' })])
 })
