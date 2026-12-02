@@ -14,7 +14,10 @@ import { deleteImage } from '../api/deleteImage'
 import { getImageViewUrl } from '../api/getImageViewUrl'
 import { setGuestBanned } from '../api/setGuestBanned'
 import { hideGuestImages } from '../api/hideGuestImages'
-import type { EventGuest, MyEvent, ReviewImage } from '../types'
+import type { EventGuest, MyEvent, ReviewImage, ZipExport } from '../types'
+import { useZipExport } from '../hooks/useZipExport'
+import { useRequestZipExport } from '../hooks/useRequestZipExport'
+import { ApiError } from '../../../api/ApiError'
 
 vi.mock('../hooks/useMyEvent')
 vi.mock('../hooks/useReviewImages')
@@ -26,6 +29,8 @@ vi.mock('../api/getImageViewUrl')
 vi.mock('../api/setGuestBanned')
 vi.mock('../api/hideGuestImages')
 vi.mock('react-oidc-context')
+vi.mock('../hooks/useZipExport')
+vi.mock('../hooks/useRequestZipExport')
 
 const fetchNextPage = vi.fn()
 
@@ -81,6 +86,36 @@ function renderPage(path = '/my-events/1/review') {
 }
 
 const assign = vi.fn()
+const requestZip = vi.fn()
+const refetchZip = vi.fn()
+const OLD_LINK = 'https://s3/zips/9.zip?X-Amz-Signature=old'
+const NEW_LINK = 'https://s3/zips/9.zip?X-Amz-Signature=new'
+const organizerEvent: MyEvent = { ...myEvent, role: 'OWNER' }
+
+function givenZip(zip: ZipExport | null) {
+    vi.mocked(useZipExport).mockReturnValue(
+        { data: zip, isPending: false, isError: false, refetch: refetchZip } as unknown as ReturnType<typeof useZipExport>,
+    )
+}
+
+function availableZip(downloadUrl: string, generationsLeftToday = 2): ZipExport {
+    return {
+        status: 'AVAILABLE', requestedAt: '2026-11-25T10:00:00Z', imageCount: 12, sizeBytes: 3_400_000, downloadUrl,
+        generationsLeftToday, generationsPerDay: 3,
+    }
+}
+
+function givenZipRequest(state: Partial<ReturnType<typeof useRequestZipExport>>) {
+    vi.mocked(useRequestZipExport).mockReturnValue(
+        { mutate: requestZip, isPending: false, isError: false, error: null, ...state } as unknown as ReturnType<typeof useRequestZipExport>,
+    )
+}
+
+/** As organizer, opens the dialog to download every photo. */
+function openZip() {
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar todas' }))
+    return screen.getByRole('dialog', { name: 'Descargar todas las fotos' })
+}
 
 beforeEach(() => {
     vi.clearAllMocks()
@@ -89,6 +124,8 @@ beforeEach(() => {
     givenEvent(myEvent)
     givenPhotos([])
     givenGuests([])
+    givenZip(null)
+    givenZipRequest({})
 })
 
 afterEach(() => {
@@ -102,7 +139,8 @@ test('shows every photo of the event as a thumbnail, across pages', () => {
     renderPage()
 
     expect(useReviewImages).toHaveBeenCalledWith('1', undefined)
-    expect(screen.getByRole('heading', { name: 'Revisar fotos' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Fotos' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Atrás' }).getAttribute('href')).toBe('/my-events/1')
     const images = screen.getAllByRole('img')
     expect(images.map((img) => img.getAttribute('src'))).toEqual([
         'https://s3.example/thumbs/p1.webp?sig',
@@ -180,7 +218,7 @@ test('a moderator is not offered the download', () => {
 
     renderPage()
 
-    expect(screen.queryByRole('button', { name: /Descargar/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Descargar foto/ })).toBeNull()
 })
 
 test('says the download failed so I can try again', async () => {
@@ -201,7 +239,7 @@ test('a photo still processing cannot be downloaded yet', () => {
 
     renderPage()
 
-    expect(screen.queryByRole('button', { name: /Descargar/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Descargar foto/ })).toBeNull()
 })
 
 test('I hide a visible photo, as moderator or organizer', async () => {
@@ -673,4 +711,134 @@ test('says banning failed so I can try again', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Banear a Ana' }))
 
     expect((await screen.findByRole('alert')).textContent).toBe('No se pudo cambiar el baneo. Intenta de nuevo.')
+})
+
+test('as organizer I request the ZIP of all the photos from the bottom of the photos', () => {
+    givenEvent(organizerEvent)
+
+    renderPage()
+    const dialog = openZip()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Generar ZIP' }))
+
+    expect(useZipExport).toHaveBeenCalledWith('1')
+    expect(useRequestZipExport).toHaveBeenCalledWith('1')
+    expect(requestZip).toHaveBeenCalled()
+})
+
+test('closing the ZIP dialog goes back to the photos', () => {
+    givenEvent(organizerEvent)
+
+    renderPage()
+    fireEvent.click(within(openZip()).getByRole('button', { name: 'Cerrar' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('a ZIP in progress says so and cannot be requested again', () => {
+    givenEvent(organizerEvent)
+    givenZip({ status: 'IN_PROGRESS', requestedAt: '2026-11-25T10:00:00Z', generationsLeftToday: 2, generationsPerDay: 3 })
+
+    renderPage()
+    const dialog = openZip()
+
+    expect(within(dialog).getByText(/ZIP en preparación/)).toBeTruthy()
+    expect(within(dialog).queryByRole('button', { name: 'Generar ZIP' })).toBeNull()
+})
+
+test('an available ZIP downloads with a link signed at click time', async () => {
+    givenEvent(organizerEvent)
+    givenZip(availableZip(OLD_LINK))
+    refetchZip.mockResolvedValue({ data: availableZip(NEW_LINK), isError: false })
+
+    renderPage()
+    const dialog = openZip()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Descargar ZIP' }))
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(NEW_LINK))
+    expect(within(dialog).getByText(/12 fotos/)).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: 'Generar ZIP de nuevo' })).toBeTruthy()
+})
+
+test('a ZIP no longer available is not downloaded', async () => {
+    givenEvent(organizerEvent)
+    givenZip(availableZip(OLD_LINK))
+    refetchZip.mockResolvedValue({ data: null, isError: false })
+
+    renderPage()
+    fireEvent.click(within(openZip()).getByRole('button', { name: 'Descargar ZIP' }))
+
+    await waitFor(() => expect(refetchZip).toHaveBeenCalled())
+    expect(assign).not.toHaveBeenCalled()
+})
+
+test('when the ZIP cannot be read again, its old link is not used', async () => {
+    givenEvent(organizerEvent)
+    givenZip(availableZip(OLD_LINK))
+    // A failed refetch keeps the previous data.
+    refetchZip.mockResolvedValue({ data: availableZip(OLD_LINK), isError: true })
+
+    renderPage()
+    fireEvent.click(within(openZip()).getByRole('button', { name: 'Descargar ZIP' }))
+
+    await waitFor(() => expect(refetchZip).toHaveBeenCalled())
+    expect(assign).not.toHaveBeenCalled()
+})
+
+test('a failed ZIP says so and can be requested again', () => {
+    givenEvent(organizerEvent)
+    givenZip({ status: 'FAILED', requestedAt: '2026-11-25T10:00:00Z', generationsLeftToday: 2, generationsPerDay: 3 })
+
+    renderPage()
+    const dialog = openZip()
+
+    expect(within(dialog).getByText(/No se pudo generar el ZIP/)).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: 'Generar ZIP de nuevo' })).toBeTruthy()
+})
+
+test('says the event has no photos to put in the ZIP yet', () => {
+    givenEvent(organizerEvent)
+    givenZipRequest({ isError: true, error: new ApiError('NO_PHOTOS_TO_EXPORT') })
+
+    renderPage()
+
+    expect(within(openZip()).getByRole('alert').textContent).toBe('El evento aún no tiene fotos para descargar.')
+})
+
+test('says how many ZIP generations are left today', () => {
+    givenEvent(organizerEvent)
+    givenZip(availableZip(OLD_LINK, 2))
+
+    renderPage()
+    const dialog = openZip()
+
+    expect(within(dialog).getByText('Te quedan 2 de 3 generaciones de ZIP hoy.')).toBeTruthy()
+    expect((within(dialog).getByRole('button', { name: 'Generar ZIP de nuevo' }) as HTMLButtonElement).disabled).toBe(false)
+})
+
+test('with no generation left today, says to wait until tomorrow and cannot request', () => {
+    givenEvent(organizerEvent)
+    givenZip(availableZip(OLD_LINK, 0))
+
+    renderPage()
+    const dialog = openZip()
+
+    expect(within(dialog).getByText('Ya usaste las 3 generaciones de ZIP de hoy. Podrás generar otro mañana.')).toBeTruthy()
+    expect((within(dialog).getByRole('button', { name: 'Generar ZIP de nuevo' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('when the server refuses for the daily limit, says to wait until tomorrow', () => {
+    givenEvent(organizerEvent)
+    givenZip(availableZip(OLD_LINK))
+    givenZipRequest({ isError: true, error: new ApiError('ZIP_LIMIT_REACHED') })
+
+    renderPage()
+
+    expect(within(openZip()).getByRole('alert').textContent).toBe('Ya usaste las generaciones de ZIP de hoy. Podrás generar otro mañana.')
+})
+
+test('a moderator is not offered the ZIP and never asks for it', () => {
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: 'Descargar todas' })).toBeNull()
+    expect(useZipExport).not.toHaveBeenCalled()
 })

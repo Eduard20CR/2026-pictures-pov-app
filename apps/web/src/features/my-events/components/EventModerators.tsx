@@ -1,6 +1,10 @@
 import { useModerators } from '../hooks/useModerators'
 import { useRemoveModerator } from '../hooks/useRemoveModerator'
 import { INVITATION_STATUS_LABELS } from '../labels'
+import { Badge } from '../../../shared/ui/Badge'
+import { Button } from '../../../shared/ui/Button'
+import { Card, List, ListItem } from '../../../shared/ui/Card'
+import { EmptyState } from '../../../shared/ui/EmptyState'
 
 // Organizer only: the server answers 403 to a moderator (RN-05).
 export default function EventModerators({ eventId }: { eventId: string }) {
@@ -15,32 +19,39 @@ export default function EventModerators({ eventId }: { eventId: string }) {
 
     return (
         <section className="flex flex-col gap-3">
-            <h2 className="text-xl font-semibold">Moderadores</h2>
-
-            {moderators.isPending && <p>Cargando moderadores...</p>}
-            {moderators.isError && <p role="alert">No se pudieron cargar los moderadores. Intenta de nuevo.</p>}
-            {moderators.data?.length === 0 && <p>Aún no hay moderadores.</p>}
+            {moderators.isPending && <p className="text-muted">Cargando moderadores...</p>}
+            {moderators.isError && <Card><p role="alert">No se pudieron cargar los moderadores. Intenta de nuevo.</p></Card>}
+            {moderators.data?.length === 0 && (
+                <EmptyState icon="users" title="Aún no hay moderadores" text="Invita a alguien de confianza para que te ayude a revisar las fotos." />
+            )}
             {moderators.data && moderators.data.length > 0 && (
-                <ul className="flex flex-col gap-2">
+                <List label="Moderadores">
                     {moderators.data.map((moderator) => (
-                        <li key={moderator.id} className="flex flex-wrap items-center gap-2">
-                            <span>{moderator.email}</span>
-                            <span className="text-sm">({INVITATION_STATUS_LABELS[moderator.status]})</span>
-                            <button
-                                type="button"
-                                disabled={remove.isPending}
-                                aria-label={`Quitar ${moderator.email}`}
-                                onClick={() => handleRemove(moderator.id, moderator.email)}
-                                className="rounded border px-2 py-1 text-sm disabled:opacity-50"
-                            >
-                                Quitar
-                            </button>
-                        </li>
+                        <ListItem
+                            key={moderator.id}
+                            icon="user"
+                            title={moderator.email}
+                            subtitle={
+                                <Badge tone={moderator.status === 'ACCEPTED' ? 'success' : 'warning'}>
+                                    {INVITATION_STATUS_LABELS[moderator.status]}
+                                </Badge>
+                            }
+                            trailing={
+                                <Button
+                                    variant="danger"
+                                    disabled={remove.isPending}
+                                    aria-label={`Quitar ${moderator.email}`}
+                                    onClick={() => handleRemove(moderator.id, moderator.email)}
+                                >
+                                    Quitar
+                                </Button>
+                            }
+                        />
                     ))}
-                </ul>
+                </List>
             )}
 
-            {remove.isError && <p role="alert">No se pudo quitar al moderador. Intenta de nuevo.</p>}
+            {remove.isError && <Card><p role="alert">No se pudo quitar al moderador. Intenta de nuevo.</p></Card>}
         </section>
     )
 }

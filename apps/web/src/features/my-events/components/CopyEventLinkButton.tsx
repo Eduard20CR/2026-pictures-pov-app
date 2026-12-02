@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { eventLink } from '../eventLink'
+import { Button } from '../../../shared/ui/Button'
+import { Icon } from '../../../shared/ui/Icon'
 
 type CopyState = 'idle' | 'copied' | 'failed'
 
@@ -24,8 +26,9 @@ export default function CopyEventLinkButton({ publicCode }: { publicCode: string
     }
 
     return (
-        <button type="button" onClick={handleCopy} className="rounded border px-3 py-1 text-sm">
+        <Button onClick={handleCopy} fullWidth>
+            <Icon name={state === 'copied' ? 'check' : 'link'} />
             {LABELS[state]}
-        </button>
+        </Button>
     )
 }

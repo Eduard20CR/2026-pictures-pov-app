@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { eventLink } from '../eventLink'
 import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
+import { Button } from '../../../shared/ui/Button'
+import { Icon } from '../../../shared/ui/Icon'
 
 // Printable QR code of the event link, for organizers and moderators alike (RF-ORG-03, RF-MOD-05).
 export default function DownloadEventQrButtons({ publicCode, eventName }: { publicCode: string; eventName: string }) {
@@ -17,22 +19,24 @@ export default function DownloadEventQrButtons({ publicCode, eventName }: { publ
     }
 
     return (
-        <>
-            <button
-                type="button"
+        <div className="flex flex-col gap-2">
+            <Button
+                variant="secondary"
+                fullWidth
                 onClick={() => download((link) => downloadEventQrPng(link, `${fileBase}.png`))}
-                className="rounded border px-3 py-1 text-sm"
             >
+                <Icon name="download" />
                 Descargar QR (PNG)
-            </button>
-            <button
-                type="button"
+            </Button>
+            <Button
+                variant="secondary"
+                fullWidth
                 onClick={() => download((link) => downloadEventQrPdf(link, eventName, `${fileBase}.pdf`))}
-                className="rounded border px-3 py-1 text-sm"
             >
+                <Icon name="download" />
                 Descargar QR (PDF)
-            </button>
-            {failed && <p role="alert" className="text-sm">No se pudo generar el código QR. Intenta de nuevo.</p>}
-        </>
+            </Button>
+            {failed && <p role="alert" className="text-sm text-red-700">No se pudo generar el código QR. Intenta de nuevo.</p>}
+        </div>
     )
 }

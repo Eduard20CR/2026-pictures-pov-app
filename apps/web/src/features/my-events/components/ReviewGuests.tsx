@@ -4,6 +4,9 @@ import { useEventGuests } from '../hooks/useEventGuests'
 import { useSetGuestBanned } from '../hooks/useSetGuestBanned'
 import { useHideGuestImages } from '../hooks/useHideGuestImages'
 import { ReviewPhotos } from './ReviewPhotos'
+import { Badge } from '../../../shared/ui/Badge'
+import { Button } from '../../../shared/ui/Button'
+import { Icon } from '../../../shared/ui/Icon'
 
 type Props = { eventId: string, isOrganizer: boolean }
 
@@ -35,33 +38,37 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
 
     return (
         <>
-            {guests.isPending && <p>Cargando invitados...</p>}
-            {guests.isError && <p role="alert">No se pudieron cargar los invitados. Intenta de nuevo.</p>}
-            {guests.data?.length === 0 && <p>Este evento aún no tiene fotos.</p>}
-            {setBanned.isError && <p role="alert">No se pudo cambiar el baneo. Intenta de nuevo.</p>}
-            {hideAll.isError && <p role="alert">No se pudieron ocultar las fotos. Intenta de nuevo.</p>}
+            {guests.isPending && <p className="text-muted">Cargando invitados...</p>}
+            {guests.isError && <p role="alert" className="text-sm text-red-700">No se pudieron cargar los invitados. Intenta de nuevo.</p>}
+            {guests.data?.length === 0 && <p className="text-muted">Este evento aún no tiene fotos.</p>}
+            {setBanned.isError && <p role="alert" className="text-sm text-red-700">No se pudo cambiar el baneo. Intenta de nuevo.</p>}
+            {hideAll.isError && <p role="alert" className="text-sm text-red-700">No se pudieron ocultar las fotos. Intenta de nuevo.</p>}
 
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-3">
                 {guests.data?.map((guest) => {
                     const name = displayGuestName(guest.name)
                     const isExpanded = expanded.has(guest.guestId)
                     return (
-                        <li key={guest.guestId} className="flex flex-col gap-2 rounded border p-3">
+                        <li key={guest.guestId} className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-card">
                             <div className="flex items-center gap-2">
-                                <h2 className="flex-1 font-semibold">
+                                <h2 className="min-w-0 flex-1 font-semibold">
                                     <button type="button" aria-expanded={isExpanded} onClick={() => toggle(guest.guestId)}
-                                            className="w-full text-left">
-                                        {name} · {guest.photoCount} {guest.photoCount === 1 ? 'foto' : 'fotos'}
+                                            className="flex min-h-11 w-full items-center gap-2 text-left">
+                                        <Icon name="chevron" className={`h-5 w-5 shrink-0 text-stone-400 transition ${isExpanded ? 'rotate-90' : ''}`} />
+                                        <span className="min-w-0 break-words">
+                                            {name} · {guest.photoCount} {guest.photoCount === 1 ? 'foto' : 'fotos'}
+                                        </span>
                                     </button>
                                 </h2>
-                                {guest.banned && <span className="rounded border px-2 text-sm">Baneado</span>}
-                                <button type="button" disabled={setBanned.isPending}
+                                {guest.banned && <Badge tone="danger">Baneado</Badge>}
+                                <Button variant={guest.banned ? 'secondary' : 'danger'} disabled={setBanned.isPending}
                                         aria-label={`${guest.banned ? 'Desbanear' : 'Banear'} a ${name}`}
                                         onClick={() => guest.banned
                                             ? setBanned.mutate({ guestId: guest.guestId, banned: false })
-                                            : ban(guest.guestId, name)}>
+                                            : ban(guest.guestId, name)}
+                                        className="px-4">
                                     {guest.banned ? 'Desbanear' : 'Banear'}
-                                </button>
+                                </Button>
                             </div>
                             {isExpanded && (
                                 <ReviewPhotos eventId={eventId} isOrganizer={isOrganizer} label={`Fotos de ${name}`}
@@ -69,12 +76,13 @@ export function ReviewGuests({ eventId, isOrganizer }: Props) {
                                               guestId={guest.guestId} />
                             )}
                             {isExpanded && guest.photoCount > 0 && (
-                                <button type="button" disabled={hideAll.isPending}
+                                <Button variant="secondary" disabled={hideAll.isPending}
                                         aria-label={`Ocultar todas las fotos de ${name}`}
                                         onClick={() => hideAll.mutate(guest.guestId)}
-                                        className="self-end rounded border px-3 py-1 text-sm">
+                                        className="self-end">
+                                    <Icon name="eyeOff" />
                                     Ocultar todas
-                                </button>
+                                </Button>
                             )}
                         </li>
                     )

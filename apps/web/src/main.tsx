@@ -15,6 +15,9 @@ import AuthCallbackPage from './features/auth/pages/AuthCallbackPage.tsx'
 import MyEventsPage from './features/my-events/pages/MyEventsPage.tsx'
 import MyEventPage from './features/my-events/pages/MyEventPage.tsx'
 import ReviewPage from './features/my-events/pages/ReviewPage.tsx'
+import EventModeratorsPage from './features/my-events/pages/EventModeratorsPage.tsx'
+import EventSharePage from './features/my-events/pages/EventSharePage.tsx'
+import EventSettingsPage from './features/my-events/pages/EventSettingsPage.tsx'
 import RequireAuth from './features/auth/components/RequireAuth.tsx'
 import RequireAdmin from './features/auth/components/RequireAdmin.tsx'
 import AppLayout from './app/AppLayout.tsx'
@@ -41,6 +44,9 @@ const router = createBrowserRouter([
           { path: "/my-events", element: <MyEventsPage /> },
           { path: "/my-events/:id", element: <MyEventPage /> },
           { path: "/my-events/:id/review", element: <ReviewPage /> },
+          { path: "/my-events/:id/moderators", element: <EventModeratorsPage /> },
+          { path: "/my-events/:id/share", element: <EventSharePage /> },
+          { path: "/my-events/:id/settings", element: <EventSettingsPage /> },
 
           {
             element: <RequireAdmin />,

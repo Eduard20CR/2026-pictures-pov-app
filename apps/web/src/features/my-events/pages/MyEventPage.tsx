@@ -1,58 +1,39 @@
-import { Link, useParams } from 'react-router'
-import { useMyEvent } from '../hooks/useMyEvent'
-import { ROLE_LABELS, STATUS_LABELS } from '../labels'
-import InviteModeratorForm from '../components/InviteModeratorForm'
-import EventTitle from '../components/EventTitle'
-import CopyEventLinkButton from '../components/CopyEventLinkButton'
-import DownloadEventQrButtons from '../components/DownloadEventQrButtons'
-import EventZipExport from '../components/EventZipExport'
-import EventModerators from '../components/EventModerators'
+import { Badge } from '../../../shared/ui/Badge'
+import { List, ListItem, Stat } from '../../../shared/ui/Card'
+import { EventScreen } from '../components/EventScreen'
+import { ROLE_LABELS, STATUS_LABELS, STATUS_TONES } from '../labels'
 
 // Private page: RequireAuth guarantees there is a session here.
+// The event's hub (#376): its facts and the sections my role may use; moderators see photos and QR and link only (RN-05).
 export default function MyEventPage() {
-    const { id = '' } = useParams()
-    const event = useMyEvent(id)
-
     return (
-        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
-            <Link to="/my-events" className="self-start text-sm underline">
-                Volver a Mis eventos
-            </Link>
+        <EventScreen backTo="/my-events">
+            {(event) => {
+                const base = `/my-events/${event.id}`
+                const isOrganizer = event.role === 'OWNER'
+                return (
+                    <>
+                        <div className="-mt-2 flex flex-wrap gap-2">
+                            <Badge tone={STATUS_TONES[event.status]}>{STATUS_LABELS[event.status]}</Badge>
+                            <Badge>{ROLE_LABELS[event.role]}</Badge>
+                        </div>
 
-            {event.isPending && <p>Cargando evento...</p>}
-            {event.isError && <p role="alert">No se pudo cargar el evento. Intenta de nuevo.</p>}
-            {event.data === null && <h1 className="text-2xl font-bold">Evento no encontrado</h1>}
-            {event.data && (
-                <>
-                    <EventTitle eventId={event.data.id} name={event.data.name} canEdit={event.data.role === 'OWNER'} />
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                        <dt className="font-semibold">Fecha</dt>
-                        <dd>{event.data.eventDate}</dd>
-                        <dt className="font-semibold">Estado</dt>
-                        <dd>{STATUS_LABELS[event.data.status]}</dd>
-                        <dt className="font-semibold">Mi rol</dt>
-                        <dd>{ROLE_LABELS[event.data.role]}</dd>
-                        <dt className="font-semibold">Fotos por dispositivo</dt>
-                        <dd>{event.data.imagesPerUser}</dd>
-                        <dt className="font-semibold">Invitados esperados</dt>
-                        <dd>{event.data.expectedGuests ?? 'Sin definir'}</dd>
-                    </dl>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Link to={`/my-events/${event.data.id}/review`} className="rounded border px-3 py-1 text-sm">
-                            Revisar fotos
-                        </Link>
-                        <CopyEventLinkButton publicCode={event.data.publicCode} />
-                        <DownloadEventQrButtons publicCode={event.data.publicCode} eventName={event.data.name} />
-                    </div>
-                    {event.data.role === 'OWNER' && (
-                        <>
-                            <EventZipExport eventId={event.data.id} />
-                            <InviteModeratorForm eventId={event.data.id} />
-                            <EventModerators eventId={event.data.id} />
-                        </>
-                    )}
-                </>
-            )}
-        </main>
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                            <Stat icon="calendar" label="Fecha" value={<span className="text-lg">{event.eventDate}</span>} />
+                            <Stat icon="camera" label="Fotos por dispositivo" value={event.imagesPerUser} />
+                            <Stat icon="users" label="Invitados esperados"
+                                  value={event.expectedGuests ?? <span className="text-lg">Sin definir</span>} />
+                        </div>
+
+                        <List label="Secciones">
+                            <ListItem icon="image" title="Fotos" to={`${base}/review`} />
+                            {isOrganizer && <ListItem icon="users" title="Moderadores" to={`${base}/moderators`} />}
+                            <ListItem icon="qr" title="QR y enlace" to={`${base}/share`} />
+                            {isOrganizer && <ListItem icon="settings" title="Ajustes" to={`${base}/settings`} />}
+                        </List>
+                    </>
+                )
+            }}
+        </EventScreen>
     )
 }

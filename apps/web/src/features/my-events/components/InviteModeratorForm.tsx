@@ -1,6 +1,9 @@
 import type { SubmitEvent } from 'react'
 import { useInviteModerator } from '../hooks/useInviteModerator'
 import { ApiError } from '../../../api/ApiError'
+import { Button } from '../../../shared/ui/Button'
+import { Card } from '../../../shared/ui/Card'
+import { Field } from '../../../shared/ui/Field'
 
 const ERROR_MESSAGES: Record<string, string> = {
     INVITATION_ALREADY_EXISTS: 'Ese correo ya tiene una invitación a este evento.',
@@ -20,33 +23,29 @@ export default function InviteModeratorForm({ eventId }: { eventId: string }) {
     }
 
     return (
-        <section className="flex flex-col gap-3">
-            <h2 className="text-xl font-semibold">Invitar moderador</h2>
+        <Card className="flex flex-col gap-4">
+            <h2 className="text-lg font-bold">Invitar moderador</h2>
 
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-                <label className="flex flex-col gap-1">
-                    Correo del moderador
-                    <input name="email" type="email" required maxLength={320} className="rounded border px-3 py-2" />
-                </label>
+                <Field
+                    label="Correo del moderador"
+                    name="email"
+                    type="email"
+                    required
+                    maxLength={320}
+                    error={invite.isError ? ERROR_MESSAGES[errorCode] ?? 'No se pudo enviar la invitación. Intenta de nuevo.' : undefined}
+                />
 
-                <button
-                    type="submit"
-                    disabled={invite.isPending}
-                    className="self-start rounded border px-4 py-2 disabled:opacity-50"
-                >
+                <Button type="submit" disabled={invite.isPending} fullWidth>
                     {invite.isPending ? 'Invitando...' : 'Invitar moderador'}
-                </button>
+                </Button>
             </form>
 
-            {invite.isError && (
-                <p role="alert">{ERROR_MESSAGES[errorCode] ?? 'No se pudo enviar la invitación. Intenta de nuevo.'}</p>
-            )}
-
             {invite.data && (
-                <p role="status">
+                <p role="status" className="text-sm">
                     Invitación pendiente para <strong>{invite.data.email}</strong>.
                 </p>
             )}
-        </section>
+        </Card>
     )
 }
