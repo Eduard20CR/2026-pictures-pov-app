@@ -15,7 +15,7 @@ export function Field({ label, hint, error, id, className = '', ...rest }: Props
 
     return (
         <div className="flex flex-col gap-1.5">
-            <label htmlFor={inputId} className="text-sm font-semibold">{label}</label>
+            <label htmlFor={inputId} className="text-sm font-semibold break-words">{label}</label>
             <input
                 id={inputId}
                 aria-invalid={error ? true : undefined}

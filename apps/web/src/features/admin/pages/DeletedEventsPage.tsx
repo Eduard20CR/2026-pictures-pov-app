@@ -1,7 +1,10 @@
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import Pager from '../components/Pager'
 import { formatDeletedAt } from '../formatDeletedAt'
 import { useDeletedEvents } from '../hooks/useDeletedEvents'
+import { Card, List, ListItem } from '../../../shared/ui/Card'
+import { EmptyState } from '../../../shared/ui/EmptyState'
+import { PageLayout } from '../../../shared/ui/PageLayout'
 
 // Admin page: Deleted events, newest deletion first, 20 per page (RF-ADM-15). Never their photos.
 export default function DeletedEventsPage() {
@@ -13,51 +16,33 @@ export default function DeletedEventsPage() {
         setSearchParams({ page: String(newPage) })
     }
 
-    if (events.isPending) {
-        return <main className="flex-1 p-4">Cargando eventos eliminados...</main>
-    }
-
-    if (events.isError) {
-        return <main className="flex-1 p-4" role="alert">No se pudieron cargar los eventos eliminados.</main>
-    }
-
-    const { items, totalPages } = events.data
-
     return (
-        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
-            <Link to="/admin/events" className="self-start text-sm underline">
-                Volver a Eventos
-            </Link>
-            <h1 className="text-2xl font-bold">Eventos eliminados</h1>
-
-            {items.length === 0 ? (
-                <p>No hay eventos eliminados.</p>
+        <PageLayout title="Eventos eliminados" backTo="/admin/events">
+            {events.isPending && <p className="text-muted">Cargando eventos eliminados...</p>}
+            {events.isError && <Card><p role="alert">No se pudieron cargar los eventos eliminados.</p></Card>}
+            {events.data && (events.data.items.length === 0 ? (
+                <EmptyState icon="trash" title="No hay eventos eliminados." />
             ) : (
-                <table className="w-full text-left">
-                    <thead>
-                        <tr className="border-b">
-                            <th className="py-2">Nombre</th>
-                            <th className="py-2">Fecha</th>
-                            <th className="py-2">Organizador</th>
-                            <th className="py-2">Fecha de eliminación</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items.map((event) => (
-                            <tr key={event.id} className="border-b">
-                                <td className="py-2">
-                                    <Link to={`/admin/events/${event.id}`} className="underline">{event.name}</Link>
-                                </td>
-                                <td className="py-2">{event.eventDate}</td>
-                                <td className="py-2">{event.organizerEmail ?? 'Sin organizador'}</td>
-                                <td className="py-2">{formatDeletedAt(event.deletedAt)}</td>
-                            </tr>
+                <>
+                    <List label="Eventos eliminados">
+                        {events.data.items.map((event) => (
+                            <ListItem
+                                key={event.id}
+                                icon="calendar"
+                                title={event.name}
+                                // Two lines, each cut with an ellipsis on a narrow phone.
+                                subtitle={<>
+                                    {event.eventDate} · {event.organizerEmail ?? 'Sin organizador'}
+                                    <br />
+                                    Eliminado el {formatDeletedAt(event.deletedAt)}
+                                </>}
+                                to={`/admin/events/${event.id}`}
+                            />
                         ))}
-                    </tbody>
-                </table>
-            )}
-
-            <Pager page={page} totalPages={totalPages} onPageChange={goToPage} />
-        </main>
+                    </List>
+                    <Pager page={page} totalPages={events.data.totalPages} onPageChange={goToPage} />
+                </>
+            ))}
+        </PageLayout>
     )
 }
