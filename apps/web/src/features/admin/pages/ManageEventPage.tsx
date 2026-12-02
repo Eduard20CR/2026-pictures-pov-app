@@ -15,68 +15,82 @@ import { formatDeletedAt } from '../formatDeletedAt'
 import { formatBytes } from '../../../shared/formatBytes'
 import { Badge } from '../../../shared/ui/Badge'
 import { Button } from '../../../shared/ui/Button'
-import { Card, List, ListItem, Stat } from '../../../shared/ui/Card'
+import { Card, Stat } from '../../../shared/ui/Card'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { EmptyState } from '../../../shared/ui/EmptyState'
 import { ErrorText } from '../../../shared/ui/ErrorText'
 import { Field } from '../../../shared/ui/Field'
+import { IconBadge, type IconName } from '../../../shared/ui/Icon'
 import { PageLayout } from '../../../shared/ui/PageLayout'
-import type { AdminEvent } from '../types'
+import type { AdminEvent, ChangeableEventStatus } from '../types'
 
 // Admin page of one event: its data, its photo usage and the actions on it (RF-ADM-03, RF-ADM-04, RF-ADM-08, RF-ADM-14), read-only once Deleted (RF-ADM-15). Never its photos.
 export default function ManageEventPage() {
     const { eventId = '' } = useParams()
     const event = useAdminEvent(eventId)
-    const [isDeleting, setIsDeleting] = useState(false)
-    const data = event.data
-    const isDeleted = data?.status === 'DELETED'
+    const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+    const adminEvent = event.data
+    const isDeleted = adminEvent?.status === 'DELETED'
 
     return (
-        <PageLayout title={data?.name} backTo={isDeleted ? '/admin/events/deleted' : '/admin/events'}>
+        <PageLayout title={adminEvent?.name} backTo={isDeleted ? '/admin/events/deleted' : '/admin/events'}>
             {event.isPending && <p className="text-muted">Cargando evento...</p>}
             {event.isError && <Card><p role="alert">No se pudo cargar el evento. Intenta de nuevo.</p></Card>}
-            {data === null && <EmptyState icon="calendar" title="Evento no encontrado" />}
-            {data && (
+            {adminEvent === null && <EmptyState icon="calendar" title="Evento no encontrado" />}
+            {adminEvent && (
                 <>
                     {/* inert: while the dialog is open, nothing behind it takes focus or clicks. */}
-                    <div inert={isDeleting} className="flex flex-col gap-5">
+                    <div inert={isConfirmingDelete} className="flex flex-col gap-5">
                         <div className="-mt-2 flex flex-wrap gap-2">
-                            <Badge tone={STATUS_TONES[data.status]}>{STATUS_LABELS[data.status]}</Badge>
+                            <Badge tone={STATUS_TONES[adminEvent.status]}>{STATUS_LABELS[adminEvent.status]}</Badge>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                            <Stat icon="calendar" label="Fecha" value={<span className="text-lg">{data.eventDate}</span>} />
-                            <Stat icon="camera" label="Fotos por dispositivo" value={data.imagesPerUser} />
+                            <Stat icon="calendar" label="Fecha" value={<span className="text-lg">{adminEvent.eventDate}</span>} />
+                            <Stat icon="camera" label="Fotos por dispositivo" value={adminEvent.imagesPerUser} />
                             <Stat icon="users" label="Invitados esperados"
-                                  value={data.expectedGuests ?? <span className="text-lg">Sin definir</span>} />
+                                  value={adminEvent.expectedGuests ?? <span className="text-lg">Sin definir</span>} />
                         </div>
 
-                        <List label="Datos">
-                            <ListItem icon="user" title={data.organizerEmail ?? 'Sin organizador'} subtitle="Organizador" />
-                            {isDeleted && data.deletedAt && (
-                                <ListItem icon="trash" title={formatDeletedAt(data.deletedAt)} subtitle="Fecha de eliminación" />
+                        <div className="grid gap-3 md:grid-cols-2">
+                            <Fact icon="user" label="Organizador" value={adminEvent.organizerEmail ?? 'Sin organizador'} />
+                            {isDeleted && adminEvent.deletedAt && (
+                                <Fact icon="trash" label="Fecha de eliminación" value={formatDeletedAt(adminEvent.deletedAt)} />
                             )}
-                        </List>
+                        </div>
 
                         {!isDeleted && (
                             <div className="grid gap-4 lg:grid-cols-2">
-                                <EventUsage eventId={data.id} />
-                                <ChangeStatus eventId={data.id} status={data.status} />
-                                <EditEvent event={data} />
-                                <ReassignEvent eventId={data.id} />
+                                <EventUsage eventId={adminEvent.id} />
+                                <ChangeStatus eventId={adminEvent.id} status={adminEvent.status === 'OPEN' ? 'OPEN' : 'CLOSED'} />
+                                <EditEvent event={adminEvent} />
+                                <ReassignEvent eventId={adminEvent.id} />
                                 <Card className="flex flex-col gap-3">
                                     <h2 className="text-lg font-bold">Eliminar evento</h2>
                                     <p className="text-sm text-muted">Se elimina para siempre, con todas sus fotos.</p>
-                                    <Button variant="danger" onClick={() => setIsDeleting(true)} fullWidth>Eliminar evento</Button>
+                                    <Button variant="danger" onClick={() => setIsConfirmingDelete(true)} fullWidth>Eliminar evento</Button>
                                 </Card>
                             </div>
                         )}
                     </div>
 
-                    {isDeleting && <DeleteEventDialog event={data} onCancel={() => setIsDeleting(false)} />}
+                    {isConfirmingDelete && <DeleteEventDialog event={adminEvent} onCancel={() => setIsConfirmingDelete(false)} />}
                 </>
             )}
         </PageLayout>
+    )
+}
+
+// A fact shown in full, never cut: an email must stay readable on a 360 px phone.
+function Fact({ icon, label, value }: { icon: IconName, label: string, value: string }) {
+    return (
+        <Card className="flex items-center gap-3">
+            <IconBadge name={icon} />
+            <div className="min-w-0">
+                <p className="font-semibold break-all">{value}</p>
+                <p className="text-sm text-muted">{label}</p>
+            </div>
+        </Card>
     )
 }
 
@@ -101,7 +115,7 @@ function EventUsage({ eventId }: { eventId: string }) {
 }
 
 // Reversible, so no confirmation, unlike delete.
-function ChangeStatus({ eventId, status }: { eventId: string, status: AdminEvent['status'] }) {
+function ChangeStatus({ eventId, status }: { eventId: string, status: ChangeableEventStatus }) {
     const changeStatus = useChangeEventStatus()
     const isOpen = status === 'OPEN'
 

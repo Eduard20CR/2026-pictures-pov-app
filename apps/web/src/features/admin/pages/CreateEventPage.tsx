@@ -28,9 +28,17 @@ export default function CreateEventPage() {
     }
 
     return (
-        <PageLayout title="Crear evento" backTo="/admin/events">
+        <PageLayout
+            title="Crear evento"
+            backTo="/admin/events"
+            bottomAction={(
+                <Button type="submit" form="create-event" disabled={createEvent.isPending} big>
+                    {createEvent.isPending ? 'Creando...' : 'Crear evento'}
+                </Button>
+            )}
+        >
             <Card>
-                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                <form id="create-event" onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                     <Field label="Nombre" name="name" required maxLength={EVENT_NAME_MAX_LENGTH} error={fieldErrors.name} />
                     <Field label="Fecha" name="eventDate" type="date" required error={fieldErrors.eventDate} />
                     <Field label="Correo del organizador" name="organizerEmail" type="email" required error={fieldErrors.organizerEmail} />
@@ -41,10 +49,6 @@ export default function CreateEventPage() {
                             Evento creado y abierto. Código: <strong className="break-all">{createEvent.data.publicCode}</strong>
                         </p>
                     )}
-
-                    <Button type="submit" disabled={createEvent.isPending} fullWidth>
-                        {createEvent.isPending ? 'Creando...' : 'Crear evento'}
-                    </Button>
                 </form>
             </Card>
         </PageLayout>
