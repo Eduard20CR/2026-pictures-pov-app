@@ -333,3 +333,13 @@ test('an unbanned device uploads again up to its remaining quota after reloading
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByText('Te quedan 7 de 10 fotos.')).toBeDefined()
 })
+
+test('shows the privacy notice with a link to the full notice', () => {
+    mockActiveEvent()
+
+    renderPage()
+
+    expect(screen.getByText(/Solo los organizadores de este evento verán tus fotos/)).toBeDefined()
+    expect(screen.getByText(/Se borran 90 días después del evento/)).toBeDefined()
+    expect(screen.getByRole('link', { name: 'Más info' }).getAttribute('href')).toBe('/privacy')
+})

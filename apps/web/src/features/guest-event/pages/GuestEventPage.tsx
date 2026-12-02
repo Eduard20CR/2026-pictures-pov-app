@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { PhotoPicker } from '../components/PhotoPicker'
 import { useGuestEvent } from '../hooks/useGuestEvent'
 import { useUploadQuota } from '../hooks/useUploadQuota'
@@ -89,6 +89,15 @@ function GuestEventPage() {
                     disabled={banned || isUploading || remaining === 0 || name === null}
                     onSelect={addFiles}
                 />
+
+                {/* Right below the upload button so a phone shows it without scrolling. 90 days is P-05. */}
+                <p className="text-center text-sm">
+                    🔒 Solo los organizadores de este evento verán tus fotos. Se borran 90 días después del evento.{' '}
+                    {/* New tab: leaving the page would lose the upload list. */}
+                    <Link to="/privacy" target="_blank" className="underline">
+                        Más info
+                    </Link>
+                </p>
             </div>
 
             {dialogOpen && (
