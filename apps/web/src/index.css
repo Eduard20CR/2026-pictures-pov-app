@@ -1,1 +1,39 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* Design tokens (#375). Screens use these through Tailwind classes, never raw values. */
+@theme {
+    --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+    /* The app's own accent (organizer and admin screens). */
+    --color-brand: #e11d48;
+    --color-ink: #1c1917;
+    --color-muted: #78716c;
+    --color-line: #e7e5e4;
+    /* Organizer and admin background; the guest page stays white. */
+    --color-cream: #faf6ef;
+
+    --shadow-card: 0 2px 12px rgb(60 40 20 / 0.06);
+}
+
+/*
+ * One accent, changed in one place: --accent. The guest page sets it to the event color
+ * (AccentScope); every other screen keeps the app's own. Inline so the classes follow it at runtime.
+ */
+@theme inline {
+    --color-accent: var(--accent);
+    --color-accent-soft: color-mix(in oklab, var(--accent) 12%, white);
+}
+
+:root {
+    --accent: var(--color-brand);
+}
+
+body {
+    @apply bg-white font-sans text-ink antialiased;
+}
+
+:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--accent) 45%, white);
+    outline-offset: 2px;
+}
