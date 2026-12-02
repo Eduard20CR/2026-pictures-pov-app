@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.15 |
+| Version | 1.16 |
 | Status | Ready |
 | Date | 2026-12-02 |
 | Owner | Oscar |
@@ -38,6 +38,7 @@
 | 1.13 | 2026-11-30 | RF-ORG-19 hides all photos from a device; deleting them is one by one (RF-ORG-18). Added RF-MOD-09: the moderator does the same. |
 | 1.14 | 2026-12-02 | Guests upload only photos taken with the camera, one at a time ([ADR 0025](adr/0025-camera-only-uploads.md)). Updated RF-INV-02 and RF-INV-05; uploading from the device's photo library is out of scope (section 10). |
 | 1.15 | 2026-12-02 | The gallery is an animated display of the visible photos that the organizer can share through a gallery link. Added RN-12, RF-ORG-26 and RF-ORG-27. Updated sections 1.1, 6.3, 8 and 10. |
+| 1.16 | 2026-12-02 | RF-ADM-09: the administrator lists every user, with email, creation date and administrator role, and searches them by email. |
 
 ---
 
@@ -148,7 +149,7 @@ Applies to users: anyone with an account. Guests do not authenticate.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| RF-ADM-09 | The system must allow the administrator to **search users** by email. | M |
+| RF-ADM-09 | The system must allow the administrator to **list users** with their email, creation date and whether they are administrators, and **search them** by email. | M |
 | RF-ADM-10 | The system must allow the administrator to **block and unblock** a user (P-09, RN-09). | M |
 | RF-ADM-11 | The system must allow the administrator to **delete** a user (RN-10). | S |
 | RF-ADM-12 | The system must allow the administrator to **grant and revoke the administrator role** for another user. | S |

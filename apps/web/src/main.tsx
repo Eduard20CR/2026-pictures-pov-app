@@ -25,6 +25,7 @@ import CreateEventPage from './features/admin/pages/CreateEventPage.tsx'
 import DeletedEventsPage from './features/admin/pages/DeletedEventsPage.tsx'
 import AdminEventsPage from './features/admin/pages/AdminEventsPage.tsx'
 import ManageEventPage from './features/admin/pages/ManageEventPage.tsx'
+import AdminUsersPage from './features/admin/pages/AdminUsersPage.tsx'
 
 const queryClient = new QueryClient()
 
@@ -59,6 +60,7 @@ const router = createBrowserRouter([
               { path: "/admin/events/new", element: <CreateEventPage /> },
               { path: "/admin/events/deleted", element: <DeletedEventsPage /> },
               { path: "/admin/events/:eventId", element: <ManageEventPage /> },
+              { path: "/admin/users", element: <AdminUsersPage /> },
               // Any other /admin path: refused for non-admins, 404 for admins.
               { path: "/admin/*", element: <NotFoundPage /> },
             ],

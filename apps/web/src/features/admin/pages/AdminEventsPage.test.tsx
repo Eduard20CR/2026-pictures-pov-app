@@ -72,3 +72,9 @@ test('"Eventos eliminados" links to the deleted events list', () => {
 
     expect(screen.getByRole('link', { name: 'Eventos eliminados' }).getAttribute('href')).toBe('/admin/events/deleted')
 })
+
+test('"Usuarios" links to the users list', () => {
+    renderPage()
+
+    expect(screen.getByRole('link', { name: 'Usuarios' }).getAttribute('href')).toBe('/admin/users')
+})
