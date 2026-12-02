@@ -9,6 +9,7 @@ import { EventStatusScreen } from '../components/EventStatusScreen'
 import { GuestNameDialog } from '../components/GuestNameDialog'
 import { useGuestName } from '../hooks/useGuestName'
 import { useGuestBan } from '../hooks/useGuestBan'
+import { PHOTO_RETENTION_DAYS } from '../../../shared/retention'
 
 function GuestEventPage() {
     const { publicCode = '' } = useParams()
@@ -90,9 +91,10 @@ function GuestEventPage() {
                     onSelect={addFiles}
                 />
 
-                {/* Right below the upload button so a phone shows it without scrolling. 90 days is P-05. */}
+                {/* Right below the upload button so a phone shows it without scrolling. */}
                 <p className="text-center text-sm">
-                    🔒 Solo los organizadores de este evento verán tus fotos. Se borran 90 días después del evento.{' '}
+                    🔒 Solo los organizadores de este evento verán tus fotos. Se borran {PHOTO_RETENTION_DAYS} días
+                    después del evento.{' '}
                     {/* New tab: leaving the page would lose the upload list. */}
                     <Link to="/privacy" target="_blank" className="underline">
                         Más info
