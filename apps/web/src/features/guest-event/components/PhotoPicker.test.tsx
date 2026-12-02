@@ -6,33 +6,29 @@ import { PhotoPicker } from './PhotoPicker'
 afterEach(cleanup)
 
 function photo(name: string) {
-    return new File(['contenido'], name, { type: 'image/jpeg' })
+    return new File(['content'], name, { type: 'image/jpeg' })
 }
 
-test('entrega las fotos si elige justo las que le quedan', () => {
-    // Arrange: le quedan 2 fotos
-    const onSelect = vi.fn()
-    render(<PhotoPicker color="#000000" disabled={false} maxFiles={2} onSelect={onSelect} />)
+test('offers only the camera, without the photo library', () => {
+    // Arrange
+    // Act
+    render(<PhotoPicker color="#000000" disabled={false} onSelect={vi.fn()} />)
 
-    // Act: elige 2 fotos de la galería
-    const gallery = screen.getByLabelText('Elegir de galería')
-    fireEvent.change(gallery, { target: { files: [photo('a.jpg'), photo('b.jpg')] } })
-
-    // Assert: se entregan las 2
-    expect(onSelect).toHaveBeenCalledOnce()
-    expect(onSelect.mock.calls[0][0]).toHaveLength(2)
-    expect(screen.queryByRole('alert')).toBeNull()
+    // Assert: a single button that opens the camera and takes one photo at a time
+    expect(screen.queryByLabelText('Elegir de galería')).toBeNull()
+    const camera = screen.getByLabelText('Tomar foto') as HTMLInputElement
+    expect(camera.getAttribute('capture')).toBe('environment')
+    expect(camera.multiple).toBe(false)
 })
-test('avisa y no entrega nada si elige más fotos de las que le quedan', () => {
-    // Arrange: le quedan 2 fotos
+test('hands over the photo taken', () => {
+    // Arrange
     const onSelect = vi.fn()
-    render(<PhotoPicker color="#000000" disabled={false} maxFiles={2} onSelect={onSelect} />)
+    render(<PhotoPicker color="#000000" disabled={false} onSelect={onSelect} />)
 
-    // Act: elige 3 fotos de la galería
-    const gallery = screen.getByLabelText('Elegir de galería')
-    fireEvent.change(gallery, { target: { files: [photo('a.jpg'), photo('b.jpg'), photo('c.jpg')] } })
+    // Act: the guest takes a photo
+    fireEvent.change(screen.getByLabelText('Tomar foto'), { target: { files: [photo('a.jpg')] } })
 
-    // Assert: No se entrega nada y muestra mensaje de error.
-    expect(onSelect).not.toHaveBeenCalledOnce()
-    expect(screen.getByRole('alert').textContent).toBe('Solo te quedan 2 fotos. Elige de nuevo.')
+    // Assert: that photo is handed over
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(onSelect.mock.calls[0][0]).toEqual([expect.objectContaining({ name: 'a.jpg' })])
 })

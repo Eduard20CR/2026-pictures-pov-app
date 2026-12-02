@@ -4,9 +4,9 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.13 |
+| Version | 1.14 |
 | Status | Ready |
-| Date | 2026-11-30 |
+| Date | 2026-12-02 |
 | Owner | Oscar |
 
 ## Change history
@@ -36,6 +36,7 @@
 | 1.11 | 2026-11-30 | RN-06: states Open, Closed and Deleted; Deleted replaces Archived and is a state ([ADR 0024](adr/0024-deleted-event-state.md)); only the administrator opens, closes and deletes events; no upload window. Retired RF-ORG-04. Added RF-ADM-14 and RF-ADM-15. Updated RF-ADM-07, RF-SIS-05 and RN-10. |
 | 1.12 | 2026-11-30 | RF-ADM-03 lists the editable event data: name, event date, per-device photo limit and expected guests. |
 | 1.13 | 2026-11-30 | RF-ORG-19 hides all photos from a device; deleting them is one by one (RF-ORG-18). Added RF-MOD-09: the moderator does the same. |
+| 1.14 | 2026-12-02 | Guests upload only photos taken with the camera, one at a time ([ADR 0025](adr/0025-camera-only-uploads.md)). Updated RF-INV-02 and RF-INV-05; uploading from the device's photo library is out of scope (section 10). |
 
 ---
 
@@ -239,10 +240,10 @@ A guest can only upload photos, and only while the event is Open (RN-06). A gues
 | ID | Requirement | Priority |
 |---|---|---|
 | RF-INV-01 | The system must allow the guest to **access the event page** from the QR code or the link **without signing in**. | M |
-| RF-INV-02 | The system must allow the guest to **upload photos from their device's gallery or by taking them with the camera**. | M |
+| RF-INV-02 | The system must allow the guest to **upload photos by taking them with the camera**, one at a time ([ADR 0025](adr/0025-camera-only-uploads.md)). | M |
 | RF-INV-03 | The system must **limit the number of photos** a device can upload to an event (RN-01). | M |
 | RF-INV-04 | The system must show the guest **the number of photos they have left** to upload. | M |
-| RF-INV-05 | The system must allow the guest to **select several photos at once**, must show the **status** of each upload and must allow **retrying** a failed upload. | M |
+| RF-INV-05 | The system must show the guest the **status** of each upload and must allow **retrying** a failed upload. | M |
 | RF-INV-06 | The system must **require the guest to give their name** before their first upload to an event, to identify their photos; the guest can change it later. | S |
 | RF-INV-07 | *Retired.* | — |
 | RF-INV-08 | *Retired.* | — |
@@ -286,5 +287,6 @@ The following capabilities are not part of this version (priority W):
 | Facial recognition and automatic grouping by person | — |
 | Native mobile app | The application is web-based and responsive on mobile devices. |
 | Percentage progress bar per upload | Photos upload in a few seconds; the status of each upload is shown instead (RF-INV-05). |
+| Uploading from the device's photo library | Guests upload only photos taken with the camera ([ADR 0025](adr/0025-camera-only-uploads.md)). |
 | Event gallery for guests | Guests do not view other guests' photos. Requirements RF-INV-07, RF-INV-10, RF-ORG-21, RF-MOD-07 and RF-SIS-07 retired. |
 | Guests viewing or deleting their own photos | Guests only upload; organizers and moderators review the photos. Requirements RF-INV-08 and RF-INV-13 retired. |
