@@ -9,6 +9,13 @@ import { EventStatusScreen } from '../components/EventStatusScreen'
 import { GuestNameDialog } from '../components/GuestNameDialog'
 import { useGuestName } from '../hooks/useGuestName'
 import { useGuestBan } from '../hooks/useGuestBan'
+import { AccentScope } from '../../../shared/ui/AccentScope'
+import { List, ListItem } from '../../../shared/ui/Card'
+import { ErrorText } from '../../../shared/ui/ErrorText'
+import { Icon } from '../../../shared/ui/Icon'
+import { IconButton } from '../../../shared/ui/IconButton'
+import { PageLayout } from '../../../shared/ui/PageLayout'
+
 function GuestEventPage() {
     const { publicCode = '' } = useParams()
     const { data: event, isPending, error } = useGuestEvent(publicCode)
@@ -19,11 +26,19 @@ function GuestEventPage() {
     const { uploadItems, addFiles, retryItem, removeItem } = useUploadQueue(publicCode)
 
     if (isPending) {
-        return <p className="p-4 text-center">Cargando...</p>
+        return (
+            <PageLayout tone="guest">
+                <p className="text-center text-muted">Cargando...</p>
+            </PageLayout>
+        )
     }
 
     if (error) {
-        return <p className="p-4 text-center">No pudimos cargar el evento. Intenta de nuevo.</p>
+        return (
+            <PageLayout tone="guest">
+                <ErrorText>No pudimos cargar el evento. Intenta de nuevo.</ErrorText>
+            </PageLayout>
+        )
     }
 
     if (event === null) {
@@ -57,46 +72,48 @@ function GuestEventPage() {
     )
 
     return (
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4">
+        <AccentScope color={event.color}>
             {/* inert: while the dialog is open, nothing behind it takes focus or clicks. */}
-            <div inert={dialogOpen} className="flex flex-col gap-4">
-                <h1 className="text-3xl font-bold" style={{ color: event.color }}>
-                    {event.name}
-                </h1>
-                <p>{event.eventDate}</p>
-                {quota && !banned && (
-                    <p>
-                        Te quedan {quota.remaining} de {quota.limit} fotos.
+            <div inert={dialogOpen} className="contents">
+                <PageLayout
+                    tone="guest"
+                    title={event.name}
+                    // Fixed at the bottom: a guest with a name starts uploading with one tap (RNF-USA-03).
+                    bottomAction={
+                        <PhotoPicker
+                            disabled={banned || isUploading || remaining === 0 || name === null}
+                            onSelect={addFiles}
+                        />
+                    }
+                >
+                    <List>
+                        <ListItem icon="calendar" title={event.eventDate} />
+                        {quota && !banned && (
+                            <ListItem icon="image" title={`Te quedan ${quota.remaining} de ${quota.limit} fotos.`} />
+                        )}
+                        {name !== null && (
+                            <ListItem
+                                icon="user"
+                                title={`Subes fotos como ${name}`}
+                                trailing={
+                                    <IconButton icon="edit" aria-label="Cambiar nombre" onClick={() => setChangingName(true)} />
+                                }
+                            />
+                        )}
+                    </List>
+
+                    {banned && <ErrorText>{GUEST_BANNED_MESSAGE}</ErrorText>}
+
+                    <UploadList items={uploadItems} onRetry={retryItem} onRemove={removeItem} />
+
+                    <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
+                        <Icon name="lock" className="h-4 w-4" />
+                        {/* New tab: leaving the page would lose the upload list. */}
+                        <Link to="/privacy" target="_blank" className="underline">
+                            Acerca de la privacidad
+                        </Link>
                     </p>
-                )}
-
-                {name !== null && (
-                    <p className="flex flex-wrap items-center gap-2">
-                        Subes fotos como {name}
-                        <button type="button" onClick={() => setChangingName(true)} className="rounded border px-2 py-1 text-sm">
-                            Cambiar nombre
-                        </button>
-                    </p>
-                )}
-
-                {banned && <p role="alert">{GUEST_BANNED_MESSAGE}</p>}
-
-                <UploadList items={uploadItems} onRetry={retryItem} onRemove={removeItem} />
-
-                <PhotoPicker
-                    color={event.color}
-                    disabled={banned || isUploading || remaining === 0 || name === null}
-                    onSelect={addFiles}
-                />
-
-                {/* Right below the upload button so a phone shows it without scrolling. */}
-                <p className="text-center text-sm text-gray-500">
-                    <span aria-hidden="true">🔒 </span>
-                    {/* New tab: leaving the page would lose the upload list. */}
-                    <Link to="/privacy" target="_blank" className="underline">
-                        Acerca de la privacidad
-                    </Link>
-                </p>
+                </PageLayout>
             </div>
 
             {dialogOpen && (
@@ -107,7 +124,7 @@ function GuestEventPage() {
                     onSaved={() => setChangingName(false)}
                 />
             )}
-        </main>
+        </AccentScope>
     )
 }
 

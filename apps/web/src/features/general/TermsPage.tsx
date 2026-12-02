@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
+import { PageLayout } from '../../shared/ui/PageLayout'
 
 /** Terms of use a guest accepts with their first name for an event (RF-INV-12, #39). */
 function TermsPage() {
     return (
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4">
-            <h1 className="text-3xl font-bold">Términos de uso</h1>
+        <PageLayout tone="guest" title="Términos de uso">
 
             <section className="flex flex-col gap-1">
                 <h2 className="text-xl font-bold">Qué puedes subir</h2>
@@ -31,7 +31,7 @@ function TermsPage() {
                     <Link to="/privacy" className="underline">aviso de privacidad</Link>.
                 </p>
             </section>
-        </main>
+        </PageLayout>
     )
 }
 

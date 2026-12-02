@@ -1,12 +1,12 @@
 import { BACKUP_RETENTION_DAYS, PHOTO_RETENTION_DAYS } from '../../shared/retention'
+import { PageLayout } from '../../shared/ui/PageLayout'
 
 const CONTACT_EMAIL = 'scarus.dev@gmail.com'
 
 /** Full privacy notice for guests (#202); the guest page shows a one-line summary that links here. */
 function PrivacyPage() {
     return (
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4">
-            <h1 className="text-3xl font-bold">Aviso de privacidad</h1>
+        <PageLayout tone="guest" title="Aviso de privacidad">
 
             <section className="flex flex-col gap-1">
                 <h2 className="text-xl font-bold">Qué guardamos</h2>
@@ -43,13 +43,13 @@ function PrivacyPage() {
                 <p>
                     El responsable es el autor de Pictures POV. Las fotos se guardan en servidores de Amazon Web
                     Services. Para pedir que se borren tus fotos o tu nombre, escribe a{' '}
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="break-all underline">
                         {CONTACT_EMAIL}
                     </a>
                     .
                 </p>
             </section>
-        </main>
+        </PageLayout>
     )
 }
 

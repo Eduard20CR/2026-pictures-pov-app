@@ -272,7 +272,7 @@ test('lets the guest change their name', async () => {
 
     // Act: the guest opens "Cambiar nombre", sees their name and saves a new one
     renderPage()
-    fireEvent.click(await screen.findByText('Cambiar nombre'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cambiar nombre' }))
     const dialog = screen.getByRole('dialog')
     const input = within(dialog).getByLabelText('Tu nombre') as HTMLInputElement
     expect(input.value).toBe('Ana')
@@ -290,7 +290,7 @@ test('the guest can cancel changing their name', async () => {
 
     // Act
     renderPage()
-    fireEvent.click(await screen.findByText('Cambiar nombre'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cambiar nombre' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByText('Cancelar'))
 
     // Assert
@@ -379,4 +379,16 @@ test('links to the privacy notice', () => {
     renderPage()
 
     expect(screen.getByRole('link', { name: 'Acerca de la privacidad' }).getAttribute('href')).toBe('/privacy')
+})
+
+test('paints the page with the event color', () => {
+    // Arrange: mockActiveEvent gives the event the color #000000
+    mockActiveEvent()
+
+    // Act
+    renderPage()
+
+    // Assert: the event color replaces the app accent around the page
+    const scope = screen.getByRole('heading', { name: 'Birthday' }).closest<HTMLElement>('[style]')
+    expect(scope?.style.getPropertyValue('--accent')).toBe('#000000')
 })

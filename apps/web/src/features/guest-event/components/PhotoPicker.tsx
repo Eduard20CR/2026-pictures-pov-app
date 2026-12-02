@@ -1,14 +1,15 @@
 import type { ChangeEvent } from 'react'
+import { buttonClasses } from '../../../shared/ui/buttonClasses'
+import { Icon } from '../../../shared/ui/Icon'
 
 const ACCEPTED_TYPES = 'image/jpeg,image/png,image/webp,image/heic'
 
 type Props = {
-    color: string
     disabled: boolean
     onSelect: (files: File[]) => void
 }
 
-export function PhotoPicker({ color, disabled, onSelect }: Props) {
+export function PhotoPicker({ disabled, onSelect }: Props) {
     function handleChange(event: ChangeEvent<HTMLInputElement>) {
         const files = Array.from(event.target.files ?? []).slice(0, 1)
         event.target.value = ''
@@ -18,22 +19,19 @@ export function PhotoPicker({ color, disabled, onSelect }: Props) {
         }
     }
 
+    // A label styled as the primary button: tapping it opens the camera.
     return (
-        <div className="mt-auto flex flex-col gap-3">
-            <label
-                className="cursor-pointer rounded-lg py-3 text-center font-semibold text-white has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
-                style={{ backgroundColor: color }}
-            >
-                Tomar foto
-                <input
-                    type="file"
-                    accept={ACCEPTED_TYPES}
-                    capture="environment"
-                    className="hidden"
-                    disabled={disabled}
-                    onChange={handleChange}
-                />
-            </label>
-        </div>
+        <label className={`${buttonClasses('primary', true)} cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50`}>
+            <Icon name="camera" />
+            Tomar foto
+            <input
+                type="file"
+                accept={ACCEPTED_TYPES}
+                capture="environment"
+                className="hidden"
+                disabled={disabled}
+                onChange={handleChange}
+            />
+        </label>
     )
 }
