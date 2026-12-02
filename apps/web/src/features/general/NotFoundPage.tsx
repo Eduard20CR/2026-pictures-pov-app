@@ -1,15 +1,15 @@
 import { Link } from 'react-router'
+import { buttonClasses } from '../../shared/ui/buttonClasses'
+import { StatusScreen } from '../../shared/ui/StatusScreen'
 
-function NotFoundPage() {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-      <h1 className="text-6xl font-bold">404</h1>
-      <p className="text-lg">Page not found</p>
-      <Link to="/" className="mt-2 rounded border px-3 py-1">
-        Go home
-      </Link>
-    </div>
-  )
+/** Any address the app does not know (#379). */
+export default function NotFoundPage() {
+    return (
+        <StatusScreen
+            icon="image"
+            title="Página no encontrada"
+            text="La dirección no existe o cambió."
+            action={<Link to="/" className={buttonClasses('primary')}>Volver al inicio</Link>}
+        />
+    )
 }
-
-export default NotFoundPage
