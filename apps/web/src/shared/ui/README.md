@@ -11,7 +11,7 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 | Organizer and admin | `PageLayout tone="app"` (default): cream background, wide column, the app's own accent (rose). |
 | One accent | Use `bg-accent`, `text-accent`, `bg-accent-soft`; never a hard-coded color. |
 | Data | Cards or `List`/`ListItem`, never wide tables. |
-| Main action | `bottomAction` of `PageLayout`: fixed at the bottom. |
+| Main action | `bottomAction` of `PageLayout`: sticks to the bottom while scrolling and rests above the footer. |
 | Navigation | `src/app/AppLayout.tsx` holds the navigation, sign out and footer for every screen; screens never add their own. |
 | Radius | Cards and dialogs `rounded-3xl`, fields `rounded-2xl`, buttons pill. |
 

@@ -37,8 +37,8 @@ export function PageLayout({ tone = 'app', title, backTo, headerActions, bottomA
                 {children}
             </main>
             {bottomAction && (
-                // data-bottom-action: AppLayout's footer pads itself so the bar never covers it.
-                <div data-bottom-action className={`fixed inset-x-0 bottom-0 z-30 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur ${guest ? 'bg-white/90' : 'bg-cream/90'}`}>
+                // sticky, not fixed: it stays at the bottom while scrolling and rests above the footer at the end.
+                <div className={`sticky bottom-0 z-30 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur ${guest ? 'bg-white/90' : 'bg-cream/90'}`}>
                     <div className={`mx-auto flex ${guest ? 'max-w-md' : 'max-w-md sm:max-w-5xl sm:justify-end'} gap-2 [&>*]:flex-1 sm:[&>*]:flex-none`}>
                         {bottomAction}
                     </div>
