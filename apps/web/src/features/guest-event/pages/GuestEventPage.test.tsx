@@ -122,10 +122,10 @@ test('shows an error when the photo is larger than 20 MB', async () => {
     mockActiveEvent()
     vi.mocked(createPresignedUpload).mockRejectedValue(new UploadError('FILE_TOO_LARGE'))
 
-    // Act: the guest picks a photo from the gallery
+    // Act: the guest takes a photo
     renderPage()
-    const gallery = screen.getByLabelText('Elegir de galería')
-    fireEvent.change(gallery, { target: { files: [photo('a.jpg')] } })
+    const camera = screen.getByLabelText('Tomar foto')
+    fireEvent.change(camera, { target: { files: [photo('a.jpg')] } })
 
     // Assert: the guest sees the error message under the photo
     expect(await screen.findByText('La foto pesa más de 20 MB.')).toBeDefined()
@@ -135,10 +135,10 @@ test('shows "Lista ✓" when the photo uploads successfully', async () => {
     // Arrange: an active event; beforeEach already makes every upload succeed
     mockActiveEvent()
 
-    // Act: the guest picks a photo from the gallery
+    // Act: the guest takes a photo
     renderPage()
-    const gallery = screen.getByLabelText('Elegir de galería')
-    fireEvent.change(gallery, { target: { files: [photo('a.jpg')] } })
+    const camera = screen.getByLabelText('Tomar foto')
+    fireEvent.change(camera, { target: { files: [photo('a.jpg')] } })
 
     // Assert: the photo's row says it is done
     expect(await screen.findByText('Lista ✓')).toBeDefined()
@@ -154,9 +154,8 @@ test('disables the buttons when the guest has no photos left', () => {
     // Act
     renderPage()
 
-    // Assert: the guest cannot pick photos from the camera or the gallery
+    // Assert: the guest cannot take photos
     expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(true)
-    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(true)
 })
 
 
@@ -167,8 +166,8 @@ test('retries a failed upload reusing the same upload URL', async () => {
 
     // Act: the guest picks a photo, waits for the retry button and taps it
     renderPage()
-    const gallery = screen.getByLabelText('Elegir de galería')
-    fireEvent.change(gallery, { target: { files: [photo('a.jpg')] } })
+    const camera = screen.getByLabelText('Tomar foto')
+    fireEvent.change(camera, { target: { files: [photo('a.jpg')] } })
     fireEvent.click(await screen.findByText('Reintentar'))
 
     // Assert: the photo is done, with one upload URL (one quota slot) and two uploads
@@ -182,13 +181,15 @@ test('shows the status of each photo when several are uploaded', async () => {
     mockActiveEvent()
     vi.mocked(uploadPhotoToS3).mockRejectedValueOnce(new UploadError('S3_UPLOAD_FAILED'))
 
-    // Act: the guest picks two photos at once
+    // Act: the guest takes one photo, then another once the first one failed
     renderPage()
-    const gallery = screen.getByLabelText('Elegir de galería')
-    fireEvent.change(gallery, { target: { files: [photo('a.jpg'), photo('b.jpg')] } })
+    const camera = screen.getByLabelText('Tomar foto') as HTMLInputElement
+    fireEvent.change(camera, { target: { files: [photo('a.jpg')] } })
+    expect(await screen.findByText('Falló')).toBeDefined()
+    fireEvent.change(camera, { target: { files: [photo('b.jpg')] } })
 
     // Assert: each photo shows its own status
-    expect(await screen.findByText('Falló')).toBeDefined()
+    expect(screen.getByText('Falló')).toBeDefined()
     expect(await screen.findByText('Lista ✓')).toBeDefined()
     expect(createPresignedUpload).toHaveBeenCalledTimes(2)
     expect(uploadPhotoToS3).toHaveBeenCalledTimes(2)
@@ -204,7 +205,7 @@ test('asks a guest without a name for it before they can upload', async () => {
     renderPage()
     const dialog = await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })
     expect(within(dialog).queryByText('Cancelar')).toBeNull()
-    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(true)
+    expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(true)
     fireEvent.change(within(dialog).getByLabelText('Tu nombre'), { target: { value: 'María' } })
     fireEvent.click(within(dialog).getByText('Continuar'))
 
@@ -212,7 +213,7 @@ test('asks a guest without a name for it before they can upload', async () => {
     expect(await screen.findByText('Subes fotos como María')).toBeDefined()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(saveGuestName).toHaveBeenCalledWith('abc', 'María')
-    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(false)
+    expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(false)
 })
 
 test('does not ask a guest who already gave their name', async () => {
@@ -300,7 +301,6 @@ test('tells a banned device it can no longer upload and disables the buttons', a
     expect((await screen.findByRole('alert')).textContent).toBe('Ya no puedes subir fotos a este evento.')
     expect(screen.queryByText('Te quedan 7 de 10 fotos.')).toBeNull()
     expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(true)
-    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(true)
 })
 
 test('an upload refused because the device was just banned says so and offers no retry', async () => {
@@ -311,13 +311,13 @@ test('an upload refused because the device was just banned says so and offers no
 
     // Act: the guest picks a photo
     renderPage()
-    await waitFor(() => expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(false))
-    fireEvent.change(screen.getByLabelText('Elegir de galería'), { target: { files: [photo('a.jpg')] } })
+    await waitFor(() => expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(false))
+    fireEvent.change(screen.getByLabelText('Tomar foto'), { target: { files: [photo('a.jpg')] } })
 
     // Assert: the same message under the photo and on the page, no retry, and no more picking
     await waitFor(() => expect(screen.getAllByText('Ya no puedes subir fotos a este evento.')).toHaveLength(2))
     expect(screen.queryByText('Reintentar')).toBeNull()
-    expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(true)
+    expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(true)
 })
 
 test('an unbanned device uploads again up to its remaining quota after reloading', async () => {
@@ -329,7 +329,7 @@ test('an unbanned device uploads again up to its remaining quota after reloading
     renderPage()
 
     // Assert: no ban message, the quota shows and the guest can pick photos
-    await waitFor(() => expect((screen.getByLabelText('Elegir de galería') as HTMLInputElement).disabled).toBe(false))
+    await waitFor(() => expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(false))
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByText('Te quedan 7 de 10 fotos.')).toBeDefined()
 })

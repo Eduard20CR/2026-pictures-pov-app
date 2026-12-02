@@ -87,7 +87,6 @@ function GuestEventPage() {
                 <PhotoPicker
                     color={event.color}
                     disabled={banned || isUploading || remaining === 0 || name === null}
-                    maxFiles={remaining}
                     onSelect={addFiles}
                 />
             </div>
