@@ -2,6 +2,10 @@ import { type SubmitEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../../api/ApiError'
 import { GUEST_NAME_MAX_LENGTH } from '../../../shared/guestName'
+import { Button } from '../../../shared/ui/Button'
+import { Dialog } from '../../../shared/ui/Dialog'
+import { ErrorText } from '../../../shared/ui/ErrorText'
+import { Checkbox, Field } from '../../../shared/ui/Field'
 import { useSaveGuestName } from '../hooks/useGuestName'
 
 type Props = {
@@ -16,6 +20,7 @@ type Props = {
 export function GuestNameDialog({ publicCode, currentName, onCancel, onSaved }: Props) {
     const saving = useSaveGuestName(publicCode)
     const errorCode = saving.error instanceof ApiError ? saving.error.code : ''
+    const invalidName = saving.isError && errorCode === 'VALIDATION_FAILED'
     // A saved name implies the terms were accepted, so only a first name asks for them (RF-INV-12).
     const asksTerms = currentName === null
     const [termsAccepted, setTermsAccepted] = useState(false)
@@ -26,62 +31,43 @@ export function GuestNameDialog({ publicCode, currentName, onCancel, onSaved }: 
     }
 
     return (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/50 p-4">
-            <form
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="guest-name-title"
-                onSubmit={handleSubmit}
-                className="flex w-full max-w-sm flex-col gap-3 rounded bg-white p-4 text-black"
-            >
-                <h2 id="guest-name-title" className="text-xl font-bold">¿Cómo te llamas?</h2>
-                <p className="text-sm">Así los organizadores sabrán quién tomó tus fotos.</p>
-                <label className="flex flex-col gap-1">
-                    Tu nombre
-                    <input
-                        name="name"
-                        defaultValue={currentName ?? ''}
-                        required
-                        maxLength={GUEST_NAME_MAX_LENGTH}
-                        autoFocus
-                        className="rounded border px-3 py-2"
-                    />
-                </label>
-                {asksTerms && (
-                    <label className="flex items-start gap-2 text-sm">
-                        <input
-                            type="checkbox"
-                            checked={termsAccepted}
-                            onChange={(e) => setTermsAccepted(e.target.checked)}
-                            className="mt-1"
-                        />
-                        {/* New tab: leaving the page would lose the upload list. */}
-                        <span>
-                            Acepto los{' '}
-                            <Link to="/terms" target="_blank" className="underline">términos de uso</Link>
-                            {' '}y leí el{' '}
-                            <Link to="/privacy" target="_blank" className="underline">aviso de privacidad</Link>
-                        </span>
-                    </label>
-                )}
-                <div className="flex justify-end gap-2">
+        <Dialog
+            title="¿Cómo te llamas?"
+            description="Así los organizadores sabrán quién tomó tus fotos."
+            icon="user"
+            onSubmit={handleSubmit}
+            actions={
+                <>
                     {onCancel && (
-                        <button type="button" onClick={onCancel} className="rounded border px-4 py-2">
+                        <Button variant="secondary" onClick={onCancel}>
                             Cancelar
-                        </button>
+                        </Button>
                     )}
-                    <button type="submit" disabled={saving.isPending || (asksTerms && !termsAccepted)} className="rounded border px-4 py-2 disabled:opacity-50">
+                    <Button type="submit" disabled={saving.isPending || (asksTerms && !termsAccepted)}>
                         {saving.isPending ? 'Guardando...' : 'Continuar'}
-                    </button>
-                </div>
-                {saving.isError && (
-                    <p role="alert">
-                        {errorCode === 'VALIDATION_FAILED'
-                            ? `Escribe un nombre de hasta ${GUEST_NAME_MAX_LENGTH} caracteres.`
-                            : 'No se pudo guardar tu nombre. Intenta de nuevo.'}
-                    </p>
-                )}
-            </form>
-        </div>
+                    </Button>
+                </>
+            }
+        >
+            <Field
+                label="Tu nombre"
+                name="name"
+                defaultValue={currentName ?? ''}
+                required
+                maxLength={GUEST_NAME_MAX_LENGTH}
+                autoFocus
+                error={invalidName ? `Escribe un nombre de hasta ${GUEST_NAME_MAX_LENGTH} caracteres.` : undefined}
+            />
+            {asksTerms && (
+                <Checkbox checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)}>
+                    {/* New tab: leaving the page would lose the upload list. */}
+                    Acepto los{' '}
+                    <Link to="/terms" target="_blank" className="underline">términos de uso</Link>
+                    {' '}y leí el{' '}
+                    <Link to="/privacy" target="_blank" className="underline">aviso de privacidad</Link>
+                </Checkbox>
+            )}
+            {saving.isError && !invalidName && <ErrorText>No se pudo guardar tu nombre. Intenta de nuevo.</ErrorText>}
+        </Dialog>
     )
 }

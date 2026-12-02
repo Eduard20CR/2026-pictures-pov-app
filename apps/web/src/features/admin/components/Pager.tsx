@@ -1,3 +1,5 @@
+import { Button } from '../../../shared/ui/Button'
+
 // "Anterior / Página n de m / Siguiente" for the admin lists; page is zero-based.
 export default function Pager({ page, totalPages, onPageChange }: {
     page: number
@@ -5,22 +7,14 @@ export default function Pager({ page, totalPages, onPageChange }: {
     onPageChange: (page: number) => void
 }) {
     return (
-        <div className="flex items-center gap-4">
-            <button
-                onClick={() => onPageChange(page - 1)}
-                disabled={page === 0}
-                className="rounded border px-4 py-2 disabled:opacity-50"
-            >
+        <nav aria-label="Páginas" className="flex items-center justify-between gap-2">
+            <Button variant="secondary" onClick={() => onPageChange(page - 1)} disabled={page === 0}>
                 Anterior
-            </button>
-            <span>Página {page + 1} de {Math.max(totalPages, 1)}</span>
-            <button
-                onClick={() => onPageChange(page + 1)}
-                disabled={page >= totalPages - 1}
-                className="rounded border px-4 py-2 disabled:opacity-50"
-            >
+            </Button>
+            <span className="min-w-0 text-center text-sm text-muted">Página {page + 1} de {Math.max(totalPages, 1)}</span>
+            <Button variant="secondary" onClick={() => onPageChange(page + 1)} disabled={page >= totalPages - 1}>
                 Siguiente
-            </button>
-        </div>
+            </Button>
+        </nav>
     )
 }

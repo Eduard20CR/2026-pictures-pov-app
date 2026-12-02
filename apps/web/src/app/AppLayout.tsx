@@ -14,7 +14,7 @@ export default function AppLayout() {
     const signOut = useSignOut()
 
     return (
-        <div className="group/app flex min-h-dvh flex-col">
+        <div className="flex min-h-dvh flex-col">
             <header className="border-b border-line bg-white">
                 <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-2 px-4">
                     <Link to="/" className="mr-auto flex min-h-11 items-center gap-2 font-extrabold">
@@ -35,8 +35,7 @@ export default function AppLayout() {
                 <Outlet />
             </div>
 
-            {/* When the page has a fixed bottom action (PageLayout), the footer makes room for it. */}
-            <footer className="border-t border-line bg-white p-4 text-center text-sm text-muted group-has-[[data-bottom-action]]/app:pb-28">
+            <footer className="border-t border-line bg-white p-4 text-center text-sm text-muted">
                 © {new Date().getFullYear()} Pictures POV
             </footer>
         </div>

@@ -20,13 +20,14 @@ export function Dialog({ title, description, icon, children, actions, onSubmit }
     const titleId = useId()
 
     return (
-        <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-stone-900/40 p-4">
+        <div className="fixed inset-0 z-40 flex justify-center overflow-y-auto bg-stone-900/40 p-4">
             <form
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
                 onSubmit={onSubmit ?? ((e) => e.preventDefault())}
-                className="flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-white p-6 text-ink"
+                // my-auto, not items-center: a card taller than the screen scrolls from its top instead of losing it.
+                className="my-auto flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-white p-6 text-ink"
             >
                 <div className="flex flex-col items-center gap-2 text-center">
                     {icon && <IconBadge name={icon} size="lg" />}

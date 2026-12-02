@@ -21,9 +21,13 @@ export function Stat({ label, value, icon }: { label: string; value: ReactNode; 
 }
 
 /** Rows inside one card, separated by lines. Use instead of tables. */
-export function List({ children, label }: { children: ReactNode; label?: string }) {
+export function List({ children, label, outlined = false }: { children: ReactNode; label?: string; outlined?: boolean }) {
+    // outlined: each row its own bordered tile, for the guest page's white background.
+    const classes = outlined
+        ? 'flex flex-col gap-3 [&>li]:rounded-2xl [&>li]:border [&>li]:border-line'
+        : 'divide-y divide-stone-100 rounded-3xl bg-white shadow-card'
     return (
-        <ul aria-label={label} className="divide-y divide-stone-100 rounded-3xl bg-white shadow-card">
+        <ul aria-label={label} className={classes}>
             {children}
         </ul>
     )

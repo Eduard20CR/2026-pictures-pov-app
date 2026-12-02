@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useAdminEvent } from '../hooks/useAdminEvent'
 import { useDeleteEvent } from '../hooks/useDeleteEvent'
 import { useChangeEventStatus } from '../hooks/useChangeEventStatus'
@@ -10,67 +10,87 @@ import { useEventUsage } from '../hooks/useEventUsage'
 import { ApiError } from '../../../api/ApiError'
 import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
 import { IMAGES_PER_USER_MAX } from '../../../shared/imagesPerUser'
-import { STATUS_LABELS } from '../labels'
+import { STATUS_LABELS, STATUS_TONES } from '../labels'
 import { formatDeletedAt } from '../formatDeletedAt'
 import { formatBytes } from '../../../shared/formatBytes'
-import type { AdminEvent } from '../types'
+import { Badge } from '../../../shared/ui/Badge'
+import { Button } from '../../../shared/ui/Button'
+import { Card, Stat } from '../../../shared/ui/Card'
+import { Dialog } from '../../../shared/ui/Dialog'
+import { EmptyState } from '../../../shared/ui/EmptyState'
+import { ErrorText } from '../../../shared/ui/ErrorText'
+import { Field } from '../../../shared/ui/Field'
+import { IconBadge, type IconName } from '../../../shared/ui/Icon'
+import { PageLayout } from '../../../shared/ui/PageLayout'
+import type { AdminEvent, ChangeableEventStatus } from '../types'
 
 // Admin page of one event: its data, its photo usage and the actions on it (RF-ADM-03, RF-ADM-04, RF-ADM-08, RF-ADM-14), read-only once Deleted (RF-ADM-15). Never its photos.
 export default function ManageEventPage() {
     const { eventId = '' } = useParams()
     const event = useAdminEvent(eventId)
-    const isDeleted = event.data?.status === 'DELETED'
-    const backLink = isDeleted
-        ? { to: '/admin/events/deleted', label: 'Volver a Eventos eliminados' }
-        : { to: '/admin/events', label: 'Volver a Eventos' }
+    const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+    const adminEvent = event.data
+    const isDeleted = adminEvent?.status === 'DELETED'
 
     return (
-        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
-            <Link to={backLink.to} className="self-start text-sm underline">
-                {backLink.label}
-            </Link>
-
-            {event.isPending && <p>Cargando evento...</p>}
-            {event.isError && <p role="alert">No se pudo cargar el evento. Intenta de nuevo.</p>}
-            {event.data === null && <h1 className="text-2xl font-bold">Evento no encontrado</h1>}
-            {event.data && (
+        <PageLayout title={adminEvent?.name} backTo={isDeleted ? '/admin/events/deleted' : '/admin/events'}>
+            {event.isPending && <p className="text-muted">Cargando evento...</p>}
+            {event.isError && <Card><p role="alert">No se pudo cargar el evento. Intenta de nuevo.</p></Card>}
+            {adminEvent === null && <EmptyState icon="calendar" title="Evento no encontrado" />}
+            {adminEvent && (
                 <>
-                    <h1 className="text-2xl font-bold">{event.data.name}</h1>
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                        <dt className="font-semibold">Fecha</dt>
-                        <dd>{event.data.eventDate}</dd>
-                        <dt className="font-semibold">Estado</dt>
-                        <dd>{STATUS_LABELS[event.data.status]}</dd>
-                        <dt className="font-semibold">Organizador</dt>
-                        <dd>{event.data.organizerEmail ?? 'Sin organizador'}</dd>
-                        {isDeleted && <DeletedEventData event={event.data} />}
-                    </dl>
-                    {!isDeleted && (
-                        <>
-                            <EventUsage eventId={event.data.id} />
-                            <EditEvent event={event.data} />
-                            <ReassignEvent eventId={event.data.id} />
-                            <ChangeStatus eventId={event.data.id} status={event.data.status} />
-                            <DeleteEvent eventId={event.data.id} name={event.data.name} />
-                        </>
-                    )}
+                    {/* inert: while the dialog is open, nothing behind it takes focus or clicks. */}
+                    <div inert={isConfirmingDelete} className="flex flex-col gap-5">
+                        <div className="-mt-2 flex flex-wrap gap-2">
+                            <Badge tone={STATUS_TONES[adminEvent.status]}>{STATUS_LABELS[adminEvent.status]}</Badge>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                            <Stat icon="calendar" label="Fecha" value={<span className="text-lg">{adminEvent.eventDate}</span>} />
+                            <Stat icon="camera" label="Fotos por dispositivo" value={adminEvent.imagesPerUser} />
+                            <Stat icon="users" label="Invitados esperados"
+                                  value={adminEvent.expectedGuests ?? <span className="text-lg">Sin definir</span>} />
+                        </div>
+
+                        <div className="grid gap-3 md:grid-cols-2">
+                            <Fact icon="user" label="Organizador" value={adminEvent.organizerEmail ?? 'Sin organizador'} />
+                            {isDeleted && adminEvent.deletedAt && (
+                                <Fact icon="trash" label="Fecha de eliminación" value={formatDeletedAt(adminEvent.deletedAt)} />
+                            )}
+                        </div>
+
+                        {!isDeleted && (
+                            <div className="grid gap-4 lg:grid-cols-2">
+                                <EventUsage eventId={adminEvent.id} />
+                                <ChangeStatus eventId={adminEvent.id} status={adminEvent.status === 'OPEN' ? 'OPEN' : 'CLOSED'} />
+                                <EditEvent event={adminEvent} />
+                                <ReassignEvent eventId={adminEvent.id} />
+                                <Card className="flex flex-col gap-3">
+                                    <h2 className="text-lg font-bold">Eliminar evento</h2>
+                                    <p className="text-sm text-muted">Se elimina para siempre, con todas sus fotos.</p>
+                                    <Button variant="danger" onClick={() => setIsConfirmingDelete(true)} fullWidth>Eliminar evento</Button>
+                                </Card>
+                            </div>
+                        )}
+                    </div>
+
+                    {isConfirmingDelete && <DeleteEventDialog event={adminEvent} onCancel={() => setIsConfirmingDelete(false)} />}
                 </>
             )}
-        </main>
+        </PageLayout>
     )
 }
 
-// A Deleted event is read-only (RF-ADM-15): the data its forms would show, plus when it was deleted.
-function DeletedEventData({ event }: { event: AdminEvent }) {
+// A fact shown in full, never cut: an email must stay readable on a 360 px phone.
+function Fact({ icon, label, value }: { icon: IconName, label: string, value: string }) {
     return (
-        <>
-            <dt className="font-semibold">Límite de fotos</dt>
-            <dd>{event.imagesPerUser}</dd>
-            <dt className="font-semibold">Invitados esperados</dt>
-            <dd>{event.expectedGuests ?? 'Sin definir'}</dd>
-            <dt className="font-semibold">Fecha de eliminación</dt>
-            <dd>{event.deletedAt && formatDeletedAt(event.deletedAt)}</dd>
-        </>
+        <Card className="flex items-center gap-3">
+            <IconBadge name={icon} />
+            <div className="min-w-0">
+                <p className="font-semibold break-all">{value}</p>
+                <p className="text-sm text-muted">{label}</p>
+            </div>
+        </Card>
     )
 }
 
@@ -79,22 +99,42 @@ function EventUsage({ eventId }: { eventId: string }) {
     const usage = useEventUsage()
 
     return (
-        <section className="flex flex-col gap-3 rounded border p-4">
-            <h2 className="text-lg font-semibold">Uso de fotos</h2>
+        <Card className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold">Uso de fotos</h2>
             {usage.data && (
-                <p role="status">
+                <p role="status" className="text-2xl font-extrabold">
                     {usage.data.photoCount.toLocaleString('es')} {usage.data.photoCount === 1 ? 'foto' : 'fotos'} · {formatBytes(usage.data.totalBytes)}
                 </p>
             )}
-            {usage.isError && <p role="alert">No se pudo calcular el uso. Intenta de nuevo.</p>}
-            <button
-                onClick={() => usage.mutate(eventId)}
-                disabled={usage.isPending}
-                className="self-start rounded border px-4 py-2 disabled:opacity-50"
-            >
+            {usage.isError && <ErrorText>No se pudo calcular el uso. Intenta de nuevo.</ErrorText>}
+            <Button variant="secondary" onClick={() => usage.mutate(eventId)} disabled={usage.isPending} fullWidth>
                 Calcular uso
-            </button>
-        </section>
+            </Button>
+        </Card>
+    )
+}
+
+// Reversible, so no confirmation, unlike delete.
+function ChangeStatus({ eventId, status }: { eventId: string, status: ChangeableEventStatus }) {
+    const changeStatus = useChangeEventStatus()
+    const isOpen = status === 'OPEN'
+
+    return (
+        <Card className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold">Subidas</h2>
+            <p className="text-sm text-muted">
+                {isOpen ? 'Los invitados pueden subir fotos.' : 'Los invitados no pueden subir fotos.'}
+            </p>
+            {changeStatus.isError && <ErrorText>No se pudo cambiar el estado. Intenta de nuevo.</ErrorText>}
+            <Button
+                variant="secondary"
+                onClick={() => changeStatus.mutate({ eventId, status: isOpen ? 'CLOSED' : 'OPEN' })}
+                disabled={changeStatus.isPending}
+                fullWidth
+            >
+                {isOpen ? 'Cerrar subidas' : 'Reabrir subidas'}
+            </Button>
+        </Card>
     )
 }
 
@@ -120,36 +160,20 @@ function EditEvent({ event }: { event: AdminEvent }) {
     }
 
     return (
-        <section className="flex flex-col gap-3 rounded border p-4">
-            <h2 className="text-lg font-semibold">Editar datos</h2>
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-                <label className="flex flex-col gap-1">
-                    Nombre
-                    <input name="name" defaultValue={event.name} required maxLength={EVENT_NAME_MAX_LENGTH} className="rounded border px-3 py-2" />
-                    {fieldErrors.name && <span role="alert" className="text-sm text-red-600">{fieldErrors.name}</span>}
-                </label>
-                <label className="flex flex-col gap-1">
-                    Fecha
-                    <input name="eventDate" type="date" defaultValue={event.eventDate} required className="rounded border px-3 py-2" />
-                    {fieldErrors.eventDate && <span role="alert" className="text-sm text-red-600">{fieldErrors.eventDate}</span>}
-                </label>
-                <label className="flex flex-col gap-1">
-                    Fotos por dispositivo
-                    <input name="imagesPerUser" type="number" min={1} max={IMAGES_PER_USER_MAX} defaultValue={event.imagesPerUser} required className="rounded border px-3 py-2" />
-                    {fieldErrors.imagesPerUser && <span role="alert" className="text-sm text-red-600">{fieldErrors.imagesPerUser}</span>}
-                </label>
-                <label className="flex flex-col gap-1">
-                    Invitados esperados
-                    <input name="expectedGuests" type="number" min={1} defaultValue={event.expectedGuests ?? ''} className="rounded border px-3 py-2" />
-                    {fieldErrors.expectedGuests && <span role="alert" className="text-sm text-red-600">{fieldErrors.expectedGuests}</span>}
-                </label>
-                {editEvent.isError && !hasFieldErrors && <p role="alert">No se pudieron guardar los cambios. Intenta de nuevo.</p>}
-                {editEvent.isSuccess && <p role="status">Cambios guardados.</p>}
-                <button type="submit" disabled={editEvent.isPending} className="self-start rounded border px-4 py-2 disabled:opacity-50">
-                    Guardar cambios
-                </button>
+        <Card>
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                <h2 className="text-lg font-bold">Editar datos</h2>
+                <Field label="Nombre" name="name" defaultValue={event.name} required maxLength={EVENT_NAME_MAX_LENGTH} error={fieldErrors.name} />
+                <Field label="Fecha" name="eventDate" type="date" defaultValue={event.eventDate} required error={fieldErrors.eventDate} />
+                <Field label="Fotos por dispositivo" name="imagesPerUser" type="number" min={1} max={IMAGES_PER_USER_MAX}
+                       defaultValue={event.imagesPerUser} required error={fieldErrors.imagesPerUser} />
+                <Field label="Invitados esperados" name="expectedGuests" type="number" min={1}
+                       defaultValue={event.expectedGuests ?? ''} error={fieldErrors.expectedGuests} />
+                {editEvent.isError && !hasFieldErrors && <ErrorText>No se pudieron guardar los cambios. Intenta de nuevo.</ErrorText>}
+                {editEvent.isSuccess && <p role="status" className="text-sm">Cambios guardados.</p>}
+                <Button type="submit" disabled={editEvent.isPending} fullWidth>Guardar cambios</Button>
             </form>
-        </section>
+        </Card>
     )
 }
 
@@ -171,86 +195,47 @@ function ReassignEvent({ eventId }: { eventId: string }) {
     }
 
     return (
-        <section className="flex flex-col gap-3 rounded border p-4">
-            <h2 className="text-lg font-semibold">Reasignar evento</h2>
-            <p className="text-sm">El organizador actual pierde el acceso. El nuevo debe aceptar la invitación para ver el evento.</p>
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-                <label className="flex flex-col gap-1">
-                    Nuevo correo del organizador
-                    <input name="organizerEmail" type="email" required maxLength={320} className="rounded border px-3 py-2" />
-                </label>
-                {reassignEvent.isError && <p role="alert">{errorMessage}</p>}
-                {reassignEvent.isSuccess && <p role="status">Evento reasignado. Invitación pendiente.</p>}
-                <button type="submit" disabled={reassignEvent.isPending} className="self-start rounded border px-4 py-2 disabled:opacity-50">
-                    Reasignar
-                </button>
+        <Card>
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                <h2 className="text-lg font-bold">Reasignar evento</h2>
+                <p className="text-sm text-muted">El organizador actual pierde el acceso. El nuevo debe aceptar la invitación para ver el evento.</p>
+                <Field label="Nuevo correo del organizador" name="organizerEmail" type="email" required maxLength={320} />
+                {reassignEvent.isError && <ErrorText>{errorMessage}</ErrorText>}
+                {reassignEvent.isSuccess && <p role="status" className="text-sm">Evento reasignado. Invitación pendiente.</p>}
+                <Button type="submit" disabled={reassignEvent.isPending} fullWidth>Reasignar</Button>
             </form>
-        </section>
-    )
-}
-
-// Reversible, so no confirmation, unlike delete.
-function ChangeStatus({ eventId, status }: { eventId: string, status: AdminEvent['status'] }) {
-    const changeStatus = useChangeEventStatus()
-
-    if (status === 'DELETED') {
-        return null
-    }
-    const isOpen = status === 'OPEN'
-
-    return (
-        <>
-            {changeStatus.isError && <p role="alert">No se pudo cambiar el estado. Intenta de nuevo.</p>}
-            <button
-                onClick={() => changeStatus.mutate({ eventId, status: isOpen ? 'CLOSED' : 'OPEN' })}
-                disabled={changeStatus.isPending}
-                className="self-start rounded border px-4 py-2 disabled:opacity-50"
-            >
-                {isOpen ? 'Cerrar subidas' : 'Reabrir subidas'}
-            </button>
-        </>
+        </Card>
     )
 }
 
 // The admin must type the event name: a delete is final (RN-06).
-function DeleteEvent({ eventId, name }: { eventId: string, name: string }) {
-    const [isConfirming, setIsConfirming] = useState(false)
+function DeleteEventDialog({ event, onCancel }: { event: AdminEvent, onCancel: () => void }) {
     const [typedName, setTypedName] = useState('')
     const deleteEvent = useDeleteEvent()
     const navigate = useNavigate()
-
-    if (!isConfirming) {
-        return (
-            <button onClick={() => setIsConfirming(true)} className="self-start rounded border border-red-600 px-4 py-2 text-red-600">
-                Eliminar evento
-            </button>
-        )
-    }
+    const canDelete = typedName === event.name && !deleteEvent.isPending
 
     return (
-        <section className="flex flex-col gap-2 rounded border border-red-600 p-4">
-            <p>Se eliminará para siempre: nadie podrá volver a verlo y sus fotos se borrarán. No se puede deshacer.</p>
-            <label className="flex flex-col gap-1">
-                Escribe el nombre del evento para confirmar: <strong>{name}</strong>
-                <input
-                    value={typedName}
-                    onChange={(e) => setTypedName(e.target.value)}
-                    className="rounded border px-2 py-1"
-                />
-            </label>
-            {deleteEvent.isError && <p role="alert">No se pudo eliminar el evento. Intenta de nuevo.</p>}
-            <div className="flex gap-2">
-                <button
-                    onClick={() => deleteEvent.mutate(eventId, { onSuccess: () => navigate('/admin/events') })}
-                    disabled={typedName !== name || deleteEvent.isPending}
-                    className="rounded bg-red-600 px-4 py-2 text-white disabled:opacity-50"
-                >
-                    Eliminar definitivamente
-                </button>
-                <button onClick={() => { setIsConfirming(false); setTypedName('') }} className="rounded border px-4 py-2">
-                    Cancelar
-                </button>
-            </div>
-        </section>
+        <Dialog
+            title="Eliminar evento"
+            icon="trash"
+            description="Se eliminará para siempre: nadie podrá volver a verlo y sus fotos se borrarán. No se puede deshacer."
+            onSubmit={(e) => {
+                e.preventDefault()
+                if (canDelete) deleteEvent.mutate(event.id, { onSuccess: () => navigate('/admin/events') })
+            }}
+            actions={<>
+                <Button variant="secondary" onClick={onCancel}>Cancelar</Button>
+                <Button type="submit" variant="danger" disabled={!canDelete}>Eliminar definitivamente</Button>
+            </>}
+        >
+            <Field
+                label={`Escribe el nombre del evento para confirmar: ${event.name}`}
+                value={typedName}
+                onChange={(e) => setTypedName(e.target.value)}
+                autoFocus
+            />
+            {deleteEvent.isError && <ErrorText>No se pudo eliminar el evento. Intenta de nuevo.</ErrorText>}
+        </Dialog>
     )
 }

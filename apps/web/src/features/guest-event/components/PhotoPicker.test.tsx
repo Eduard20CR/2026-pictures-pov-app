@@ -12,7 +12,7 @@ function photo(name: string) {
 test('offers only the camera, without the photo library', () => {
     // Arrange
     // Act
-    render(<PhotoPicker color="#000000" disabled={false} onSelect={vi.fn()} />)
+    render(<PhotoPicker disabled={false} onSelect={vi.fn()} />)
 
     // Assert: a single button that opens the camera and takes one photo at a time
     expect(screen.queryByLabelText('Elegir de galería')).toBeNull()
@@ -23,7 +23,7 @@ test('offers only the camera, without the photo library', () => {
 test('hands over the photo taken', () => {
     // Arrange
     const onSelect = vi.fn()
-    render(<PhotoPicker color="#000000" disabled={false} onSelect={onSelect} />)
+    render(<PhotoPicker disabled={false} onSelect={onSelect} />)
 
     // Act: the guest takes a photo
     fireEvent.change(screen.getByLabelText('Tomar foto'), { target: { files: [photo('a.jpg')] } })

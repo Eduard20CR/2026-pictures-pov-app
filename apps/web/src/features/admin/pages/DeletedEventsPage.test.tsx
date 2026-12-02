@@ -39,16 +39,17 @@ function renderPage() {
 test('shows each deleted event with its organizer and deletion date', () => {
     renderPage()
 
-    expect(screen.getByRole('columnheader', { name: 'Fecha de eliminación' })).toBeTruthy()
-    expect(screen.getByText('ana@example.com')).toBeTruthy()
-    expect(screen.getByText('Sin organizador')).toBeTruthy()
-    expect(screen.getByText(new Date('2026-11-20T10:00:00Z').toLocaleString('es'))).toBeTruthy()
+    expect(screen.queryByRole('table')).toBeNull()
+    const navidad = screen.getByRole('link', { name: /Navidad/ }).textContent
+    expect(navidad).toContain('ana@example.com')
+    expect(navidad).toContain(`Eliminado el ${new Date('2026-11-20T10:00:00Z').toLocaleString('es')}`)
+    expect(screen.getByRole('link', { name: /Boda/ }).textContent).toContain('Sin organizador')
 })
 
 test('each deleted event name links to its admin page', () => {
     renderPage()
 
-    expect(screen.getByRole('link', { name: 'Navidad' }).getAttribute('href')).toBe('/admin/events/1')
+    expect(screen.getByRole('link', { name: /Navidad/ }).getAttribute('href')).toBe('/admin/events/1')
 })
 
 test('"Siguiente" asks for the next page', () => {
@@ -70,5 +71,5 @@ test('says so when no event was deleted', () => {
 test('links back to the events list', () => {
     renderPage()
 
-    expect(screen.getByRole('link', { name: 'Volver a Eventos' }).getAttribute('href')).toBe('/admin/events')
+    expect(screen.getByRole('link', { name: 'Atrás' }).getAttribute('href')).toBe('/admin/events')
 })

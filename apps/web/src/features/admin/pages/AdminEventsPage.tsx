@@ -1,7 +1,13 @@
 import { Link, useSearchParams } from 'react-router'
 import Pager from '../components/Pager'
 import { useAllEvents } from '../hooks/useAllEvents'
-import { STATUS_LABELS } from '../labels'
+import { STATUS_LABELS, STATUS_TONES } from '../labels'
+import { Badge } from '../../../shared/ui/Badge'
+import { buttonClasses } from '../../../shared/ui/buttonClasses'
+import { Card, List, ListItem } from '../../../shared/ui/Card'
+import { EmptyState } from '../../../shared/ui/EmptyState'
+import { Icon } from '../../../shared/ui/Icon'
+import { PageLayout } from '../../../shared/ui/PageLayout'
 
 // Admin page: every event on the platform, newest event date first, 20 per page.
 export default function AdminEventsPage() {
@@ -13,53 +19,41 @@ export default function AdminEventsPage() {
         setSearchParams({ page: String(newPage) })
     }
 
-    if (events.isPending) {
-        return <main className="flex-1 p-4">Cargando eventos...</main>
-    }
-
-    if (events.isError) {
-        return <main className="flex-1 p-4" role="alert">No se pudieron cargar los eventos.</main>
-    }
-
-    const { items, totalPages } = events.data
-
     return (
-        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
-            <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Eventos</h1>
-                <Link to="/admin/events/new" className="rounded border px-4 py-2">Crear evento</Link>
-            </div>
-
-            {items.length === 0 ? (
-                <p>Todavía no hay eventos.</p>
-            ) : (
-                <table className="w-full text-left">
-                    <thead>
-                        <tr className="border-b">
-                            <th className="py-2">Nombre</th>
-                            <th className="py-2">Fecha</th>
-                            <th className="py-2">Estado</th>
-                            <th className="py-2">Organizador</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items.map((event) => (
-                            <tr key={event.id} className="border-b">
-                                <td className="py-2">
-                                    <Link to={`/admin/events/${event.id}`} className="underline">{event.name}</Link>
-                                </td>
-                                <td className="py-2">{event.eventDate}</td>
-                                <td className="py-2">{STATUS_LABELS[event.status]}</td>
-                                <td className="py-2">{event.organizerEmail ?? 'Sin organizador'}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+        <PageLayout
+            title="Eventos"
+            bottomAction={(
+                <Link to="/admin/events/new" className={buttonClasses('primary', false, true)}>
+                    <Icon name="plus" />
+                    Crear evento
+                </Link>
             )}
+        >
+            {events.isPending && <p className="text-muted">Cargando eventos...</p>}
+            {events.isError && <Card><p role="alert">No se pudieron cargar los eventos.</p></Card>}
+            {events.data && (events.data.items.length === 0 ? (
+                <EmptyState icon="calendar" title="Todavía no hay eventos." />
+            ) : (
+                <>
+                    <List label="Eventos">
+                        {events.data.items.map((event) => (
+                            <ListItem
+                                key={event.id}
+                                icon="calendar"
+                                title={event.name}
+                                subtitle={`${event.eventDate} · ${event.organizerEmail ?? 'Sin organizador'}`}
+                                trailing={<Badge tone={STATUS_TONES[event.status]}>{STATUS_LABELS[event.status]}</Badge>}
+                                to={`/admin/events/${event.id}`}
+                            />
+                        ))}
+                    </List>
+                    <Pager page={page} totalPages={events.data.totalPages} onPageChange={goToPage} />
+                </>
+            ))}
 
-            <Pager page={page} totalPages={totalPages} onPageChange={goToPage} />
-
-            <Link to="/admin/events/deleted" className="self-start rounded border px-4 py-2">Eventos eliminados</Link>
-        </main>
+            <List label="Más">
+                <ListItem icon="trash" title="Eventos eliminados" to="/admin/events/deleted" />
+            </List>
+        </PageLayout>
     )
 }

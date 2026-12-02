@@ -39,9 +39,10 @@ function renderPage() {
 test('shows each event with its organizer, or "Sin organizador" when it has none', () => {
     renderPage()
 
-    expect(screen.getByRole('columnheader', { name: 'Organizador' })).toBeTruthy()
-    expect(screen.getByText('ana@example.com')).toBeTruthy()
-    expect(screen.getByText('Sin organizador')).toBeTruthy()
+    // A list, not a table: it fits a 360 px phone (RNF-USA-02).
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getByText('2026-12-25 · ana@example.com')).toBeTruthy()
+    expect(screen.getByText('2026-12-12 · Sin organizador')).toBeTruthy()
 })
 
 test('shows each status in Spanish', () => {
@@ -63,7 +64,7 @@ test('"Siguiente" asks for the next page', () => {
 test('each event name links to its admin page', () => {
     renderPage()
 
-    expect(screen.getByRole('link', { name: 'Navidad' }).getAttribute('href')).toBe('/admin/events/1')
+    expect(screen.getByRole('link', { name: /Navidad/ }).getAttribute('href')).toBe('/admin/events/1')
 })
 
 test('"Eventos eliminados" links to the deleted events list', () => {

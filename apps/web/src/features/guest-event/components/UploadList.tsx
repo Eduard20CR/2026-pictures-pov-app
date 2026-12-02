@@ -1,4 +1,10 @@
 import type { UploadItem } from '../types'
+import { Badge, type BadgeTone } from '../../../shared/ui/Badge'
+import { Button } from '../../../shared/ui/Button'
+import { List } from '../../../shared/ui/Card'
+import { ErrorText } from '../../../shared/ui/ErrorText'
+import { IconBadge } from '../../../shared/ui/Icon'
+import { IconButton } from '../../../shared/ui/IconButton'
 
 export const GUEST_BANNED_MESSAGE = 'Ya no puedes subir fotos a este evento.'
 
@@ -23,11 +29,11 @@ const PERMANENT_ERRORS = new Set([
     'GUEST_BANNED',
 ])
 
-const STATUS_LABELS: Record<UploadItem['status'], string> = {
-    waiting: 'En espera',
-    uploading: 'Subiendo...',
-    done: 'Lista ✓',
-    error: 'Falló',
+const UPLOAD_STATUS_BADGE: Record<UploadItem['status'], { label: string; tone: BadgeTone }> = {
+    waiting: { label: 'En espera', tone: 'neutral' },
+    uploading: { label: 'Subiendo...', tone: 'warning' },
+    done: { label: 'Lista ✓', tone: 'success' },
+    error: { label: 'Falló', tone: 'danger' },
 }
 
 function isRetryableError(code: string): boolean {
@@ -45,12 +51,19 @@ type UploadListProps = {
 }
 
 export function UploadList({ items, onRetry, onRemove }: UploadListProps) {
+    if (items.length === 0) {
+        return null
+    }
+
     return (
-        <ul className="flex flex-col gap-2">
-            {items.map((item) => (
-                <UploadRow key={item.id} item={item} onRetry={onRetry} onRemove={onRemove} />
-            ))}
-        </ul>
+        <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold">Tus fotos</h2>
+            <List label="Tus fotos" outlined>
+                {items.map((item) => (
+                    <UploadRow key={item.id} item={item} onRetry={onRetry} onRemove={onRemove} />
+                ))}
+            </List>
+        </section>
     )
 }
 
@@ -63,37 +76,24 @@ type RowProps = {
 function UploadRow({ item, onRetry, onRemove }: RowProps) {
     const failed = item.status === 'error'
     const showRetry = failed && item.error !== undefined && isRetryableError(item.error)
+    const status = UPLOAD_STATUS_BADGE[item.status]
 
     return (
-        <li className="flex flex-col">
-            <div className="flex justify-between">
-                <span className="truncate">{item.file.name}</span>
-                <span className="flex gap-2">
-                    {STATUS_LABELS[item.status]}
-                    {failed && (
-                        <button
-                            type="button"
-                            aria-label={`Quitar ${item.file.name}`}
-                            onClick={() => onRemove(item.id)}
-                        >
-                            ✕
-                        </button>
-                    )}
-                </span>
+        <li className="flex flex-col gap-2 p-3">
+            <div className="flex items-center gap-3">
+                <IconBadge name="image" />
+                {/* min-w-0 + truncate: a long file name never widens the row past the screen. */}
+                <span className="min-w-0 flex-1 truncate font-semibold">{item.file.name}</span>
+                <Badge tone={status.tone}>{status.label}</Badge>
+                {failed && (
+                    <IconButton icon="close" size="sm" aria-label={`Quitar ${item.file.name}`} onClick={() => onRemove(item.id)} />
+                )}
             </div>
-            {item.error && (
-                <p role="alert" className="text-sm text-red-600">
-                    {getErrorMessage(item.error)}
-                </p>
-            )}
+            {item.error && <ErrorText>{getErrorMessage(item.error)}</ErrorText>}
             {showRetry && (
-                <button
-                    type="button"
-                    className="self-start text-sm underline"
-                    onClick={() => onRetry(item)}
-                >
+                <Button variant="secondary" className="self-start" onClick={() => onRetry(item)}>
                     Reintentar
-                </button>
+                </Button>
             )}
         </li>
     )
