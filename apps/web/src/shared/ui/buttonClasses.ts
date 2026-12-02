@@ -1,9 +1,11 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'light'
 
 const VARIANTS: Record<ButtonVariant, string> = {
     primary: 'bg-accent text-white hover:brightness-95',
     secondary: 'bg-stone-100 text-ink hover:bg-stone-200',
     danger: 'bg-red-50 text-red-700 hover:bg-red-100',
+    // light: on an accent surface, e.g. the landing hero.
+    light: 'bg-white text-accent hover:bg-accent-soft',
 }
 
 /** Classes shared by Button and links that look like buttons: pill shape, accent-filled primary. */
