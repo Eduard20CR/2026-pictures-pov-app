@@ -41,7 +41,8 @@ export function PageLayout({ tone = 'app', title, backTo, headerActions, bottomA
             {bottomAction && (
                 // sticky, not fixed: it stays at the bottom while scrolling and rests above the footer at the end.
                 <div className={`sticky bottom-0 z-30 ${bottomActionMobileOnly ? 'sm:hidden' : ''} px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur ${guest ? 'bg-white/90' : 'bg-cream/90'}`}>
-                    <div className={`mx-auto flex ${guest ? 'max-w-md' : 'max-w-md sm:max-w-5xl sm:justify-end'} gap-2 [&>*]:flex-1 sm:[&>*]:flex-none`}>
+                    {/* Guest: the action keeps the full column width; app screens use normal-size actions from 640 px up. */}
+                    <div className={`mx-auto flex ${guest ? 'max-w-md' : 'max-w-md sm:max-w-5xl sm:justify-end sm:[&>*]:flex-none'} gap-2 [&>*]:flex-1`}>
                         {bottomAction}
                     </div>
                 </div>
