@@ -1,15 +1,13 @@
-// DESIGN REFERENCE (#375): style A "Crema cálida" on /design, dev only. Compare a real screen with it.
-// ?screen=guest|dialog|events|event and ?accent=<hex>.
-import './styleA.css'
-import type { CSSProperties } from 'react'
+// DESIGN REFERENCE (#375): style A "Crema cálida" on /design, dev only. Every screen as it should look.
+// ?screen=<key> (see SCREENS) and ?accent=<hex> for the guest page's event color.
 import { useSearchParams } from 'react-router'
 import { ACCENTS, SCREENS, type Screen } from './mockData'
 import { StyleA } from './StyleA'
 
 export default function DesignReferencePage() {
     const [params, setParams] = useSearchParams()
-    const screen = (params.get('screen') ?? 'guest') as Screen
-    const accent = params.get('accent') ?? ACCENTS[0]
+    const screen = (params.get('screen') ?? 'home') as Screen
+    const accent = params.get('accent') ?? ACCENTS[1]
 
     const set = (key: string, value: string) => {
         const next = new URLSearchParams(params)
@@ -18,9 +16,10 @@ export default function DesignReferencePage() {
     }
 
     return (
-        <div className="proto" style={{ '--accent': accent } as CSSProperties}>
-            <StyleA screen={screen} />
-            <nav className="fixed top-3 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/90 p-1.5 font-mono text-xs text-white shadow-2xl">
+        <>
+            <StyleA screen={screen} accent={accent} />
+            {/* Reference toolbar, not part of the design. */}
+            <nav className="fixed bottom-24 left-1/2 z-[100] flex w-[calc(100%-1rem)] max-w-3xl -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-3xl bg-black/90 p-1.5 font-mono text-xs text-white shadow-2xl">
                 {SCREENS.map((s) => (
                     <button
                         key={s.key}
@@ -35,13 +34,13 @@ export default function DesignReferencePage() {
                     <button
                         key={c}
                         type="button"
-                        aria-label={`Color ${c}`}
+                        aria-label={`Color del evento ${c}`}
                         onClick={() => set('accent', c)}
                         className={`h-4 w-4 rounded-full ${c === accent ? 'ring-2 ring-white ring-offset-1 ring-offset-black' : ''}`}
                         style={{ background: c }}
                     />
                 ))}
             </nav>
-        </div>
+        </>
     )
 }

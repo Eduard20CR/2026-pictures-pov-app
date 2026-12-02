@@ -1,183 +1,443 @@
-// DESIGN REFERENCE (#375): style A "Crema cálida", the prototype the user picked. Cream admin,
-// white cards with soft shadow, accent hero card on the guest page, centered dialog. Kept as is.
-import { Icon, type IconName } from './icons'
-import { EVENT, MODERATORS, MY_EVENTS, PHOTOS, UPLOADS, type Screen } from './mockData'
+// DESIGN REFERENCE (#375): style A "Crema cálida", one copy of every screen as the app shows it today.
+// Built only from shared/ui with fake data, so it cannot drift from the components. A real screen
+// that changes its layout updates its copy here in the same change.
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { LandingHero } from '../general/components/LandingHero'
+import { AccentScope } from '../../shared/ui/AccentScope'
+import { Badge, type BadgeTone } from '../../shared/ui/Badge'
+import { Button } from '../../shared/ui/Button'
+import { buttonClasses } from '../../shared/ui/buttonClasses'
+import { Card, List, ListItem, Stat } from '../../shared/ui/Card'
+import { Dialog } from '../../shared/ui/Dialog'
+import { EmptyState } from '../../shared/ui/EmptyState'
+import { ErrorText } from '../../shared/ui/ErrorText'
+import { Checkbox, Field } from '../../shared/ui/Field'
+import { HeroCard, HeroStat } from '../../shared/ui/HeroCard'
+import { Icon, IconBadge, type IconName } from '../../shared/ui/Icon'
+import { IconButton } from '../../shared/ui/IconButton'
+import { NavItem } from '../../shared/ui/NavItem'
+import { PageLayout } from '../../shared/ui/PageLayout'
+import { StatusScreen } from '../../shared/ui/StatusScreen'
+import { Tabs } from '../../shared/ui/Tabs'
+import {
+    ADMIN_EVENTS, EVENT, GUESTS, INVITATIONS, MODERATORS, MY_EVENTS, PHOTOS, UPLOADS, USERS, type Screen,
+} from './mockData'
 
-const card = 'rounded-3xl bg-white shadow-[0_2px_12px_rgba(60,40,20,0.06)]'
+const to = (screen: Screen) => `/design?screen=${screen}`
+const statusTone = (status: string): BadgeTone => (status === 'Abierto' ? 'success' : 'neutral')
 
-function Guest({ dialog }: { dialog: boolean }) {
+type Nav = 'none' | 'events' | 'admin'
+
+/** Copy of app/AppLayout: header with navigation and footer. Guests (no session) see only the name. */
+function Shell({ nav, children }: { nav: Nav; children: ReactNode }) {
     return (
-        <div className="min-h-dvh bg-white">
-            <main className="mx-auto flex max-w-md flex-col gap-5 px-4 pt-6 pb-32">
-                <p className="text-sm font-semibold text-stone-500">Hola, {EVENT.guestName} 👋</p>
-                <section className="p-accent rounded-3xl p-6">
-                    <p className="text-sm opacity-80">{EVENT.date}</p>
-                    <h1 className="mt-1 text-3xl font-extrabold leading-tight">{EVENT.name}</h1>
-                    <div className="mt-6 flex items-end justify-between">
-                        <div>
-                            <p className="text-4xl font-extrabold">{EVENT.remaining}</p>
-                            <p className="text-sm opacity-80">fotos disponibles de {EVENT.perDevice}</p>
-                        </div>
-                        <button type="button" className="rounded-full bg-white/20 px-4 py-2 text-sm font-semibold">Cambiar nombre</button>
-                    </div>
-                </section>
+        <div className="flex min-h-dvh flex-col">
+            <header className="border-b border-line bg-white">
+                <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-2 px-4">
+                    <Link to={to('home')} className="mr-auto flex min-h-11 items-center gap-2 font-extrabold">
+                        <Icon name="camera" className="h-6 w-6 text-accent" />
+                        Pictures POV
+                    </Link>
+                    {nav !== 'none' && (
+                        <nav aria-label="Principal" className="flex items-center gap-1">
+                            {/* NavLink marks every /design link as current, so the other one points to the real route. */}
+                            <NavItem to={nav === 'events' ? to('events') : '/my-events'} icon="calendar" label="Mis eventos" />
+                            <NavItem to={nav === 'admin' ? to('admin') : '/admin/events'} icon="shield" label="Administrar" />
+                            <IconButton icon="logout" aria-label="Cerrar sesión" />
+                        </nav>
+                    )}
+                </div>
+            </header>
+            <div className="flex flex-1 flex-col">{children}</div>
+            <footer className="border-t border-line bg-white p-4 text-center text-sm text-muted">© 2026 Pictures POV</footer>
+        </div>
+    )
+}
 
-                <h2 className="text-lg font-bold">Tus fotos</h2>
-                <ul className="flex flex-col gap-3">
-                    {UPLOADS.map((u) => (
-                        <li key={u.name} className="flex items-center gap-3 rounded-2xl border border-stone-200 p-3">
-                            <span className="p-soft p-accent-text grid h-11 w-11 place-items-center rounded-full"><Icon name="image" /></span>
-                            <div className="flex-1">
-                                <p className="font-semibold">{u.name}</p>
-                                <div className="mt-1 h-1.5 rounded-full bg-stone-100">
-                                    <div className="p-accent h-1.5 rounded-full" style={{ width: `${u.progress}%` }} />
+// ---------- Public ----------
+
+const STEPS: { icon: IconName; title: string; text: string }[] = [
+    { icon: 'qr', title: 'Escanean el código QR', text: 'Los invitados entran desde su teléfono, sin crear una cuenta.' },
+    { icon: 'camera', title: 'Toman fotos', text: 'Las suben al momento; no las ven después.' },
+    { icon: 'eye', title: 'Revisas las fotos', text: 'Tú y tus moderadores ocultan las que sobran.' },
+    { icon: 'download', title: 'Descargas todo', text: 'Todas las fotos en un archivo ZIP.' },
+]
+
+/** features/general/HomePage, signed out. */
+function Home() {
+    return (
+        <PageLayout bottomAction={<Button fullWidth big>Iniciar sesión</Button>} bottomActionMobileOnly>
+            <LandingHero
+                title="Las fotos de tu evento, desde el punto de vista de cada invitado."
+                subtitle="Tus invitados toman fotos escaneando el código QR. Tú las revisas y las descargas todas."
+                actions={<Button variant="light">Iniciar sesión</Button>}
+            />
+            <section className="mt-6 flex flex-col gap-4">
+                <h2 className="text-2xl font-extrabold">Cómo funciona</h2>
+                <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {STEPS.map((step, i) => (
+                        <li key={step.title}>
+                            <Card className="h-full">
+                                <div className="flex items-center justify-between">
+                                    <IconBadge name={step.icon} />
+                                    <span aria-hidden className="text-4xl font-extrabold text-accent/20">0{i + 1}</span>
                                 </div>
-                            </div>
-                            <span className="text-xs font-semibold text-stone-500">{u.status}</span>
+                                <h3 className="mt-4 font-bold">{step.title}</h3>
+                                <p className="mt-1 text-sm text-muted">{step.text}</p>
+                            </Card>
                         </li>
                     ))}
-                </ul>
-                <p className="flex items-center justify-center gap-1 text-sm text-stone-500"><Icon name="lock" className="h-4 w-4" /> Acerca de la privacidad</p>
-            </main>
-            <ActionBar white label="Tomar foto" icon="camera" />
-            {dialog && <Dialog />}
-        </div>
+                </ol>
+            </section>
+            <Card className="mt-2 flex items-start gap-4">
+                <IconBadge name="calendar" size="lg" />
+                <div>
+                    <h2 className="text-lg font-bold">¿Organizas un evento?</h2>
+                    <p className="mt-1 text-muted">Un administrador lo crea con tu correo. Crea tu cuenta con ese correo para entrar.</p>
+                </div>
+            </Card>
+            <p className="flex flex-wrap items-center justify-center gap-1.5 text-sm text-muted">
+                <Icon name="lock" className="h-4 w-4" />
+                <span className="underline">Aviso de privacidad</span>·<span className="underline">Términos de uso</span>
+            </p>
+        </PageLayout>
     )
 }
 
-function Dialog() {
+/** features/general/NotFoundPage. */
+function NotFound() {
     return (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-stone-900/40 p-4">
-            <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center">
-                <span className="p-soft p-accent-text mx-auto grid h-14 w-14 place-items-center rounded-full"><Icon name="user" className="h-7 w-7" /></span>
-                <h2 className="mt-4 text-xl font-extrabold">¿Cómo te llamas?</h2>
-                <p className="mt-1 text-sm text-stone-500">Así el organizador sabe quién tomó cada foto.</p>
-                <input defaultValue="" placeholder="Tu nombre" className="p-ring mt-5 w-full rounded-2xl border border-stone-200 px-4 py-3" />
-                <label className="mt-4 flex items-start gap-2 text-left text-sm text-stone-600">
-                    <input type="checkbox" className="mt-1" /> Acepto los <u>términos de uso</u> y el <u>aviso de privacidad</u>.
-                </label>
-                <button type="button" className="p-accent mt-5 w-full rounded-full py-3.5 font-bold">Continuar</button>
+        <StatusScreen icon="search" title="Página no encontrada" text="La dirección no existe o cambió."
+                      action={<Link to={to('home')} className={buttonClasses('primary')}>Volver al inicio</Link>} />
+    )
+}
+
+// ---------- Guest (event color) ----------
+
+/** features/guest-event/pages/GuestEventPage, with uploads; `dialog` adds the first-visit GuestNameDialog. */
+function Guest({ dialog }: { dialog: boolean }) {
+    return (
+        <>
+            <div inert={dialog} className="contents">
+                <PageLayout
+                    tone="guest"
+                    bottomAction={
+                        <div className="flex flex-col gap-4">
+                            <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
+                                <Icon name="lock" className="h-4 w-4" />
+                                <span className="underline">Acerca de la privacidad</span>
+                            </p>
+                            <Button fullWidth big><Icon name="camera" />Tomar foto</Button>
+                        </div>
+                    }
+                >
+                    {!dialog && (
+                        <div className="flex items-center gap-2">
+                            <p className="min-w-0 flex-1 truncate text-xl font-bold">Hola, {EVENT.guestName} 👋</p>
+                            <IconButton icon="edit" size="sm" aria-label="Cambiar nombre" />
+                        </div>
+                    )}
+                    <HeroCard eyebrow={EVENT.date} title={EVENT.name}>
+                        <HeroStat value={EVENT.remaining} label={`fotos disponibles de ${EVENT.perDevice}`} />
+                    </HeroCard>
+                    {!dialog && (
+                        <section className="flex flex-col gap-3">
+                            <h2 className="text-lg font-bold">Tus fotos</h2>
+                            <List label="Tus fotos" outlined>
+                                {UPLOADS.map((u) => (
+                                    <li key={u.name} className="flex flex-col gap-2 p-3">
+                                        <div className="flex items-center gap-3">
+                                            <IconBadge name="image" />
+                                            <span className="min-w-0 flex-1 truncate font-semibold">{u.name}</span>
+                                            <Badge tone={u.tone}>{u.label}</Badge>
+                                            {'error' in u && <IconButton icon="close" size="sm" aria-label={`Quitar ${u.name}`} />}
+                                        </div>
+                                        {'error' in u && (
+                                            <>
+                                                <ErrorText>{u.error}</ErrorText>
+                                                <Button variant="secondary" className="self-start">Reintentar</Button>
+                                            </>
+                                        )}
+                                    </li>
+                                ))}
+                            </List>
+                        </section>
+                    )}
+                </PageLayout>
             </div>
-        </div>
+            {dialog && (
+                <Dialog title="¿Cómo te llamas?" description="Así los organizadores sabrán quién tomó tus fotos." icon="user"
+                        actions={<Button type="submit">Continuar</Button>}>
+                    <Field label="Tu nombre" name="name" />
+                    <Checkbox>
+                        Acepto los <span className="underline">términos de uso</span> y leí el <span className="underline">aviso de privacidad</span>
+                    </Checkbox>
+                </Dialog>
+            )}
+        </>
     )
 }
 
-function ActionBar({ label, icon, white }: { label: string; icon: IconName; white?: boolean }) {
+/** features/guest-event/components/EventStatusScreen: closed or unknown event. */
+function GuestClosed() {
     return (
-        <div className={`fixed inset-x-0 bottom-0 z-30 px-4 pt-3 pb-5 ${white ? 'bg-white/90' : 'bg-[#FAF6EF]/90'} backdrop-blur`}>
-            <button type="button" className="p-accent mx-auto flex w-full max-w-md items-center justify-center gap-2 rounded-full py-4 text-lg font-bold">
-                <Icon name={icon} /> {label}
-            </button>
-        </div>
+        <PageLayout tone="guest">
+            <EmptyState icon="calendar" title="Este evento ya cerró" text="Ya no se reciben fotos. ¡Gracias por participar!" />
+        </PageLayout>
     )
 }
 
-function Header({ title, back }: { title: string; back?: boolean }) {
-    return (
-        <header className="flex items-center gap-3 py-4">
-            {back && <button type="button" aria-label="Atrás" className={`${card} grid h-11 w-11 place-items-center`}><Icon name="back" /></button>}
-            <h1 className="flex-1 text-2xl font-extrabold">{title}</h1>
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-stone-800 font-bold text-white">O</span>
-        </header>
-    )
-}
+// ---------- Organizer and moderator ----------
 
-function Badge({ text }: { text: string }) {
-    const open = text === 'Abierto' || text === 'Aceptada'
-    return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}`}>{text}</span>
-}
-
+/** features/my-events/pages/MyEventsPage, with a pending invitation. */
 function MyEvents() {
     return (
-        <div className="min-h-dvh bg-[#FAF6EF]">
-            <main className="mx-auto max-w-5xl px-4 pb-32">
-                <Header title="Mis eventos" />
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {MY_EVENTS.map((e) => (
-                        <article key={e.name} className={`${card} flex flex-col gap-4 p-5`}>
-                            <div className="flex items-start justify-between gap-2">
-                                <span className="p-soft p-accent-text grid h-12 w-12 place-items-center rounded-2xl"><Icon name="calendar" /></span>
-                                <Badge text={e.status} />
-                            </div>
-                            <div>
-                                <h2 className="text-lg font-bold">{e.name}</h2>
-                                <p className="text-sm text-stone-500">{e.date} · {e.role}</p>
-                            </div>
-                            <div className="flex items-center justify-between">
-                                <p className="text-sm"><b>{e.photos}</b> fotos</p>
-                                <span className="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold">Abrir</span>
-                            </div>
-                        </article>
+        <PageLayout title="Mis eventos">
+            <section className="flex flex-col gap-3">
+                <h2 className="text-lg font-bold">Invitaciones pendientes</h2>
+                <List>
+                    {INVITATIONS.map((i) => (
+                        <ListItem key={i.eventName} icon="shield" title={i.eventName} subtitle={i.role} trailing={<Button>Aceptar</Button>} />
                     ))}
-                </div>
-            </main>
-        </div>
+                </List>
+            </section>
+            <List label="Mis eventos">
+                {MY_EVENTS.map((e) => (
+                    <ListItem key={e.name} icon="calendar" title={e.name} subtitle={`${e.date} · ${e.role}`}
+                              trailing={<Badge tone={statusTone(e.status)}>{e.status}</Badge>} to={to('event')} />
+                ))}
+            </List>
+            <p className="truncate text-sm text-muted">Sesión iniciada como oscar@correo.com</p>
+        </PageLayout>
     )
 }
 
-function Stat({ label, value, icon }: { label: string; value: string | number; icon: IconName }) {
+/** features/my-events/components/EventScreen: a section of the event, its name under the title. */
+function EventSection({ title, bottomAction, children }: { title: string; bottomAction?: ReactNode; children: ReactNode }) {
     return (
-        <div className={`${card} flex flex-col gap-3 p-4`}>
-            <span className="p-soft p-accent-text grid h-10 w-10 place-items-center rounded-full"><Icon name={icon} /></span>
-            <div>
-                <p className="text-2xl font-extrabold">{value}</p>
-                <p className="text-sm text-stone-500">{label}</p>
+        <PageLayout title={title} backTo={to('event')} bottomAction={bottomAction}>
+            <p className="-mt-3 truncate text-muted">{EVENT.name}</p>
+            {children}
+        </PageLayout>
+    )
+}
+
+/** features/my-events/pages/MyEventPage, as organizer. */
+function EventHub() {
+    return (
+        <PageLayout title={EVENT.name} backTo={to('events')}>
+            <div className="-mt-2 flex flex-wrap gap-2">
+                <Badge tone="success">Abierto</Badge>
+                <Badge>Organizador</Badge>
             </div>
-        </div>
-    )
-}
-
-function Row({ icon, title, sub }: { icon: IconName; title: string; sub: string }) {
-    return (
-        <li className="flex items-center gap-3 p-4">
-            <span className="p-soft p-accent-text grid h-11 w-11 place-items-center rounded-full"><Icon name={icon} /></span>
-            <div className="flex-1">
-                <p className="font-semibold">{title}</p>
-                <p className="text-sm text-stone-500">{sub}</p>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                <Stat icon="calendar" label="Fecha" value={<span className="text-lg">{EVENT.shortDate}</span>} />
+                <Stat icon="camera" label="Fotos por dispositivo" value={EVENT.perDevice} />
+                <Stat icon="users" label="Invitados esperados" value={EVENT.expectedGuests} />
             </div>
-            <Icon name="chevron" className="h-5 w-5 text-stone-400" />
-        </li>
+            <List label="Secciones">
+                <ListItem icon="image" title="Fotos" to={to('photos')} />
+                <ListItem icon="users" title="Moderadores" to={to('moderators')} />
+                <ListItem icon="qr" title="QR y enlace" to={to('share')} />
+                <ListItem icon="settings" title="Ajustes" to={to('settings')} />
+            </List>
+        </PageLayout>
     )
 }
 
-function EventDetail() {
+/** features/my-events/components/ReviewPhotos: tiles with actions over the photo (organizer). */
+function PhotoGrid({ count = PHOTOS.length }: { count?: number }) {
     return (
-        <div className="min-h-dvh bg-[#FAF6EF]">
-            <main className="mx-auto max-w-5xl px-4 pb-32">
-                <Header title={EVENT.name} back />
-                <div className="flex items-center gap-2 pb-4 text-sm text-stone-600"><Badge text={EVENT.status} /> {EVENT.date} · Organizador</div>
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    <Stat label="Fotos" value={EVENT.photos} icon="image" />
-                    <Stat label="Invitados" value={EVENT.guests} icon="users" />
-                    <Stat label="Por dispositivo" value={EVENT.perDevice} icon="camera" />
-                    <Stat label="Espacio" value={EVENT.storage} icon="download" />
-                </div>
-                <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                    <ul className={`${card} divide-y divide-stone-100`}>
-                        <Row icon="image" title="Revisar fotos" sub="Ocultar o eliminar fotos" />
-                        <Row icon="qr" title="Código QR y enlace" sub="Compártelo con tus invitados" />
-                        <Row icon="download" title="Descargar todas" sub="ZIP con todas las fotos" />
+        <ul aria-label="Fotos" className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+            {PHOTOS.slice(0, count).map((p, i) => (
+                <li key={p.id} className="relative aspect-square overflow-hidden rounded-2xl bg-stone-200">
+                    {p.processing ? (
+                        <span className="flex h-full items-center justify-center p-1 text-center text-xs text-muted">Procesando foto</span>
+                    ) : (
+                        <div className={`h-full w-full bg-gradient-to-br ${p.gradient} ${p.hidden ? 'opacity-50' : ''}`} />
+                    )}
+                    {p.hidden && <span className="absolute top-1.5 left-1.5"><Badge>Oculta</Badge></span>}
+                    <IconButton size="sm" icon={p.hidden ? 'eye' : 'eyeOff'} aria-label={`${p.hidden ? 'Mostrar' : 'Ocultar'} foto ${i + 1}`}
+                                className="absolute bottom-1.5 left-1.5" />
+                    {!p.processing && (
+                        <>
+                            <IconButton size="sm" icon="download" aria-label={`Descargar foto ${i + 1}`} className="absolute right-1.5 bottom-1.5" />
+                            <IconButton size="sm" icon="trash" danger aria-label={`Eliminar foto ${i + 1}`} className="absolute top-1.5 right-1.5" />
+                        </>
+                    )}
+                </li>
+            ))}
+        </ul>
+    )
+}
+
+const REVIEW_TABS = [{ value: 'all', label: 'Todas' }, { value: 'guests', label: 'Por invitado' }] as const
+
+/** features/my-events/pages/ReviewPage: All and By guest tabs, ZIP download as the bottom action. */
+function Review({ view }: { view: 'all' | 'guests' }) {
+    return (
+        <EventSection title="Fotos" bottomAction={<Button><Icon name="download" />Descargar todas</Button>}>
+            <div className="flex flex-col gap-4">
+                <Tabs label="Vista" tabs={REVIEW_TABS} selected={view} onSelect={() => undefined} />
+                {view === 'all' ? <PhotoGrid /> : (
+                    <ul className="flex flex-col gap-3">
+                        {GUESTS.map((g, i) => (
+                            <li key={g.name}>
+                                <Card className="flex flex-col gap-3">
+                                    <div className="flex items-center gap-2">
+                                        <h2 className="min-w-0 flex-1 font-semibold">
+                                            <span className="flex min-h-11 items-center gap-2">
+                                                <Icon name="chevron" className={`h-5 w-5 shrink-0 text-stone-400 ${i === 0 ? 'rotate-90' : ''}`} />
+                                                <span className="min-w-0 break-words">{g.name} · {g.photos} {g.photos === 1 ? 'foto' : 'fotos'}</span>
+                                            </span>
+                                        </h2>
+                                        {g.banned && <Badge tone="danger">Baneado</Badge>}
+                                        <Button variant={g.banned ? 'secondary' : 'danger'}>{g.banned ? 'Desbanear' : 'Banear'}</Button>
+                                    </div>
+                                    {i === 0 && (
+                                        <>
+                                            <PhotoGrid count={g.photos} />
+                                            <Button variant="secondary" className="self-end"><Icon name="eyeOff" />Ocultar todas</Button>
+                                        </>
+                                    )}
+                                </Card>
+                            </li>
+                        ))}
                     </ul>
-                    <section className={`${card} p-5`}>
-                        <h2 className="font-bold">Moderadores</h2>
-                        <ul className="mt-3 flex flex-col gap-3">
-                            {MODERATORS.map((m) => (
-                                <li key={m.email} className="flex items-center justify-between gap-2 text-sm">{m.email} <Badge text={m.status} /></li>
-                            ))}
-                        </ul>
-                        <div className="mt-4 grid grid-cols-3 gap-2">
-                            {PHOTOS.slice(0, 3).map((p) => <div key={p.id} className={`aspect-square rounded-2xl bg-gradient-to-br ${p.gradient}`} />)}
-                        </div>
-                    </section>
-                </div>
-            </main>
-            <ActionBar label="Invitar moderador" icon="plus" />
-        </div>
+                )}
+            </div>
+        </EventSection>
     )
 }
 
-export function StyleA({ screen }: { screen: Screen }) {
-    if (screen === 'events') return <MyEvents />
-    if (screen === 'event') return <EventDetail />
-    return <Guest dialog={screen === 'dialog'} />
+/** features/my-events/pages/EventModeratorsPage. */
+function Moderators() {
+    return (
+        <EventSection title="Moderadores">
+            <Card className="flex flex-col gap-4">
+                <h2 className="text-lg font-bold">Invitar moderador</h2>
+                <div className="flex flex-col gap-3">
+                    <Field label="Correo del moderador" type="email" />
+                    <Button fullWidth>Invitar moderador</Button>
+                </div>
+            </Card>
+            <List label="Moderadores">
+                {MODERATORS.map((m) => (
+                    <ListItem key={m.email} icon="user" title={m.email}
+                              subtitle={<Badge tone={m.status === 'Aceptada' ? 'success' : 'warning'}>{m.status}</Badge>}
+                              trailing={<Button variant="danger">Quitar</Button>} />
+                ))}
+            </List>
+        </EventSection>
+    )
+}
+
+/** features/my-events/pages/EventSharePage. */
+function Share() {
+    return (
+        <EventSection title="QR y enlace">
+            <Card className="flex flex-col gap-3">
+                <h2 className="text-lg font-bold">Enlace para invitados</h2>
+                <p className="rounded-2xl bg-stone-100 px-4 py-3 text-sm break-all">{EVENT.link}</p>
+                <Button fullWidth><Icon name="link" />Copiar enlace</Button>
+            </Card>
+            <Card className="flex flex-col gap-3">
+                <h2 className="text-lg font-bold">Código QR</h2>
+                <p className="text-sm text-muted">Imprímelo o compártelo: lleva a los invitados a la página del evento.</p>
+                <Button variant="secondary" fullWidth><Icon name="download" />Descargar QR (PNG)</Button>
+                <Button variant="secondary" fullWidth><Icon name="download" />Descargar QR (PDF)</Button>
+            </Card>
+        </EventSection>
+    )
+}
+
+/** features/my-events/pages/EventSettingsPage. */
+function Settings() {
+    return (
+        <EventSection title="Ajustes">
+            <Card className="flex flex-col gap-3">
+                <Field label="Nombre del evento" defaultValue={EVENT.name} />
+                <Button fullWidth>Guardar nombre</Button>
+            </Card>
+        </EventSection>
+    )
+}
+
+// ---------- Admin ----------
+
+function Pager() {
+    return (
+        <nav aria-label="Páginas" className="flex items-center justify-between gap-2">
+            <Button variant="secondary" disabled>Anterior</Button>
+            <span className="min-w-0 text-center text-sm text-muted">Página 1 de 3</span>
+            <Button variant="secondary">Siguiente</Button>
+        </nav>
+    )
+}
+
+/** features/admin/pages/AdminEventsPage. */
+function AdminEvents() {
+    return (
+        <PageLayout title="Eventos" bottomAction={<Button big><Icon name="plus" />Crear evento</Button>}>
+            <List label="Eventos">
+                {ADMIN_EVENTS.map((e) => (
+                    <ListItem key={e.name} icon="calendar" title={e.name} subtitle={`${e.date} · ${e.organizer ?? 'Sin organizador'}`}
+                              trailing={<Badge tone={statusTone(e.status)}>{e.status}</Badge>} to={to('admin')} />
+                ))}
+            </List>
+            <Pager />
+            <List label="Más">
+                <ListItem icon="trash" title="Eventos eliminados" to={to('admin')} />
+                <ListItem icon="users" title="Usuarios" to={to('users')} />
+            </List>
+        </PageLayout>
+    )
+}
+
+/** features/admin/pages/AdminUsersPage. */
+function AdminUsers() {
+    return (
+        <PageLayout title="Usuarios" backTo={to('admin')}>
+            <div role="search" className="flex items-end gap-2">
+                <div className="min-w-0 flex-1"><Field label="Buscar por email" type="search" /></div>
+                <Button variant="secondary">Buscar</Button>
+            </div>
+            <List label="Usuarios">
+                {USERS.map((u) => (
+                    <ListItem key={u.email} icon="user" title={u.email} subtitle={`Creado el ${u.created}`}
+                              trailing={u.admin ? <Badge>Administrador</Badge> : undefined} />
+                ))}
+            </List>
+            <Pager />
+        </PageLayout>
+    )
+}
+
+const SCREENS: Record<Screen, { nav: Nav; guest?: boolean; render: () => ReactNode }> = {
+    home: { nav: 'none', render: () => <Home /> },
+    notfound: { nav: 'none', render: () => <NotFound /> },
+    guest: { nav: 'none', guest: true, render: () => <Guest dialog={false} /> },
+    dialog: { nav: 'none', guest: true, render: () => <Guest dialog /> },
+    closed: { nav: 'none', guest: true, render: () => <GuestClosed /> },
+    events: { nav: 'events', render: () => <MyEvents /> },
+    event: { nav: 'events', render: () => <EventHub /> },
+    photos: { nav: 'events', render: () => <Review view="all" /> },
+    guests: { nav: 'events', render: () => <Review view="guests" /> },
+    moderators: { nav: 'events', render: () => <Moderators /> },
+    share: { nav: 'events', render: () => <Share /> },
+    settings: { nav: 'events', render: () => <Settings /> },
+    admin: { nav: 'admin', render: () => <AdminEvents /> },
+    users: { nav: 'admin', render: () => <AdminUsers /> },
+}
+
+/** The guest screens take the event color (`accent`); every other screen keeps the app's own accent. */
+export function StyleA({ screen, accent }: { screen: Screen; accent: string }) {
+    const { nav, guest, render } = SCREENS[screen] ?? SCREENS.home
+    // As in the app, the header and footer keep the app's accent; only the page takes the event color.
+    return (
+        <Shell nav={nav}>
+            <AccentScope color={guest ? accent : null}>{render()}</AccentScope>
+        </Shell>
+    )
 }

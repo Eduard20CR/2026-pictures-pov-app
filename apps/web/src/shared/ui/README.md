@@ -1,6 +1,6 @@
 # Shared UI (#375)
 
-Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/features/design-reference/` and shown on `/design` with `npm run dev`. When a screen and the reference disagree, the reference wins. Screens use these components and the tokens in `src/index.css`; they do not style buttons, fields, cards or dialogs themselves.
+Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/features/design-reference/` and shown on `/design` with `npm run dev`. It holds a copy of every screen, built only from these components with fake data. When a screen and the reference disagree, the reference wins; a change that alters a screen's layout updates its copy there too. Screens use these components and the tokens in `src/index.css`; they do not style buttons, fields, cards or dialogs themselves.
 
 ## Rules
 
