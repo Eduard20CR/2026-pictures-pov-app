@@ -13,9 +13,6 @@ vi.mock('../hooks/useMyEvents')
 vi.mock('../hooks/usePendingInvitations')
 vi.mock('../hooks/useAcceptInvitation')
 vi.mock('../../auth/hooks/useCurrentUser')
-// Factory: an automock would load the real module, which needs the Cognito env vars.
-const signOut = vi.hoisted(() => vi.fn())
-vi.mock('../../auth/hooks/useSignOut', () => ({ useSignOut: () => signOut }))
 
 function givenEvents(events: MyEvent[]) {
     vi.mocked(useMyEvents).mockReturnValue(
@@ -80,15 +77,6 @@ test('each event links to its page', () => {
     renderPage()
 
     expect(screen.getByRole('link', { name: /Boda Ana y Luis/ }).getAttribute('href')).toBe('/my-events/1')
-})
-
-test('I sign out from the header', () => {
-    givenEvents([])
-
-    renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
-
-    expect(signOut).toHaveBeenCalled()
 })
 
 test('shows my pending invitations with event name and role, above my events', () => {

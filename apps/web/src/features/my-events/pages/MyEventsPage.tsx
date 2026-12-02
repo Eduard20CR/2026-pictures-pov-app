@@ -1,10 +1,8 @@
 import { useCurrentUser } from '../../auth/hooks/useCurrentUser'
-import { useSignOut } from '../../auth/hooks/useSignOut'
 import PendingInvitations from '../components/PendingInvitations'
 import { useMyEvents } from '../hooks/useMyEvents'
 import { ROLE_LABELS, STATUS_LABELS, STATUS_TONES } from '../labels'
 import { Badge } from '../../../shared/ui/Badge'
-import { Button } from '../../../shared/ui/Button'
 import { Card, List, ListItem } from '../../../shared/ui/Card'
 import { EmptyState } from '../../../shared/ui/EmptyState'
 import { PageLayout } from '../../../shared/ui/PageLayout'
@@ -14,10 +12,9 @@ import { PageLayout } from '../../../shared/ui/PageLayout'
 export default function MyEventsPage() {
     const currentUser = useCurrentUser()
     const events = useMyEvents()
-    const signOut = useSignOut()
 
     return (
-        <PageLayout title="Mis eventos" headerActions={<Button variant="secondary" onClick={signOut}>Cerrar sesión</Button>}>
+        <PageLayout title="Mis eventos">
             <PendingInvitations />
 
             {events.isPending && <p className="text-muted">Cargando eventos...</p>}
