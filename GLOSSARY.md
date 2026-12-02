@@ -57,7 +57,10 @@ Number of attendees the administrator expects at an event. Informative only: it 
 ### Photos
 
 **Gallery**:
-Page with an event's visible photos. Only the organizer and moderators can view it.
+Animated display of an event's visible photos, made to be shown at the event. Organizers and moderators open it; anyone else needs a gallery link (RN-12).
+
+**Gallery link**:
+Link that opens an event's gallery without signing in. The organizer creates it; a new one revokes the previous one. It stops working when the event is Deleted (RN-12).
 
 **Review**:
 Page with all of an event's photos, hidden ones included, where the organizer and moderators hide or show them.
