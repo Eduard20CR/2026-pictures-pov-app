@@ -1,5 +1,5 @@
 import type { UploadItem } from '../types'
-import { Badge } from '../../../shared/ui/Badge'
+import { Badge, type BadgeTone } from '../../../shared/ui/Badge'
 import { Button } from '../../../shared/ui/Button'
 import { List } from '../../../shared/ui/Card'
 import { ErrorText } from '../../../shared/ui/ErrorText'
@@ -29,7 +29,7 @@ const PERMANENT_ERRORS = new Set([
     'GUEST_BANNED',
 ])
 
-const STATUS: Record<UploadItem['status'], { label: string; tone: 'success' | 'warning' | 'danger' | 'neutral' }> = {
+const UPLOAD_STATUS_BADGE: Record<UploadItem['status'], { label: string; tone: BadgeTone }> = {
     waiting: { label: 'En espera', tone: 'neutral' },
     uploading: { label: 'Subiendo...', tone: 'warning' },
     done: { label: 'Lista ✓', tone: 'success' },
@@ -73,7 +73,7 @@ type RowProps = {
 function UploadRow({ item, onRetry, onRemove }: RowProps) {
     const failed = item.status === 'error'
     const showRetry = failed && item.error !== undefined && isRetryableError(item.error)
-    const status = STATUS[item.status]
+    const status = UPLOAD_STATUS_BADGE[item.status]
 
     return (
         <li className="flex flex-col gap-2 p-4">
