@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import CreateEventPage from './CreateEventPage'
 import { useCreateEvent } from '../hooks/useCreateEvent'
@@ -24,7 +25,7 @@ beforeEach(() => {
 afterEach(cleanup)
 
 test('sends the form values when the admin submits', () => {
-    render(<CreateEventPage />)
+    render(<MemoryRouter><CreateEventPage /></MemoryRouter>)
 
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Boda' } })
     fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2099-12-20' } })
@@ -37,7 +38,7 @@ test('sends the form values when the admin submits', () => {
 test('shows the error next to each invalid field', () => {
     mockCreateEvent({ isError: true, error: new ApiError('VALIDATION_FAILED', { name: 'must not be blank' }) })
 
-    render(<CreateEventPage />)
+    render(<MemoryRouter><CreateEventPage /></MemoryRouter>)
 
     expect(screen.getByText('must not be blank')).toBeTruthy()
 })
@@ -45,7 +46,7 @@ test('shows the error next to each invalid field', () => {
 test('shows the public code after the event is created', () => {
     mockCreateEvent({ data: { publicCode: 'n7o3KnlYQn3zovbx0hVaOA' } })
 
-    render(<CreateEventPage />)
+    render(<MemoryRouter><CreateEventPage /></MemoryRouter>)
 
     expect(screen.getByRole('status').textContent).toBe('Evento creado y abierto. Código: n7o3KnlYQn3zovbx0hVaOA')
 })

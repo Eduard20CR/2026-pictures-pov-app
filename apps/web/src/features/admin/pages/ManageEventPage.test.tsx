@@ -111,6 +111,20 @@ test('deletes only once the event name is typed, then goes back to the list', ()
     expect(screen.getByText('Lista de eventos')).toBeTruthy()
 })
 
+test('the delete confirmation opens in a dialog over an inert page, and Cancelar closes it', () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar evento' }))
+
+    expect(screen.getByRole('dialog', { name: 'Eliminar evento' })).toBeTruthy()
+    expect(screen.getByText('Uso de fotos').closest('[inert]')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(mutate).not.toHaveBeenCalled()
+})
+
 test('usage is calculated only when the admin asks for it', () => {
     renderPage()
 
@@ -279,5 +293,5 @@ test('a deleted event links back to the deleted events list', () => {
 
     renderPage()
 
-    expect(screen.getByRole('link', { name: 'Volver a Eventos eliminados' }).getAttribute('href')).toBe('/admin/events/deleted')
+    expect(screen.getByRole('link', { name: 'Atrás' }).getAttribute('href')).toBe('/admin/events/deleted')
 })
