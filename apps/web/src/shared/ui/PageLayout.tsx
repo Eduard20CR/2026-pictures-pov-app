@@ -1,0 +1,48 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { Icon } from './Icon'
+
+type Props = {
+    /** guest: white background, narrow centered column. app: cream background, wide column for card grids. */
+    tone?: 'guest' | 'app'
+    title?: ReactNode
+    /** Link target of the back button; no button when absent. */
+    backTo?: string
+    /** Small elements next to the title, e.g. a badge or an icon button. */
+    headerActions?: ReactNode
+    /** The screen's main action, fixed at the bottom within thumb reach. */
+    bottomAction?: ReactNode
+    children: ReactNode
+}
+
+/** Mobile-first page: header, content and a fixed bottom action. */
+export function PageLayout({ tone = 'app', title, backTo, headerActions, bottomAction, children }: Props) {
+    const guest = tone === 'guest'
+    const width = guest ? 'max-w-md' : 'max-w-5xl'
+
+    return (
+        <div className={`flex flex-1 flex-col ${guest ? 'bg-white' : 'bg-cream'}`}>
+            <main className={`mx-auto flex w-full ${width} flex-1 flex-col gap-5 px-4 pt-5 ${bottomAction ? 'pb-28' : 'pb-8'}`}>
+                {(title || backTo || headerActions) && (
+                    <header className="flex items-center gap-3">
+                        {backTo && (
+                            <Link to={backTo} aria-label="Atrás" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-card">
+                                <Icon name="back" />
+                            </Link>
+                        )}
+                        {title && <h1 className="min-w-0 flex-1 text-2xl font-extrabold break-words">{title}</h1>}
+                        {headerActions}
+                    </header>
+                )}
+                {children}
+            </main>
+            {bottomAction && (
+                <div className={`fixed inset-x-0 bottom-0 z-30 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur ${guest ? 'bg-white/90' : 'bg-cream/90'}`}>
+                    <div className={`mx-auto flex ${guest ? 'max-w-md' : 'max-w-md sm:max-w-5xl sm:justify-end'} gap-2 [&>*]:flex-1 sm:[&>*]:flex-none`}>
+                        {bottomAction}
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}

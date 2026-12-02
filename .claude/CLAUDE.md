@@ -22,6 +22,7 @@ Full picture in `README.md`. Rules that span several documents:
 - **Lambda zip with SnapStart:** `run.sh` + jar with AWS Lambda Web Adapter; API Gateway calls the `live` alias (ADR 0013). Open PostgreSQL connections after the snapshot restore, never during the captured init.
 - **API tests:** business rules in `*ServiceTest` (repositories, SQS and Cognito mocked; own classes real); `*ControllerTest` with `@WebMvcTest` only for the HTTP contract; custom queries in `*RepositoryTest` against Postgres. AAA comments; the instance under test is named `sut`.
 - **Migrations in CI/CD, not at startup:** Liquibase changelogs in `db/`, backward compatible with the running version.
+- **One visual design:** web screens are built with `apps/web/src/shared/ui/` and follow its `README.md`; they never style buttons, fields, cards or dialogs on their own.
 - **Photos never go through the backend:** presigned S3 uploads; S3-triggered Lambdas make thumbnails; photos and ZIPs only via temporary signed links (RNF-SEG-05).
 - **Cost:** each idle environment ≤ 25 USD/month (RNF-COS-01). No services with fixed idle cost (e.g. Fargate + ALB).
 - **Infrastructure:** Terraform; dev and prod in one AWS account, isolated by `<project>-<environment>-` names, the `Environment` tag, separate state keys (`app` / `data`, ADR 0019) and one IAM role per workflow per environment (ADRs 0012, 0020). CI/CD with GitHub Actions + OIDC.
