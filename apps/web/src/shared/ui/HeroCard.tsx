@@ -26,7 +26,7 @@ export function HeroStat({ value, label }: { value: ReactNode; label: string }) 
     return (
         <div>
             <p className="text-4xl font-extrabold">{value}</p>
-            <p className="text-sm opacity-80">{label}</p>
+            <p className="text-base opacity-80">{label}</p>
         </div>
     )
 }
