@@ -98,7 +98,7 @@ test('shows the event and the quota when the event exists', () => {
     renderPage()
 
     expect(screen.getByText('Birthday')).toBeDefined()
-    expect(screen.getByText('Te quedan 7 de 10 fotos.')).toBeDefined()
+    expect(screen.getByText('fotos disponibles de 10')).toBeDefined()
 })
 
 test('shows "Cargando..." while loading', () => {
@@ -215,7 +215,7 @@ test('asks a guest without a name for it before they can upload', async () => {
     fireEvent.click(within(dialog).getByText('Continuar'))
 
     // Assert: the dialog closes and the page shows the name
-    expect(await screen.findByText('Subes fotos como María')).toBeDefined()
+    expect(await screen.findByText('Hola, María 👋')).toBeDefined()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(saveGuestName).toHaveBeenCalledWith('abc', 'María')
     expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(false)
@@ -261,7 +261,7 @@ test('does not ask a guest who already gave their name', async () => {
     renderPage()
 
     // Assert
-    expect(await screen.findByText('Subes fotos como Ana')).toBeDefined()
+    expect(await screen.findByText('Hola, Ana 👋')).toBeDefined()
     expect(screen.queryByRole('dialog')).toBeNull()
 })
 
@@ -281,7 +281,7 @@ test('lets the guest change their name', async () => {
     fireEvent.click(within(dialog).getByText('Continuar'))
 
     // Assert
-    expect(await screen.findByText('Subes fotos como Anita')).toBeDefined()
+    expect(await screen.findByText('Hola, Anita 👋')).toBeDefined()
 })
 
 test('the guest can cancel changing their name', async () => {
@@ -295,7 +295,7 @@ test('the guest can cancel changing their name', async () => {
 
     // Assert
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByText('Subes fotos como Ana')).toBeDefined()
+    expect(screen.getByText('Hola, Ana 👋')).toBeDefined()
     expect(saveGuestName).not.toHaveBeenCalled()
 })
 
@@ -338,7 +338,7 @@ test('tells a banned device it can no longer upload and disables the camera butt
 
     // Assert: the guest sees why, no quota, and cannot pick photos
     expect((await screen.findByRole('alert')).textContent).toBe('Ya no puedes subir fotos a este evento.')
-    expect(screen.queryByText('Te quedan 7 de 10 fotos.')).toBeNull()
+    expect(screen.queryByText('fotos disponibles de 10')).toBeNull()
     expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(true)
 })
 
@@ -370,7 +370,7 @@ test('an unbanned device uploads again up to its remaining quota after reloading
     // Assert: no ban message, the quota shows and the guest can pick photos
     await waitFor(() => expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(false))
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByText('Te quedan 7 de 10 fotos.')).toBeDefined()
+    expect(screen.getByText('fotos disponibles de 10')).toBeDefined()
 })
 
 test('links to the privacy notice', () => {

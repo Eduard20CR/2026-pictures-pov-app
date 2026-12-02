@@ -10,10 +10,11 @@ import { GuestNameDialog } from '../components/GuestNameDialog'
 import { useGuestName } from '../hooks/useGuestName'
 import { useGuestBan } from '../hooks/useGuestBan'
 import { AccentScope } from '../../../shared/ui/AccentScope'
-import { List, ListItem } from '../../../shared/ui/Card'
+import { Button } from '../../../shared/ui/Button'
+import { HeroCard, HeroStat } from '../../../shared/ui/HeroCard'
+import { formatEventDate } from '../../../shared/eventDate'
 import { ErrorText } from '../../../shared/ui/ErrorText'
 import { Icon } from '../../../shared/ui/Icon'
-import { IconButton } from '../../../shared/ui/IconButton'
 import { PageLayout } from '../../../shared/ui/PageLayout'
 
 function GuestEventPage() {
@@ -77,7 +78,6 @@ function GuestEventPage() {
             <div inert={dialogOpen} className="contents">
                 <PageLayout
                     tone="guest"
-                    title={event.name}
                     // Fixed at the bottom: a guest with a name starts uploading with one tap (RNF-USA-03).
                     bottomAction={
                         <PhotoPicker
@@ -86,21 +86,16 @@ function GuestEventPage() {
                         />
                     }
                 >
-                    <List>
-                        <ListItem icon="calendar" title={event.eventDate} />
-                        {quota && !banned && (
-                            <ListItem icon="image" title={`Te quedan ${quota.remaining} de ${quota.limit} fotos.`} />
-                        )}
+                    {name !== null && <p className="text-sm font-semibold text-muted">Hola, {name} 👋</p>}
+
+                    <HeroCard eyebrow={formatEventDate(event.eventDate)} title={event.name}>
+                        {quota && !banned && <HeroStat value={quota.remaining} label={`fotos disponibles de ${quota.limit}`} />}
                         {name !== null && (
-                            <ListItem
-                                icon="user"
-                                title={`Subes fotos como ${name}`}
-                                trailing={
-                                    <IconButton icon="edit" aria-label="Cambiar nombre" onClick={() => setChangingName(true)} />
-                                }
-                            />
+                            <Button variant="onAccent" onClick={() => setChangingName(true)}>
+                                Cambiar nombre
+                            </Button>
                         )}
-                    </List>
+                    </HeroCard>
 
                     {banned && <ErrorText>{GUEST_BANNED_MESSAGE}</ErrorText>}
 

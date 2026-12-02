@@ -56,11 +56,14 @@ export function UploadList({ items, onRetry, onRemove }: UploadListProps) {
     }
 
     return (
-        <List label="Tus fotos">
-            {items.map((item) => (
-                <UploadRow key={item.id} item={item} onRetry={onRetry} onRemove={onRemove} />
-            ))}
-        </List>
+        <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold">Tus fotos</h2>
+            <List label="Tus fotos" outlined>
+                {items.map((item) => (
+                    <UploadRow key={item.id} item={item} onRetry={onRetry} onRemove={onRemove} />
+                ))}
+            </List>
+        </section>
     )
 }
 
@@ -76,7 +79,7 @@ function UploadRow({ item, onRetry, onRemove }: RowProps) {
     const status = UPLOAD_STATUS_BADGE[item.status]
 
     return (
-        <li className="flex flex-col gap-2 p-4">
+        <li className="flex flex-col gap-2 p-3">
             <div className="flex items-center gap-3">
                 <IconBadge name="image" />
                 {/* min-w-0 + truncate: a long file name never widens the row past the screen. */}

@@ -1,0 +1,14 @@
+/* DESIGN REFERENCE (#375): accent helpers of the prototype, driven by --accent. */
+.proto {
+    font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    color: #1c1917;
+    -webkit-font-smoothing: antialiased;
+}
+.p-accent { background: var(--accent); color: #fff; }
+.p-accent-text { color: var(--accent); }
+.p-soft { background: color-mix(in oklab, var(--accent) 12%, white); }
+.p-soft-2 { background: color-mix(in oklab, var(--accent) 22%, white); }
+.p-border-accent { border-color: var(--accent); }
+.p-band { background: var(--accent); color: #fff; }
+.p-band-deep { background: color-mix(in oklab, var(--accent) 80%, black); }
+.p-ring:focus { outline: 3px solid color-mix(in oklab, var(--accent) 40%, white); outline-offset: 2px; }

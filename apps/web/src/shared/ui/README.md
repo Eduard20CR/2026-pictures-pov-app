@@ -1,6 +1,6 @@
 # Shared UI (#375)
 
-Visual reference: style A "Crema cálida" from the #375 prototype. Screens use these components and the tokens in `src/index.css`; they do not style buttons, fields, cards or dialogs themselves.
+Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/features/design-reference/` and shown on `/design` with `npm run dev`. When a screen and the reference disagree, the reference wins. Screens use these components and the tokens in `src/index.css`; they do not style buttons, fields, cards or dialogs themselves.
 
 ## Rules
 
@@ -21,9 +21,10 @@ Visual reference: style A "Crema cálida" from the #375 prototype. Screens use t
 |---|---|
 | `PageLayout` | Header (back, title, actions), content and fixed bottom action. |
 | `AccentScope` | Replaces the accent inside it (event color). |
-| `Button`, `buttonClasses` | Pill buttons: `primary`, `secondary`, `danger`. `buttonClasses` styles a `Link` as a button. |
+| `Button`, `buttonClasses` | Pill buttons: `primary`, `secondary`, `danger`, `onAccent` (over a `HeroCard`). `buttonClasses` styles a `Link` or a file-input `label` as a button; its `big` flag is for the bottom action. |
 | `Field`, `Checkbox` | Labelled input with hint and error. |
-| `Card`, `Stat`, `List`, `ListItem` | Surfaces, figures and rows. |
+| `Card`, `Stat`, `List`, `ListItem` | Surfaces, figures and rows. `List outlined`: bordered tiles on the guest page. |
+| `HeroCard`, `HeroStat` | Accent-filled card that opens the guest page, with a big figure. |
 | `Badge` | Status: `success`, `warning`, `danger`, `neutral`. |
 | `IconButton` | Round button with only an icon (close, actions over a photo); `aria-label` required. |
 | `NavItem` | Link of the app navigation (`AppLayout`), marked on the current screen. |

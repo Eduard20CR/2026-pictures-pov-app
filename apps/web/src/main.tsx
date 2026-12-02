@@ -29,6 +29,10 @@ import ManageEventPage from './features/admin/pages/ManageEventPage.tsx'
 const queryClient = new QueryClient()
 
 const router = createBrowserRouter([
+  // Design reference (#375): the prototype the user picked, dev only; never in a production build.
+  ...(import.meta.env.DEV
+    ? [{ path: "/design", lazy: () => import("./features/design-reference/DesignReferencePage.tsx").then((m) => ({ Component: m.default })) }]
+    : []),
   {
     element: <AppLayout />,
     children: [
