@@ -68,6 +68,10 @@ function photo(name: string) {
     return new File(['content'], name, { type: 'image/jpeg' })
 }
 
+function acceptTerms(dialog: HTMLElement) {
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /Acepto los términos de uso/ }))
+}
+
 test('shows "Evento no encontrado" when the event does not exist', () => {
     vi.mocked(useGuestEvent).mockReturnValue(
         { data: null, isPending: false, error: null } as unknown as ReturnType<typeof useGuestEvent>,
@@ -201,12 +205,13 @@ test('asks a guest without a name for it before they can upload', async () => {
     vi.mocked(getGuestName).mockResolvedValue({ name: null })
     vi.mocked(saveGuestName).mockResolvedValue({ name: 'María' })
 
-    // Act: the guest types their name and saves it
+    // Act: the guest types their name, accepts the terms and saves
     renderPage()
     const dialog = await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })
     expect(within(dialog).queryByText('Cancelar')).toBeNull()
     expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(true)
     fireEvent.change(within(dialog).getByLabelText('Tu nombre'), { target: { value: 'María' } })
+    acceptTerms(dialog)
     fireEvent.click(within(dialog).getByText('Continuar'))
 
     // Assert: the dialog closes and the page shows the name
@@ -214,6 +219,38 @@ test('asks a guest without a name for it before they can upload', async () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(saveGuestName).toHaveBeenCalledWith('abc', 'María')
     expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(false)
+})
+
+test('a guest without a name cannot continue until they accept the terms of use', async () => {
+    // Arrange: an active event, and this device gave no name yet
+    mockActiveEvent()
+    vi.mocked(getGuestName).mockResolvedValue({ name: null })
+
+    // Act: the guest types their name but has not checked the box yet
+    renderPage()
+    const dialog = await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })
+    fireEvent.change(within(dialog).getByLabelText('Tu nombre'), { target: { value: 'María' } })
+
+    // Assert
+    expect((within(dialog).getByText('Continuar') as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('the terms of use and the privacy notice open in a new tab from the name dialog', async () => {
+    // Arrange: an active event, and this device gave no name yet
+    mockActiveEvent()
+    vi.mocked(getGuestName).mockResolvedValue({ name: null })
+
+    // Act
+    renderPage()
+    const dialog = await screen.findByRole('dialog', { name: '¿Cómo te llamas?' })
+
+    // Assert: a new tab keeps the guest's place on the event page
+    const terms = within(dialog).getByRole('link', { name: 'términos de uso' })
+    const privacy = within(dialog).getByRole('link', { name: 'aviso de privacidad' })
+    expect(terms.getAttribute('href')).toBe('/terms')
+    expect(privacy.getAttribute('href')).toBe('/privacy')
+    expect(terms.getAttribute('target')).toBe('_blank')
+    expect(privacy.getAttribute('target')).toBe('_blank')
 })
 
 test('does not ask a guest who already gave their name', async () => {
@@ -239,6 +276,7 @@ test('lets the guest change their name', async () => {
     const dialog = screen.getByRole('dialog')
     const input = within(dialog).getByLabelText('Tu nombre') as HTMLInputElement
     expect(input.value).toBe('Ana')
+    expect(within(dialog).queryByRole('checkbox')).toBeNull()
     fireEvent.change(input, { target: { value: 'Anita' } })
     fireEvent.click(within(dialog).getByText('Continuar'))
 
@@ -271,6 +309,7 @@ test('shows an error when the server rejects the name', async () => {
     renderPage()
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('Tu nombre'), { target: { value: 'x' } })
+    acceptTerms(dialog)
     fireEvent.click(within(dialog).getByText('Continuar'))
 
     // Assert: the dialog stays open with the message
@@ -332,4 +371,12 @@ test('an unbanned device uploads again up to its remaining quota after reloading
     await waitFor(() => expect((screen.getByLabelText('Tomar foto') as HTMLInputElement).disabled).toBe(false))
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByText('Te quedan 7 de 10 fotos.')).toBeDefined()
+})
+
+test('links to the privacy notice', () => {
+    mockActiveEvent()
+
+    renderPage()
+
+    expect(screen.getByRole('link', { name: 'Acerca de la privacidad' }).getAttribute('href')).toBe('/privacy')
 })

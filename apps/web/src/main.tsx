@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import NotFoundPage from './features/general/NotFoundPage.tsx'
 import HomePage from './features/general/HomePage.tsx'
+import PrivacyPage from './features/general/PrivacyPage.tsx'
+import TermsPage from './features/general/TermsPage.tsx'
 import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -28,6 +30,8 @@ const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { path: "/", element: <HomePage /> },
+      { path: "/privacy", element: <PrivacyPage /> },
+      { path: "/terms", element: <TermsPage /> },
       { path: "/events/:publicCode", element: <GuestEventPage /> },
       { path: "/auth/callback", element: <AuthCallbackPage /> },
 

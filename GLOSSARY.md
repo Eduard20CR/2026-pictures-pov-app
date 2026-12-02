@@ -71,3 +71,12 @@ Photo removed at once and for good: original, thumbnail and record (RN-07).
 **ZIP export**:
 One ZIP of all of an event's photos whose processing finished (`READY`), hidden ones included, requested by the organizer (RF-ORG-14). Status *in progress* (`PENDING`, `RUNNING`), *available* (`READY`, downloaded through a P-07 link) or *failed* (`FAILED`, or still in progress after every worker retry). One in progress per event, at most P-08 per day, and only the latest is kept (ADR 0023).
 _Avoid_: download job
+
+### Guest privacy
+
+**Terms of use**:
+Rules a guest accepts once per event and device, together with giving their name, before their first upload (RF-INV-12).
+
+**Privacy notice**:
+Information for guests on what is stored about them, who sees their photos and when they are deleted. Guests read it; they do not accept it.
+_Avoid_: privacy policy, terms (the terms are accepted, the notice is not)

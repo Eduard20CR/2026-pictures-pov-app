@@ -1,4 +1,5 @@
-import { type SubmitEvent } from 'react'
+import { type SubmitEvent, useState } from 'react'
+import { Link } from 'react-router'
 import { ApiError } from '../../../api/ApiError'
 import { GUEST_NAME_MAX_LENGTH } from '../../../shared/guestName'
 import { useSaveGuestName } from '../hooks/useGuestName'
@@ -15,6 +16,9 @@ type Props = {
 export function GuestNameDialog({ publicCode, currentName, onCancel, onSaved }: Props) {
     const saving = useSaveGuestName(publicCode)
     const errorCode = saving.error instanceof ApiError ? saving.error.code : ''
+    // A saved name implies the terms were accepted, so only a first name asks for them (RF-INV-12).
+    const asksTerms = currentName === null
+    const [termsAccepted, setTermsAccepted] = useState(false)
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -43,13 +47,30 @@ export function GuestNameDialog({ publicCode, currentName, onCancel, onSaved }: 
                         className="rounded border px-3 py-2"
                     />
                 </label>
+                {asksTerms && (
+                    <label className="flex items-start gap-2 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={termsAccepted}
+                            onChange={(e) => setTermsAccepted(e.target.checked)}
+                            className="mt-1"
+                        />
+                        {/* New tab: leaving the page would lose the upload list. */}
+                        <span>
+                            Acepto los{' '}
+                            <Link to="/terms" target="_blank" className="underline">términos de uso</Link>
+                            {' '}y leí el{' '}
+                            <Link to="/privacy" target="_blank" className="underline">aviso de privacidad</Link>
+                        </span>
+                    </label>
+                )}
                 <div className="flex justify-end gap-2">
                     {onCancel && (
                         <button type="button" onClick={onCancel} className="rounded border px-4 py-2">
                             Cancelar
                         </button>
                     )}
-                    <button type="submit" disabled={saving.isPending} className="rounded border px-4 py-2 disabled:opacity-50">
+                    <button type="submit" disabled={saving.isPending || (asksTerms && !termsAccepted)} className="rounded border px-4 py-2 disabled:opacity-50">
                         {saving.isPending ? 'Guardando...' : 'Continuar'}
                     </button>
                 </div>
