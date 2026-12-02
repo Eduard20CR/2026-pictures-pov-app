@@ -24,8 +24,8 @@ function PrivacyPage() {
             <section className="flex flex-col gap-1">
                 <h2 className="text-xl font-bold">Quién ve tus fotos</h2>
                 <p>
-                    Solo los organizadores y moderadores del evento. Los demás invitados no las ven, y los
-                    administradores de la aplicación tampoco.
+                    Los organizadores y moderadores del evento. El organizador puede descargarlas y compartirlas, por
+                    ejemplo con los demás invitados. Los administradores de la aplicación no las ven.
                 </p>
             </section>
 

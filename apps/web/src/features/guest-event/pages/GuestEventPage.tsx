@@ -9,8 +9,6 @@ import { EventStatusScreen } from '../components/EventStatusScreen'
 import { GuestNameDialog } from '../components/GuestNameDialog'
 import { useGuestName } from '../hooks/useGuestName'
 import { useGuestBan } from '../hooks/useGuestBan'
-import { PHOTO_RETENTION_DAYS } from '../../../shared/retention'
-
 function GuestEventPage() {
     const { publicCode = '' } = useParams()
     const { data: event, isPending, error } = useGuestEvent(publicCode)
@@ -92,12 +90,11 @@ function GuestEventPage() {
                 />
 
                 {/* Right below the upload button so a phone shows it without scrolling. */}
-                <p className="text-center text-sm">
-                    🔒 Solo los organizadores de este evento verán tus fotos. Se borran {PHOTO_RETENTION_DAYS} días
-                    después del evento.{' '}
+                <p className="text-center text-sm text-gray-500">
+                    <span aria-hidden="true">🔒 </span>
                     {/* New tab: leaving the page would lose the upload list. */}
                     <Link to="/privacy" target="_blank" className="underline">
-                        Más info
+                        Acerca de la privacidad
                     </Link>
                 </p>
             </div>
