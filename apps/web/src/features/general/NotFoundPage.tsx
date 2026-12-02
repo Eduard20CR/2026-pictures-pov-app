@@ -6,7 +6,7 @@ import { StatusScreen } from '../../shared/ui/StatusScreen'
 export default function NotFoundPage() {
     return (
         <StatusScreen
-            icon="image"
+            icon="search"
             title="Página no encontrada"
             text="La dirección no existe o cambió."
             action={<Link to="/" className={buttonClasses('primary')}>Volver al inicio</Link>}
