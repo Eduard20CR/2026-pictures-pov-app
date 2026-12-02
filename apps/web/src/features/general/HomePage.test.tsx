@@ -29,7 +29,9 @@ test('a signed-out visitor sees the app and can sign in', () => {
     renderHomeAs(null)
 
     screen.getByRole('heading', { level: 1, name: 'Las fotos de tu evento, desde el punto de vista de cada invitado.' })
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    // Two copies: the hero (wide screens) and the bottom bar (phones).
+    expect(screen.getAllByRole('button', { name: 'Iniciar sesión' })).toHaveLength(2)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Iniciar sesión' })[0])
 
     expect(signinRedirect).toHaveBeenCalled()
 })
@@ -52,7 +54,8 @@ test('a visitor reads how the app works and finds the privacy notice and terms',
 test('a signed-in user sees "Mis eventos" but not the admin link', () => {
     renderHomeAs({})
 
-    expect(screen.getByRole('link', { name: 'Mis eventos' }).getAttribute('href')).toBe('/my-events')
+    const links = screen.getAllByRole('link', { name: 'Mis eventos' })
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/my-events', '/my-events'])
     expect(screen.queryByRole('link', { name: 'Administrar eventos' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Iniciar sesión' })).toBeNull()
 })
@@ -60,5 +63,6 @@ test('a signed-in user sees "Mis eventos" but not the admin link', () => {
 test('an administrator also sees the admin link', () => {
     renderHomeAs({ groups: ['admins'] })
 
-    expect(screen.getByRole('link', { name: 'Administrar eventos' }).getAttribute('href')).toBe('/admin/events')
+    const links = screen.getAllByRole('link', { name: 'Administrar eventos' })
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/admin/events', '/admin/events'])
 })
