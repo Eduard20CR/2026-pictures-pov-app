@@ -11,7 +11,7 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 | Organizer and admin | `PageLayout tone="app"` (default): cream background, wide column, the app's own accent (rose). |
 | One accent | Use `bg-accent`, `text-accent`, `bg-accent-soft`; never a hard-coded color. |
 | Data | Cards or `List`/`ListItem`, never wide tables. |
-| Main action | `bottomAction` of `PageLayout`: sticks to the bottom while scrolling and rests above the footer. |
+| Main action | `bottomAction` of `PageLayout`: sticks to the bottom while scrolling and rests above the footer. A page that shows it elsewhere on wide screens adds `bottomActionMobileOnly`. |
 | Navigation | `src/app/AppLayout.tsx` holds the navigation, sign out and footer for every screen; screens never add their own. |
 | Radius | Cards and dialogs `rounded-3xl`, fields `rounded-2xl`, buttons pill. |
 
@@ -21,7 +21,7 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 |---|---|
 | `PageLayout` | Header (back, title, actions), content and fixed bottom action. |
 | `AccentScope` | Replaces the accent inside it (event color). |
-| `Button`, `buttonClasses` | Pill buttons: `primary`, `secondary`, `danger`. `buttonClasses` styles a `Link` or a file-input `label` as a button. `big` (prop or flag) is for the bottom action. |
+| `Button`, `buttonClasses` | Pill buttons: `primary`, `secondary`, `danger`, `light` (on an accent surface). `buttonClasses` styles a `Link` or a file-input `label` as a button. `big` (prop or flag) is for the bottom action. |
 | `Field`, `Checkbox` | Labelled input with hint and error. |
 | `Card`, `Stat`, `List`, `ListItem` | Surfaces, figures and rows. `List outlined`: bordered tiles on the guest page. |
 | `HeroCard`, `HeroStat` | Accent-filled card that opens the guest page, with a big figure. |
@@ -32,4 +32,5 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 | `ErrorText` | A failed action or load (`role="alert"`). |
 | `Dialog` | Centered modal; mark the page behind `inert`. |
 | `EmptyState` | Empty lists. |
+| `StatusScreen` | Whole screen while signing in or out (spinner), or an error that stops the page. |
 | `Icon`, `IconBadge` | Line icons; add a path to `Icon.tsx` when one is missing. |

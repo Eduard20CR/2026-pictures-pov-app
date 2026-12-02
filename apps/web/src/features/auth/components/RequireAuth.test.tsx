@@ -16,7 +16,7 @@ beforeEach(() => {
 
 afterEach(cleanup)
 
-function renderPrivatePage(auth: { isLoading?: boolean, isAuthenticated?: boolean, user?: { refresh_token?: string } | null }) {
+function renderPrivatePage(auth: { isLoading?: boolean, isAuthenticated?: boolean, activeNavigator?: string, user?: { refresh_token?: string } | null }) {
     vi.mocked(useAuth).mockReturnValue({
         isLoading: false,
         isAuthenticated: false,
@@ -47,6 +47,7 @@ test('a user without a session is sent to sign in', async () => {
     await waitFor(() => expect(signinRedirect).toHaveBeenCalled())
     expect(signinSilent).not.toHaveBeenCalled()
     expect(screen.queryByText('Private page')).toBeNull()
+    expect(screen.getByRole('status').textContent).toContain('Iniciando sesión')
 })
 
 test('an expired session with a refresh token is renewed instead of signing in again', async () => {
@@ -70,5 +71,12 @@ test('nothing happens while the session is still loading', () => {
     renderPrivatePage({ isLoading: true })
 
     expect(signinSilent).not.toHaveBeenCalled()
+    expect(signinRedirect).not.toHaveBeenCalled()
+})
+
+test('while signing out the user is told so, not sent to sign in', () => {
+    renderPrivatePage({ activeNavigator: 'signoutRedirect' })
+
+    expect(screen.getByRole('status').textContent).toContain('Cerrando sesión')
     expect(signinRedirect).not.toHaveBeenCalled()
 })

@@ -1,12 +1,21 @@
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useAuth } from 'react-oidc-context'
+import { buttonClasses } from '../../../shared/ui/buttonClasses'
+import { StatusScreen } from '../../../shared/ui/StatusScreen'
 
 // Cognito sends the browser back here with ?code=...; AuthProvider exchanges it for tokens.
 export default function AuthCallbackPage() {
     const auth = useAuth()
 
     if (auth.error) {
-        return <p role="alert">Sign-in failed: {auth.error.message}</p>
+        return (
+            <StatusScreen
+                icon="lock"
+                title="No pudimos iniciar sesión"
+                text={auth.error.message}
+                action={<Link to="/" className={buttonClasses('primary')}>Volver al inicio</Link>}
+            />
+        )
     }
 
     if (auth.isAuthenticated) {
@@ -14,5 +23,5 @@ export default function AuthCallbackPage() {
         return <Navigate to="/my-events" replace />
     }
 
-    return <p>Signing you in…</p>
+    return <StatusScreen title="Iniciando sesión" text="Un momento, te llevamos a tus eventos." />
 }

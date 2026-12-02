@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Outlet } from 'react-router'
 import { useAuth } from 'react-oidc-context'
+import { StatusScreen } from '../../../shared/ui/StatusScreen'
 
 // Layout route for private pages. The library renews tokens only before they expire, so a session
 // whose access token expired while the app was closed is renewed here with its refresh token;
@@ -31,5 +32,9 @@ export default function RequireAuth() {
     if (auth.isAuthenticated) {
         return <Outlet />
     }
-    return <p className="p-4 text-center">Redirigiendo al inicio de sesión...</p>
+    // Signing out also passes through here: the session is gone before Cognito's page opens.
+    if (auth.activeNavigator === 'signoutRedirect') {
+        return <StatusScreen title="Cerrando sesión" text="Hasta pronto." />
+    }
+    return <StatusScreen title="Iniciando sesión" text="Te llevamos a la página para entrar." />
 }
