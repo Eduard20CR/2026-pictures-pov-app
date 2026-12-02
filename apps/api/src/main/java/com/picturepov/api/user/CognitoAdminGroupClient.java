@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 class CognitoAdminGroupClient {
 
     private static final String ADMINS_GROUP = "admins";
+    private static final String USER_ID_ATTRIBUTE = "sub";
 
     private final CognitoIdentityProviderClient cognito;
     private final String userPoolId;
@@ -28,7 +29,7 @@ class CognitoAdminGroupClient {
         return cognito.listUsersInGroupPaginator(request -> request.userPoolId(userPoolId).groupName(ADMINS_GROUP))
                 .users().stream()
                 .flatMap(user -> user.attributes().stream())
-                .filter(attribute -> attribute.name().equals("sub"))
+                .filter(attribute -> attribute.name().equals(USER_ID_ATTRIBUTE))
                 .map(AttributeType::value)
                 .map(UUID::fromString)
                 .collect(Collectors.toSet());

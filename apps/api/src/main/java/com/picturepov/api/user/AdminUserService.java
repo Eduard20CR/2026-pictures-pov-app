@@ -3,7 +3,6 @@ package com.picturepov.api.user;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
 import java.util.UUID;
@@ -22,8 +21,10 @@ class AdminUserService {
         this.adminGroup = adminGroup;
     }
 
-    /** Newest account first; a blank search lists everyone, otherwise emails containing it, ignoring case. */
-    @Transactional(readOnly = true)
+    /**
+     * Newest account first; a blank search lists everyone, otherwise emails containing it, ignoring case.
+     * Not transactional: the Cognito call must not hold one of the pool's two connections.
+     */
     AdminUserPage listUsers(String email, int page, int size) {
         String search = email == null ? "" : email.trim();
         Set<UUID> adminIds = adminGroup.adminIds();

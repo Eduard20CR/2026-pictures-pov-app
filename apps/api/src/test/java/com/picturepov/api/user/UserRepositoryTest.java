@@ -11,6 +11,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** The administrator's user search (RF-ADM-09). */
@@ -72,7 +74,7 @@ class UserRepositoryTest {
         assertThat(found).isEmpty();
     }
 
-    private void createdAt(java.util.UUID userId, String instant) {
+    private void createdAt(UUID userId, String instant) {
         jdbc.sql("UPDATE users SET created_at = CAST(:at AS TIMESTAMPTZ) WHERE id = :id")
                 .param("at", instant).param("id", userId).update();
     }
