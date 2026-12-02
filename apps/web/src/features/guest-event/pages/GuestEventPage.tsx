@@ -80,10 +80,20 @@ function GuestEventPage() {
                     tone="guest"
                     // Fixed at the bottom: a guest with a name starts uploading with one tap (RNF-USA-03).
                     bottomAction={
-                        <PhotoPicker
-                            disabled={banned || isUploading || remaining === 0 || name === null}
-                            onSelect={addFiles}
-                        />
+                        <div className="flex flex-col gap-2">
+                            <PhotoPicker
+                                disabled={banned || isUploading || remaining === 0 || name === null}
+                                onSelect={addFiles}
+                            />
+                            {/* Under the main action, always in view. */}
+                            <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
+                                <Icon name="lock" className="h-4 w-4" />
+                                {/* New tab: leaving the page would lose the upload list. */}
+                                <Link to="/privacy" target="_blank" className="underline">
+                                    Acerca de la privacidad
+                                </Link>
+                            </p>
+                        </div>
                     }
                 >
                     {name !== null && (
@@ -101,14 +111,6 @@ function GuestEventPage() {
                     {banned && <ErrorText>{GUEST_BANNED_MESSAGE}</ErrorText>}
 
                     <UploadList items={uploadItems} onRetry={retryItem} onRemove={removeItem} />
-
-                    <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
-                        <Icon name="lock" className="h-4 w-4" />
-                        {/* New tab: leaving the page would lose the upload list. */}
-                        <Link to="/privacy" target="_blank" className="underline">
-                            Acerca de la privacidad
-                        </Link>
-                    </p>
                 </PageLayout>
             </div>
 
