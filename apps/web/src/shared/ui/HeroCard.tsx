@@ -4,7 +4,7 @@ type Props = {
     /** Small line above the title, e.g. the event date. */
     eyebrow?: ReactNode
     title: ReactNode
-    /** Bottom row: a big figure on the left, a button on the right. */
+    /** Bottom row, e.g. a HeroStat. */
     children?: ReactNode
 }
 

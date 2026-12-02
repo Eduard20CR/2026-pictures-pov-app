@@ -10,7 +10,7 @@ import { GuestNameDialog } from '../components/GuestNameDialog'
 import { useGuestName } from '../hooks/useGuestName'
 import { useGuestBan } from '../hooks/useGuestBan'
 import { AccentScope } from '../../../shared/ui/AccentScope'
-import { Button } from '../../../shared/ui/Button'
+import { IconButton } from '../../../shared/ui/IconButton'
 import { HeroCard, HeroStat } from '../../../shared/ui/HeroCard'
 import { formatEventDate } from '../../../shared/eventDate'
 import { ErrorText } from '../../../shared/ui/ErrorText'
@@ -86,15 +86,16 @@ function GuestEventPage() {
                         />
                     }
                 >
-                    {name !== null && <p className="text-sm font-semibold text-muted">Hola, {name} 👋</p>}
+                    {name !== null && (
+                        <div className="flex items-center gap-2">
+                            <p className="min-w-0 flex-1 truncate text-xl font-bold">Hola, {name} 👋</p>
+                            {/* Small, next to the name it changes: the hero card stays on the photos left. */}
+                            <IconButton icon="edit" size="sm" aria-label="Cambiar nombre" onClick={() => setChangingName(true)} />
+                        </div>
+                    )}
 
                     <HeroCard eyebrow={formatEventDate(event.eventDate)} title={event.name}>
                         {quota && !banned && <HeroStat value={quota.remaining} label={`fotos disponibles de ${quota.limit}`} />}
-                        {name !== null && (
-                            <Button variant="onAccent" onClick={() => setChangingName(true)}>
-                                Cambiar nombre
-                            </Button>
-                        )}
                     </HeroCard>
 
                     {banned && <ErrorText>{GUEST_BANNED_MESSAGE}</ErrorText>}
