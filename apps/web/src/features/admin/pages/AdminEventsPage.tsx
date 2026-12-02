@@ -53,6 +53,7 @@ export default function AdminEventsPage() {
 
             <List label="Más">
                 <ListItem icon="trash" title="Eventos eliminados" to="/admin/events/deleted" />
+                <ListItem icon="users" title="Usuarios" to="/admin/users" />
             </List>
         </PageLayout>
     )

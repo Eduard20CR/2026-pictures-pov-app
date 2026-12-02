@@ -33,3 +33,8 @@ variable "zip_export_queue_arn" {
   type        = string
   description = "ARN of the ZIP worker's queue the function sends ZIP requests to."
 }
+
+variable "cognito_user_pool_arn" {
+  type        = string
+  description = "ARN of the user pool whose admins group the function lists (RF-ADM-09)."
+}

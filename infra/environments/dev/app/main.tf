@@ -5,19 +5,21 @@ module "s3_artifacts_bucket" {
 }
 
 module "api_lambda" {
-  source               = "../../../modules/lambda_api"
-  name                 = "${local.name_prefix}-api"
-  s3_bucket            = module.s3_artifacts_bucket.artifacts_bucket
-  s3_key               = "api/latest.zip"
-  ssm_parameter_path   = local.ssm_parameter_path
-  photos_bucket_arn    = module.s3_photos_bucket.bucket_arn
-  zip_export_queue_arn = module.zip_export_lambda.queue_arn
+  source                = "../../../modules/lambda_api"
+  name                  = "${local.name_prefix}-api"
+  s3_bucket             = module.s3_artifacts_bucket.artifacts_bucket
+  s3_key                = "api/latest.zip"
+  ssm_parameter_path    = local.ssm_parameter_path
+  photos_bucket_arn     = module.s3_photos_bucket.bucket_arn
+  zip_export_queue_arn  = module.zip_export_lambda.queue_arn
+  cognito_user_pool_arn = module.cognito.user_pool_arn
   environment_variables = {
     SSM_DB_PATH              = local.ssm_parameter_path
     PHOTOS_BUCKET            = module.s3_photos_bucket.bucket_name
     COGNITO_ISSUER_URI       = "https://${module.cognito.user_pool_endpoint}"
     COGNITO_USER_INFO_URI    = "https://${module.cognito.login_domain}/oauth2/userInfo"
     COGNITO_CLIENT_ID        = module.cognito.client_id
+    COGNITO_USER_POOL_ID     = module.cognito.user_pool_id
     PHOTOS_UPLOAD_URL_TTL    = "${local.upload_ttl_minutes}m"
     PHOTOS_THUMBNAIL_URL_TTL = "${local.thumbnail_ttl_minutes}m"
     PHOTOS_ORIGINAL_URL_TTL  = "${local.original_ttl_minutes}m"

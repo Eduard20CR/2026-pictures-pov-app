@@ -42,7 +42,7 @@ flowchart LR
     L -->|Presigned URL| U
     U -->|Direct upload| S3[(S3<br/>Photos)]
     U -->|Sign-in| COG[Cognito]
-    L -->|Validates token, reads user info| COG
+    L -->|Validates token, reads user info, lists admins| COG
     S3 -->|ObjectCreated originals/| IP[Lambda<br/>Image processor]
     IP -->|Reads original, writes WebP thumbnail, deletes invalid| S3
     IP -->|Marks READY with thumbnail| DB

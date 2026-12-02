@@ -99,6 +99,20 @@ resource "aws_iam_role_policy" "zip_export_send" {
   policy = data.aws_iam_policy_document.zip_export_send.json
 }
 
+# Lists the administrators on the Users page (RF-ADM-09).
+data "aws_iam_policy_document" "cognito_list_admins" {
+  statement {
+    actions   = ["cognito-idp:ListUsersInGroup"]
+    resources = [var.cognito_user_pool_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "cognito_list_admins" {
+  name   = "${var.name}-cognito-list-admins"
+  role   = aws_iam_role.this.id
+  policy = data.aws_iam_policy_document.cognito_list_admins.json
+}
+
 resource "aws_lambda_function" "this" {
   function_name = var.name
   role          = aws_iam_role.this.arn
