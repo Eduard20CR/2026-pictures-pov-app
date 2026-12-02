@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { useAuth } from 'react-oidc-context'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -28,10 +28,25 @@ function renderHomeAs(user: { groups?: string[] } | null) {
 test('a signed-out visitor sees the app and can sign in', () => {
     renderHomeAs(null)
 
-    screen.getByRole('heading', { name: 'Pictures POV' })
+    screen.getByRole('heading', { level: 1, name: 'Las fotos de tu evento, desde el punto de vista de cada invitado.' })
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 
     expect(signinRedirect).toHaveBeenCalled()
+})
+
+test('a visitor reads how the app works and finds the privacy notice and terms', () => {
+    renderHomeAs(null)
+
+    const steps = within(screen.getByRole('list', { name: 'Cómo funciona' })).getAllByRole('listitem')
+    expect(steps.map((s) => within(s).getByRole('heading', { level: 3 }).textContent)).toEqual([
+        'Escanean el código QR',
+        'Toman fotos',
+        'Revisas las fotos',
+        'Descargas todo',
+    ])
+    screen.getByRole('heading', { name: '¿Organizas un evento?' })
+    expect(screen.getByRole('link', { name: 'Aviso de privacidad' }).getAttribute('href')).toBe('/privacy')
+    expect(screen.getByRole('link', { name: 'Términos de uso' }).getAttribute('href')).toBe('/terms')
 })
 
 test('a signed-in user sees "Mis eventos" but not the admin link', () => {
