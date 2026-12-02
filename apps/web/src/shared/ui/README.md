@@ -32,4 +32,5 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 | `ErrorText` | A failed action or load (`role="alert"`). |
 | `Dialog` | Centered modal; mark the page behind `inert`. |
 | `EmptyState` | Empty lists. |
+| `StatusScreen` | Whole screen while signing in or out (spinner), or an error that stops the page. |
 | `Icon`, `IconBadge` | Line icons; add a path to `Icon.tsx` when one is missing. |
