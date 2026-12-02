@@ -80,7 +80,7 @@ function GuestEventPage() {
                     tone="guest"
                     // Fixed at the bottom: a guest with a name starts uploading with one tap (RNF-USA-03).
                     bottomAction={
-                        <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-4">
                             {/* Right above the main action, always in view. */}
                             <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
                                 <Icon name="lock" className="h-4 w-4" />
