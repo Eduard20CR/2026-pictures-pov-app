@@ -22,9 +22,9 @@ Guests scan a QR code at an event and upload their photos, with no account neede
 
 ## Scope
 
-**Included:** QR access without registration · uploads with per-device and per-event limits · gallery and review for the organizer and moderators · account creation and sign-in with email · moderation · single and ZIP downloads · admin panel · thumbnails · automatic deletion after a retention period.
+**Included:** QR access without registration · uploads with per-device and per-event limits · gallery and review for the organizer and moderators · animated gallery shared through a link · account creation and sign-in with email · moderation · single and ZIP downloads · admin panel · thumbnails · automatic deletion after a retention period.
 
-**Not in the first version:** videos · payments · self-service event creation · sign-in with Google · comments and reactions · gallery for guests · photo editing · facial recognition · native app.
+**Not in the first version:** videos · payments · self-service event creation · sign-in with Google · comments and reactions · photo editing · facial recognition · native app.
 
 Details: [functional requirements](docs/01_functional_requirements.md).
 

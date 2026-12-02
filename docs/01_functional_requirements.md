@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.14 |
+| Version | 1.15 |
 | Status | Ready |
 | Date | 2026-12-02 |
 | Owner | Oscar |
@@ -37,6 +37,7 @@
 | 1.12 | 2026-11-30 | RF-ADM-03 lists the editable event data: name, event date, per-device photo limit and expected guests. |
 | 1.13 | 2026-11-30 | RF-ORG-19 hides all photos from a device; deleting them is one by one (RF-ORG-18). Added RF-MOD-09: the moderator does the same. |
 | 1.14 | 2026-12-02 | Guests upload only photos taken with the camera, one at a time ([ADR 0025](adr/0025-camera-only-uploads.md)). Updated RF-INV-02 and RF-INV-05; uploading from the device's photo library is out of scope (section 10). |
+| 1.15 | 2026-12-02 | The gallery is an animated display of the visible photos that the organizer can share through a gallery link. Added RN-12, RF-ORG-26 and RF-ORG-27. Updated sections 1.1, 6.3, 8 and 10. |
 
 ---
 
@@ -44,7 +45,7 @@
 
 ### 1.1 Purpose
 
-This document defines the functional capabilities of Pictures POV App, a web application that allows the guests of an event to upload photos through a QR code, without creating an account and without seeing any of the event's photos, and allows organizers and moderators to view, moderate and download those photos.
+This document defines the functional capabilities of Pictures POV App, a web application that allows the guests of an event to upload photos through a QR code, without creating an account, and allows organizers and moderators to view, moderate and download those photos. The organizer can share the event's gallery through a link.
 
 ### 1.2 Scope
 
@@ -87,6 +88,7 @@ Identifier format `RN-<NN>`, never reused.
 | RN-09 | Blocking an organizer does not affect guests: their events remain accessible. |
 | RN-10 | A user who is the organizer of an event that is not Deleted cannot be deleted until it is reassigned or deleted. Deleting a user removes their MODERATOR invitations. |
 | RN-11 | A ban applies to one device on one event: it stops new uploads only, keeps the device's photos and quota (RN-03), and can be lifted. It is a deterrent: a new device identifier is not banned (RN-02). |
+| RN-12 | An event has at most one gallery link. Anyone with it opens the gallery without signing in. Creating a new link revokes the previous one, and the link stops working when the event is Deleted (RN-06). |
 
 ### 3.2 Parameters
 
@@ -183,7 +185,7 @@ Applies to users: anyone with an account. Guests do not authenticate.
 
 ### 6.3 Viewing and downloading photos
 
-The **gallery** shows an event's visible photos; the **review** shows all of them, hidden ones included, and is where photos are hidden or shown.
+The **gallery** shows an event's visible photos with animations, to display them at the event; new visible photos appear without reloading. The **review** shows all of them, hidden ones included, and is where photos are hidden or shown.
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -194,6 +196,8 @@ The **gallery** shows an event's visible photos; the **review** shows all of the
 | RF-ORG-13 | The system must allow the organizer to **download an individual photo** at its original resolution. | M |
 | RF-ORG-14 | The system must allow the organizer to **download all of the event's photos**, hidden ones included, in a ZIP file (RN-08). | M |
 | RF-ORG-15 | The system must allow the organizer to **select several photos** and download them in a ZIP file. | C |
+| RF-ORG-26 | The system must allow the organizer to **share the gallery through a gallery link** and to **revoke** it (RN-12). | M |
+| RF-ORG-27 | The system must allow the organizer to **choose the gallery's style** (theme and animation). | S |
 
 ### 6.4 Moderation
 
@@ -235,7 +239,7 @@ A moderator can do only what this section lists, and only on events where they h
 
 ## 8. Guest
 
-A guest can only upload photos, and only while the event is Open (RN-06). A guest never sees any photo of the event, including their own.
+A guest can only upload photos, and only while the event is Open (RN-06). The guest page never shows any photo of the event, including their own; a guest sees the gallery only through a gallery link the organizer shares (RN-12).
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -288,5 +292,5 @@ The following capabilities are not part of this version (priority W):
 | Native mobile app | The application is web-based and responsive on mobile devices. |
 | Percentage progress bar per upload | Photos upload in a few seconds; the status of each upload is shown instead (RF-INV-05). |
 | Uploading from the device's photo library | Guests upload only photos taken with the camera ([ADR 0025](adr/0025-camera-only-uploads.md)). |
-| Event gallery for guests | Guests do not view other guests' photos. Requirements RF-INV-07, RF-INV-10, RF-ORG-21, RF-MOD-07 and RF-SIS-07 retired. |
+| Photos on the guest page | Guests see the gallery only through a gallery link (RN-12). Requirements RF-INV-07, RF-INV-10, RF-ORG-21, RF-MOD-07 and RF-SIS-07 retired. |
 | Guests viewing or deleting their own photos | Guests only upload; organizers and moderators review the photos. Requirements RF-INV-08 and RF-INV-13 retired. |
