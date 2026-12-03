@@ -98,8 +98,21 @@ Every deploy after the first setup goes through the **Release prod** workflow ([
 |---|---|
 | Prod GitHub roles | `terraform -chdir=infra/bootstrap apply`; if prod was recreated, first set `prod_web_distribution_id` in `infra/bootstrap/variables.tf` to section 5's `web_distribution_id` |
 | GitHub Environments `prod` (no reviewer, `main` only) and `prod-approval` (one reviewer, `main` only) | [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments) |
-| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `gh variable set <NAME> --env prod --body <value>`; values from section 5's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`, `zip_export_function_name`, `web_bucket_name`, `web_distribution_id`; the other two functions follow `<project>-prod-<app>`; Cognito values as in [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments)) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
+| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `gh variable set <NAME> --env prod --body <value>`; values from section 5's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`, `zip_export_function_name`, `web_bucket_name`, `web_distribution_id`; the other two functions follow `<project>-prod-<app>`; web and Cognito values below) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
 | `prod` secrets: `DB_URL` (JDBC, direct host, not `-pooler`), `DB_USERNAME`, `DB_PASSWORD` | `gh secret set <NAME> --env prod`; the Neon **owner**, not `app` |
+
+Web variables, after `terraform -chdir=infra/bootstrap apply`:
+
+```bash
+OUT="terraform -chdir=infra/environments/prod/app output -raw"
+SET="gh variable set --env prod"
+$SET AWS_GHA_ROLE_ARN_WEB --body "$(terraform -chdir=infra/bootstrap output -json github_actions_prod_role_arns | jq -r .web)"
+$SET WEB_BUCKET           --body "$($OUT web_bucket_name)"
+$SET WEB_DISTRIBUTION_ID  --body "$($OUT web_distribution_id)"
+$SET COGNITO_AUTHORITY    --body "https://cognito-idp.us-east-1.amazonaws.com/$($OUT cognito_user_pool_id)"
+$SET COGNITO_CLIENT_ID    --body "$($OUT cognito_client_id)"
+$SET COGNITO_DOMAIN       --body "https://$($OUT cognito_login_domain)"
+```
 
 ### Release
 

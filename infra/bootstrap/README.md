@@ -88,7 +88,7 @@ The bootstrap also creates the GitHub OIDC roles, one per deploy workflow per en
 | Kind | Name | Value from |
 | --- | --- | --- |
 | Variable | `AWS_GHA_ROLE_ARN_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `_INFRA` | `terraform output github_actions_<env>_role_arns` here |
-| Variable | `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `terraform output` in `infra/environments/<env>/app`; `API_URL` = `api_endpoint`, `COGNITO_DOMAIN` = `cognito_login_domain`, `COGNITO_AUTHORITY` = `https://cognito-idp.<region>.amazonaws.com/<cognito_user_pool_id>`; function names not output follow `<project>-<env>-<component>` |
+| Variable | `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `terraform output` in `infra/environments/<env>/app`; `API_URL` = `api_endpoint`, `COGNITO_DOMAIN` = `https://<cognito_login_domain>`, `COGNITO_AUTHORITY` = `https://cognito-idp.<region>.amazonaws.com/<cognito_user_pool_id>`; function names not output follow `<project>-<env>-<component>` |
 | Secret | `DB_URL` (JDBC), `DB_USERNAME`, `DB_PASSWORD` | The environment's Neon migration role (in prod, the Neon owner; the API uses `app`) |
 
 Order: fill the environment **before** applying a trust policy that requires it, or its deploys cannot assume their roles. No deploy variable or secret stays at repository level (`gh variable list` and `gh secret list` show none).
