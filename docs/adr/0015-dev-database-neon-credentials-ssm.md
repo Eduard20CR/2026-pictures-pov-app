@@ -1,6 +1,6 @@
 # 0015. Neon for the dev database, credentials in SSM Parameter Store
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [0026](0026-prod-database-neon.md) (prod database)
 - **Date:** 2026-10-19
 
 ## Context

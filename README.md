@@ -38,7 +38,7 @@ flowchart LR
     CF --> WEB[(S3<br/>Frontend)]
     CF -->|/api/*| APIGW[API Gateway<br/>HTTP API]
     APIGW --> L[Lambda<br/>Spring Boot API]
-    L --> DB[(PostgreSQL<br/>Aurora prod · Neon dev)]
+    L --> DB[(PostgreSQL<br/>Neon)]
     L -->|Presigned URL| U
     U -->|Direct upload| S3[(S3<br/>Photos)]
     U -->|Sign-in| COG[Cognito]
@@ -60,7 +60,7 @@ flowchart LR
 |---|---|---|
 | Frontend | React + Vite + TypeScript, npm, on S3 + CloudFront; CloudFront also routes `/api/*` to the API | [0002](docs/adr/0002-npm-without-workspaces.md), [0003](docs/adr/0003-frontend-react.md), [0017](docs/adr/0017-api-same-origin-cloudfront.md) |
 | Backend | Spring Boot 4.1.1 + Java 21, Maven, on Lambda as a zip with SnapStart and Lambda Web Adapter | [0001](docs/adr/0001-backend-spring-boot-en-lambda.md), [0013](docs/adr/0013-lambda-zip-snapstart-web-adapter.md), [0005](docs/adr/0005-compute-aws-lambda.md), [0009](docs/adr/0009-backend-build-tool-maven.md) |
-| Database | Aurora Serverless v2 (PostgreSQL), Liquibase in CI/CD | [0004](docs/adr/0004-database-aurora-serverless-v2.md), [0010](docs/adr/0010-database-migrations-liquibase.md) |
+| Database | PostgreSQL on Neon, Liquibase in CI/CD | [0026](docs/adr/0026-prod-database-neon.md), [0015](docs/adr/0015-dev-database-neon-credentials-ssm.md), [0010](docs/adr/0010-database-migrations-liquibase.md) |
 | Sign-in | Amazon Cognito | [0006](docs/adr/0006-authentication-amazon-cognito.md) |
 | Photos | S3 with direct uploads (presigned URLs); WebP thumbnails with sharp | [0022](docs/adr/0022-thumbnails-sharp-heic-wasm.md) |
 | ZIP | Background Lambda via SQS | [0008](docs/adr/0008-background-zip-generation.md) |
@@ -80,7 +80,7 @@ db/                 Liquibase migrations
 infra/
   bootstrap/        Bucket for the Terraform state
   modules/          Reusable Terraform modules
-  environments/     dev (prod added later)
+  environments/     dev, prod
 scripts/            Helper scripts
 docs/               Requirements and ADRs
 ```
@@ -129,9 +129,14 @@ After the first `terraform apply` of an environment, create its first admin:
 ./scripts/create-first-admin.sh <user-pool-id> <email>
 ```
 
+### Production
+
+Creating prod from scratch, step by step with every command: [prod runbook](docs/prod_runbook.md).
+
 ## Documentation
 
 - [Functional requirements](docs/01_functional_requirements.md)
 - [Non-functional requirements](docs/02_non_functional_requirements.md)
+- [Prod runbook](docs/prod_runbook.md)
 - [Glossary](GLOSSARY.md)
 - [Architecture decisions (ADR)](docs/adr/README.md)

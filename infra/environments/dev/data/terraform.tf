@@ -22,9 +22,10 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project   = var.project
-      Component = "bootstrap"
-      ManagedBy = "terraform"
+      Project     = var.project
+      Environment = var.environment
+      Component   = "data"
+      ManagedBy   = "terraform"
     }
   }
 }

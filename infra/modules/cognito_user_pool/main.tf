@@ -3,6 +3,9 @@ data "aws_region" "current" {}
 resource "aws_cognito_user_pool" "pool" {
   name = var.name
 
+  # The only copy of the users' accounts: AWS refuses to delete the pool while this is on.
+  deletion_protection = "ACTIVE"
+
   username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
 
