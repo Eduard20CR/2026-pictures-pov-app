@@ -1,10 +1,28 @@
 # Prod runbook
 
-How to create prod from scratch, by hand from a laptop. Prod has only an `app` stack; its database is a Neon project ([ADR 0004](adr/0004-database-neon-credentials-ssm.md)).
+How to set up, deploy and roll back prod. Prod has only an `app` stack; its database is a Neon project ([ADR 0004](adr/0004-database-neon-credentials-ssm.md)). Deploys go through **Release prod** ([ADR 0020](adr/0020-ci-deploys.md)).
 
 Run everything from the repository root after `aws login`.
 
-## 1. Database role (Neon)
+## First-time setup
+
+| Order | Step |
+|---|---|
+| 1 | [Bootstrap](#1-bootstrap): state bucket and GitHub roles |
+| 2 | [Neon `app` role](#2-database-role-neon) |
+| 3 | [Database credentials in SSM](#3-database-credentials-ssm) |
+| 4 | [Artifacts bucket, then dev's zips](#4-artifacts-bucket-and-lambda-code) |
+| 5 | [Full apply](#5-full-apply) |
+| 6 | [GitHub Environments, variables, secrets](#6-github-environments) |
+| 7 | [First release](#deploy) |
+| 8 | [First administrator](#7-first-administrator) |
+| 9 | [End-to-end check](#8-end-to-end-check) |
+
+### 1. Bootstrap
+
+On a fresh account, follow [Bootstrap: Steps](../infra/bootstrap/README.md#steps) for the state bucket. Then, always, `terraform -chdir=infra/bootstrap apply` for the prod GitHub OIDC roles. Their environments are filled in step 6; nothing deploys before then.
+
+### 2. Database role (Neon)
 
 In the Neon SQL editor, **not** the console's Roles page (it grants `neon_superuser`):
 
@@ -12,9 +30,9 @@ In the Neon SQL editor, **not** the console's Roles page (it grants `neon_superu
 CREATE ROLE app LOGIN PASSWORD '<strong-password>';
 ```
 
-Its grants (row reads and writes only) come from changelog `016` on the first release (section 8).
+Its grants (row reads and writes only) come from changelog `016` on the first release.
 
-## 2. Database credentials (SSM)
+### 3. Database credentials (SSM)
 
 Names follow [ADR 0004](adr/0004-database-neon-credentials-ssm.md). The URL is the Neon **pooler** host with the `jdbc:` prefix and only `sslmode=require` (drop `channel_binding`, a `psql` option).
 
@@ -26,20 +44,14 @@ aws ssm put-parameter --type SecureString --name /pictures-pov/prod/db/spring.da
 
 Add `--overwrite` to change an existing value.
 
-## 3. Artifacts bucket first
+### 4. Artifacts bucket and Lambda code
 
-The Lambdas read their code from this bucket, so it must exist and hold the zips before the full apply.
+The Lambdas read their code from this bucket, so it must exist and hold the zips before the full apply. Copy the zips the dev deploys already built; nothing is built here, so dev must be deployed first.
 
 ```bash
 terraform -chdir=infra/environments/prod/app init
 terraform -chdir=infra/environments/prod/app apply -target=module.s3_artifacts_bucket
-```
 
-## 4. Lambda code
-
-Copy the zips the dev deploy workflows already built; nothing is built here.
-
-```bash
 DEV=$(terraform -chdir=infra/environments/dev/app output -raw artifacts_bucket)
 PROD=$(terraform -chdir=infra/environments/prod/app output -raw artifacts_bucket)
 for app in api image-processor upload-cleanup zip-export; do
@@ -47,80 +59,84 @@ for app in api image-processor upload-cleanup zip-export; do
 done
 ```
 
-## 5. Full apply
+### 5. Full apply
 
 ```bash
 terraform -chdir=infra/environments/prod/app apply
 ```
 
-## 6. Web
+If `web_distribution_id` differs from `prod_web_distribution_id` in `infra/bootstrap/variables.tf`, update the variable and run `terraform -chdir=infra/bootstrap apply`: the prod web role names the distribution.
 
-First setup only; later releases deploy the web (section 8).
+### 6. GitHub Environments
 
-Build with the prod Cognito values (they override `apps/web/.env`, which keeps dev's values) and upload:
+Create `prod` (no reviewer, `main` only) and `prod-approval` (one reviewer, `main` only) as in [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments). Names are unprefixed; the full list per workflow is in [ADR 0020](adr/0020-ci-deploys.md#decision).
 
 ```bash
 OUT="terraform -chdir=infra/environments/prod/app output -raw"
-POOL=$($OUT cognito_user_pool_id)
-CLIENT=$($OUT cognito_client_id)
-DOMAIN=$($OUT cognito_login_domain)
-BUCKET=$($OUT web_bucket_name)
-DIST=$($OUT web_distribution_id)
+ROLE() { terraform -chdir=infra/bootstrap output -json github_actions_prod_role_arns | jq -r ".$1"; }
+SET="gh variable set --env prod"
 
-(cd apps/web && npm ci && \
-  VITE_COGNITO_AUTHORITY="https://cognito-idp.us-east-1.amazonaws.com/$POOL" \
-  VITE_COGNITO_CLIENT_ID="$CLIENT" \
-  VITE_COGNITO_DOMAIN="https://$DOMAIN" \
-  npm run build)
-aws s3 sync apps/web/dist/ "s3://$BUCKET" --delete
-aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*"
+for app in infra api web image_processor upload_cleanup zip_export; do
+  $SET "AWS_GHA_ROLE_ARN_$(echo $app | tr a-z A-Z)" --body "$(ROLE $app)"
+done
+$SET API_ARTIFACTS_BUCKET          --body "$($OUT artifacts_bucket)"
+$SET API_FUNCTION_NAME             --body "$($OUT api_function_name)"
+$SET API_URL                       --body "$($OUT api_endpoint)"
+$SET IMAGE_PROCESSOR_FUNCTION_NAME --body pictures-pov-prod-image-processor
+$SET UPLOAD_CLEANUP_FUNCTION_NAME  --body pictures-pov-prod-upload-cleanup
+$SET ZIP_EXPORT_FUNCTION_NAME      --body "$($OUT zip_export_function_name)"
+$SET WEB_BUCKET                    --body "$($OUT web_bucket_name)"
+$SET WEB_DISTRIBUTION_ID           --body "$($OUT web_distribution_id)"
+$SET COGNITO_AUTHORITY             --body "https://cognito-idp.us-east-1.amazonaws.com/$($OUT cognito_user_pool_id)"
+$SET COGNITO_CLIENT_ID             --body "$($OUT cognito_client_id)"
+$SET COGNITO_DOMAIN                --body "https://$($OUT cognito_login_domain)"
+
+# Prompts for each value: DB_URL is JDBC on the direct host (not -pooler); user and password are the Neon owner's.
+for s in DB_URL DB_USERNAME DB_PASSWORD; do gh secret set $s --env prod; done
 ```
 
-## 7. First administrator
+### 7. First administrator
+
+After the first release:
 
 ```bash
 ./scripts/create-first-admin.sh "$(terraform -chdir=infra/environments/prod/app output -raw cognito_user_pool_id)" <email>
 ```
 
-Cognito emails a temporary password. Open the web URL and sign in:
+Cognito emails a temporary password. Sign in at `terraform -chdir=infra/environments/prod/app output -raw web_url`.
 
-```bash
-terraform -chdir=infra/environments/prod/app output -raw web_url
-```
+### 8. End-to-end check
 
-## 8. Releases
-
-Every deploy after the first setup goes through the **Release prod** workflow ([ADR 0020](adr/0020-ci-deploys.md)). It covers infra, migrations, the API, the photo Lambdas and the web.
-
-### Once, before the first release
-
-| Step | How |
+| Step | Expected |
 |---|---|
-| Prod GitHub roles | `terraform -chdir=infra/bootstrap apply`; if prod was recreated, first set `prod_web_distribution_id` in `infra/bootstrap/variables.tf` to section 5's `web_distribution_id` |
-| GitHub Environments `prod` (no reviewer, `main` only) and `prod-approval` (one reviewer, `main` only) | [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments) |
-| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `gh variable set <NAME> --env prod --body <value>`; values from section 5's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`, `zip_export_function_name`, `web_bucket_name`, `web_distribution_id`; the other two functions follow `<project>-prod-<app>`; web and Cognito values below) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
-| `prod` secrets: `DB_URL` (JDBC, direct host, not `-pooler`), `DB_USERNAME`, `DB_PASSWORD` | `gh secret set <NAME> --env prod`; the Neon **owner**, not `app` |
+| As the admin, create an event with an organizer email you own | Event Open; OWNER invitation sent |
+| Sign up with that email and accept the invitation | Event in the organizer's list |
+| Scan the event's QR on a phone and upload a photo | Photo with thumbnail in the review |
+| Request the ZIP and download it | ZIP holds the photo |
+| Delete the test event as the admin | Gone for organizers and guests |
 
-Web variables, after `terraform -chdir=infra/bootstrap apply`:
-
-```bash
-OUT="terraform -chdir=infra/environments/prod/app output -raw"
-SET="gh variable set --env prod"
-$SET AWS_GHA_ROLE_ARN_WEB --body "$(terraform -chdir=infra/bootstrap output -json github_actions_prod_role_arns | jq -r .web)"
-$SET WEB_BUCKET           --body "$($OUT web_bucket_name)"
-$SET WEB_DISTRIBUTION_ID  --body "$($OUT web_distribution_id)"
-$SET COGNITO_AUTHORITY    --body "https://cognito-idp.us-east-1.amazonaws.com/$($OUT cognito_user_pool_id)"
-$SET COGNITO_CLIENT_ID    --body "$($OUT cognito_client_id)"
-$SET COGNITO_DOMAIN       --body "https://$($OUT cognito_login_domain)"
-```
-
-### Release
+## Deploy
 
 1. GitHub → Actions → **Release prod** → Run workflow from `main`; leave `sha` empty for the tip of `main`.
 2. Read the Terraform plan in the run summary.
 3. Approve the `prod-approval` deployment once.
 4. Infra apply and migrations run on their own, then the API and the three photo Lambdas side by side; the web follows the API's liveness check.
 
-### Roll back
+## Roll back
 
-Run **Release prod** with the `sha` of the last good commit on `main`. Migrations only go forward, so they do nothing; a changelog that broke the old API needs a new forward changelog.
+| What | How |
+|---|---|
+| API, fastest | Point the `live` alias to the previous version (below). Terraform ignores the alias version; the next release moves it forward. |
+| Everything else, or the API too | Run **Release prod** with the `sha` of the last good commit on `main`. Its infrastructure is re-applied too. |
+| Database | Migrations only go forward and do nothing on a rollback; a changelog that broke the old API needs a new forward changelog. |
+
+```bash
+FN=$(terraform -chdir=infra/environments/prod/app output -raw api_function_name)
+aws lambda list-versions-by-function --function-name $FN --query 'Versions[-3:].[Version,LastModified]' --output table
+aws lambda get-alias --function-name $FN --name live --query FunctionVersion
+aws lambda update-alias --function-name $FN --name live --function-version <previous-version>
+```
+
+## Cost
+
+Dev and prod share one AWS account and its budgets, set by hand in AWS Budgets (#89, #234): 25 USD/month with emails at 40 %, 80 % and 100 %, plus a zero-spend and a 1 USD budget. Prod adds no budget of its own (RNF-COS-01).

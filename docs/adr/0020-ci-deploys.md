@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-18
-- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas (#401) and web (#402) join the release. Merged former 0028, 0029.
+- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas (#401) and web (#402) join the release. Merged former 0028, 0029; prod roles and settings listed (#403).
 
 ## Context
 
@@ -26,17 +26,23 @@ One OIDC role per environment would carry every deploy's permissions. Prefixed r
 - **dev:** each app deploys on push to `main`.
 - **prod:** `release-prod`, run by hand from `main` with an optional `sha`, calls reusable workflows in `prod` (no reviewer, `main` only). Only its approval job uses `prod-approval` (one reviewer).
 
-| Prod step | Workflow |
-|---|---|
-| Plan into the run summary → approval → apply | `infra-deploy-prod.yaml` |
-| Liquibase `--context-filter=prod`, as the Neon owner (no role) | `db-migrate-prod.yaml` |
-| API: build, publish to `live`, liveness check | `api-deploy-prod.yaml` |
-| Photo Lambdas, beside the API | `<app>-deploy-prod.yaml` |
-| Web, after the API | `web-deploy-prod.yaml` |
+| Prod step | Workflow | Role | `prod` settings |
+|---|---|---|---|
+| Plan into the run summary → approval → apply | `infra-deploy-prod.yaml` | `<project>-prod-gha-infra` | `AWS_GHA_ROLE_ARN_INFRA` |
+| Liquibase `--context-filter=prod`, as the Neon owner | `db-migrate-prod.yaml` | none | secrets `DB_URL` (direct host), `DB_USERNAME`, `DB_PASSWORD` |
+| API: build, publish to `live`, liveness check | `api-deploy-prod.yaml` | `<project>-prod-gha-api` | `AWS_GHA_ROLE_ARN_API`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL` |
+| Photo Lambdas, beside the API | `<app>-deploy-prod.yaml` | `<project>-prod-gha-<app>` (`image-processor`, `upload-cleanup`, `zip-export`) | `AWS_GHA_ROLE_ARN_<APP>`, `<APP>_FUNCTION_NAME`, `API_ARTIFACTS_BUCKET` |
+| Web, after the API | `web-deploy-prod.yaml` | `<project>-prod-gha-web` | `AWS_GHA_ROLE_ARN_WEB`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` |
+
+| GitHub Environment | Reviewers | Branches | Holds |
+|---|---|---|---|
+| `prod-approval` | One | `main` | Nothing; gates the release |
+| `prod` | None | `main` | Every setting above |
 
 ## Consequences
 
-- ✅ A compromised workflow reaches only its own resources; one approval per release, after seeing the plan.
+- ✅ A compromised app workflow reaches only its own resources; one approval per release, after seeing the plan.
+- ⚠️ Accepted risk: the dev infra role's Lambda, API Gateway, CloudFront, logs, Scheduler and Cognito actions apply to `*`, prod included.
 - ✅ Rollback = run with an earlier `sha`; migrations only go forward, so they do nothing then.
 - ⚠️ A new deploy workflow needs its own role and variable; values are copied by hand from `terraform output`. Fill an environment before applying a trust policy that requires it.
 - ⚠️ Apply re-plans after approval; a rollback re-applies that commit's infrastructure too.
