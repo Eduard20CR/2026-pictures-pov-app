@@ -66,6 +66,9 @@ jobs:
   migrate:
     needs: [resolve, infra]
     uses: ./.github/workflows/db-migrate-prod.yaml
+    # Without it a called workflow sees no secrets, even its environment's.
+    # No repository-level secrets exist (ADR 0028), so nothing else is passed.
+    secrets: inherit
     with:
       sha: ${{ needs.resolve.outputs.sha }}
 
