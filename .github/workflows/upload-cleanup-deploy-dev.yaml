@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   deploy:
+    environment: dev
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -35,16 +36,16 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502
         with:
-          role-to-assume: ${{ vars.AWS_DEV_GHA_ROLE_ARN_UPLOAD_CLEANUP }}
+          role-to-assume: ${{ vars.AWS_GHA_ROLE_ARN_UPLOAD_CLEANUP }}
           aws-region: us-east-1
       - name: Upload zip and update function
         run: |
           KEY="upload-cleanup/builds/${GITHUB_SHA::7}.zip"
-          aws s3 cp dist/function.zip "s3://${{ vars.DEV_API_ARTIFACTS_BUCKET }}/$KEY"
-          aws s3 cp dist/function.zip "s3://${{ vars.DEV_API_ARTIFACTS_BUCKET }}/upload-cleanup/latest.zip"
+          aws s3 cp dist/function.zip "s3://${{ vars.API_ARTIFACTS_BUCKET }}/$KEY"
+          aws s3 cp dist/function.zip "s3://${{ vars.API_ARTIFACTS_BUCKET }}/upload-cleanup/latest.zip"
           aws lambda update-function-code \
-            --function-name "${{ vars.DEV_UPLOAD_CLEANUP_FUNCTION_NAME }}" \
-            --s3-bucket "${{ vars.DEV_API_ARTIFACTS_BUCKET }}" \
+            --function-name "${{ vars.UPLOAD_CLEANUP_FUNCTION_NAME }}" \
+            --s3-bucket "${{ vars.API_ARTIFACTS_BUCKET }}" \
             --s3-key "$KEY"
           aws lambda wait function-updated \
-            --function-name "${{ vars.DEV_UPLOAD_CLEANUP_FUNCTION_NAME }}"
+            --function-name "${{ vars.UPLOAD_CLEANUP_FUNCTION_NAME }}"

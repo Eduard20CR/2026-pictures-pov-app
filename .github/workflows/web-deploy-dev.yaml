@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   deploy:
+    environment: dev
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,18 +33,18 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_COGNITO_AUTHORITY: ${{ vars.DEV_COGNITO_AUTHORITY }}
-          VITE_COGNITO_CLIENT_ID: ${{ vars.DEV_COGNITO_CLIENT_ID }}
-          VITE_COGNITO_DOMAIN: ${{ vars.DEV_COGNITO_DOMAIN }}
+          VITE_COGNITO_AUTHORITY: ${{ vars.COGNITO_AUTHORITY }}
+          VITE_COGNITO_CLIENT_ID: ${{ vars.COGNITO_CLIENT_ID }}
+          VITE_COGNITO_DOMAIN: ${{ vars.COGNITO_DOMAIN }}
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502
         with:
-          role-to-assume: ${{ vars.AWS_DEV_GHA_ROLE_ARN_WEB }}
+          role-to-assume: ${{ vars.AWS_GHA_ROLE_ARN_WEB }}
           aws-region: us-east-1
       - name: Upload to S3
-        run: aws s3 sync dist/ "s3://${{ vars.DEV_WEB_BUCKET }}" --delete
+        run: aws s3 sync dist/ "s3://${{ vars.WEB_BUCKET }}" --delete
       - name: Invalidate CloudFront cache
         run: |
           aws cloudfront create-invalidation \
-            --distribution-id "${{ vars.DEV_WEB_DISTRIBUTION_ID }}" \
+            --distribution-id "${{ vars.WEB_DISTRIBUTION_ID }}" \
             --paths "/*"
