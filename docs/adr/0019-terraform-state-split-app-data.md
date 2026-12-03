@@ -1,6 +1,6 @@
 # 0019. Terraform state split into app and data per environment
 
-- **Status:** Partially superseded by [0026](0026-prod-database-neon.md) (prod has no `data` stack)
+- **Status:** Superseded by [0027](0027-one-app-stack-per-environment.md)
 - **Date:** 2026-11-18
 
 ## Context
