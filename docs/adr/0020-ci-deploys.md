@@ -31,7 +31,8 @@ One OIDC role per environment would carry every deploy's permissions. Prefixed r
 | Plan into the run summary → approval → apply | `infra-deploy-prod.yaml` |
 | Liquibase `--context-filter=prod`, as the Neon owner (no role) | `db-migrate-prod.yaml` |
 | API: build, publish to `live`, liveness check | `api-deploy-prod.yaml` |
-| Photo Lambdas and web, beside the API | `<app>-deploy-prod.yaml` |
+| Photo Lambdas, beside the API | `<app>-deploy-prod.yaml` |
+| Web, after the API | `web-deploy-prod.yaml` |
 
 ## Consequences
 

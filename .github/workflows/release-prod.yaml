@@ -97,7 +97,8 @@ jobs:
       sha: ${{ needs.resolve.outputs.sha }}
 
   web:
-    needs: [resolve, migrate]
+    # After the API's liveness check, so the new web never calls an old API.
+    needs: [resolve, api]
     uses: ./.github/workflows/web-deploy-prod.yaml
     with:
       sha: ${{ needs.resolve.outputs.sha }}

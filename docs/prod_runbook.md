@@ -55,6 +55,8 @@ terraform -chdir=infra/environments/prod/app apply
 
 ## 6. Web
 
+First setup only; later releases deploy the web (section 8).
+
 Build with the prod Cognito values (they override `apps/web/.env`, which keeps dev's values) and upload:
 
 ```bash
@@ -96,7 +98,7 @@ Every deploy after the first setup goes through the **Release prod** workflow ([
 |---|---|
 | Prod GitHub roles | `terraform -chdir=infra/bootstrap apply`; if prod was recreated, first set `prod_web_distribution_id` in `infra/bootstrap/variables.tf` to section 5's `web_distribution_id` |
 | GitHub Environments `prod` (no reviewer, `main` only) and `prod-approval` (one reviewer, `main` only) | [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments) |
-| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `gh variable set <NAME> --env prod --body <value>`; values from section 5's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`, `zip_export_function_name`, `web_bucket_name`, `web_distribution_id`; the other two functions follow `<project>-prod-<app>`; Cognito values as `POOL`, `CLIENT`, `DOMAIN` in section 6, `COGNITO_DOMAIN` with `https://`) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
+| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `gh variable set <NAME> --env prod --body <value>`; values from section 5's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`, `zip_export_function_name`, `web_bucket_name`, `web_distribution_id`; the other two functions follow `<project>-prod-<app>`; Cognito values as in [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments)) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
 | `prod` secrets: `DB_URL` (JDBC, direct host, not `-pooler`), `DB_USERNAME`, `DB_PASSWORD` | `gh secret set <NAME> --env prod`; the Neon **owner**, not `app` |
 
 ### Release
@@ -104,7 +106,7 @@ Every deploy after the first setup goes through the **Release prod** workflow ([
 1. GitHub → Actions → **Release prod** → Run workflow from `main`; leave `sha` empty for the tip of `main`.
 2. Read the Terraform plan in the run summary.
 3. Approve the `prod-approval` deployment once.
-4. Infra apply and migrations run on their own, then the API, the three photo Lambdas and the web side by side; the API job ends with its liveness check.
+4. Infra apply and migrations run on their own, then the API and the three photo Lambdas side by side; the web follows the API's liveness check.
 
 ### Roll back
 
