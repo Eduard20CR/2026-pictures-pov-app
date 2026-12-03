@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-18
-- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas (#401) and web (#402) join the release. Merged former 0028, 0029; prod roles and settings listed (#403).
+- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas (#401) and web (#402) join the release; prod rebuilds from the `sha` (#27). Merged former 0028, 0029; prod roles and settings listed (#403).
 
 ## Context
 
@@ -44,6 +44,7 @@ One OIDC role per environment would carry every deploy's permissions. Prefixed r
 - ✅ A compromised app workflow reaches only its own resources; one approval per release, after seeing the plan.
 - ⚠️ Accepted risk: the dev infra role's Lambda, API Gateway, CloudFront, logs, Scheduler and Cognito actions apply to `*`, prod included.
 - ✅ Rollback = run with an earlier `sha`; migrations only go forward, so they do nothing then.
+- ⚠️ Prod rebuilds each app from the released `sha` instead of reusing dev's artifact: same code and lockfiles, but the web build embeds its environment's settings (#27).
 - ⚠️ A new deploy workflow needs its own role and variable; values are copied by hand from `terraform output`. Fill an environment before applying a trust policy that requires it.
 - ⚠️ Apply re-plans after approval; a rollback re-applies that commit's infrastructure too.
 - ⚠️ If one prod step fails, later ones stop; a Lambda or the web failing beside the API leaves prod partly released until the next run.
