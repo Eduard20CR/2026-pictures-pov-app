@@ -1,6 +1,6 @@
 name: Release Prod
 
-# Plan → one approval → infra → migrations → API (ADR 0029).
+# Plan → one approval → infra → migrations → API and photo Lambdas (ADR 0029).
 # Rollback: run it with an earlier `sha`; migrations only go forward.
 on:
   workflow_dispatch:
@@ -75,5 +75,23 @@ jobs:
   api:
     needs: [resolve, migrate]
     uses: ./.github/workflows/api-deploy-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  image-processor:
+    needs: [resolve, migrate]
+    uses: ./.github/workflows/image-processor-deploy-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  upload-cleanup:
+    needs: [resolve, migrate]
+    uses: ./.github/workflows/upload-cleanup-deploy-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  zip-export:
+    needs: [resolve, migrate]
+    uses: ./.github/workflows/zip-export-deploy-prod.yaml
     with:
       sha: ${{ needs.resolve.outputs.sha }}

@@ -8,14 +8,17 @@ locals {
   # Environment of its environment (ADR 0028). Prod workflows are reusable
   # workflows called by release-prod.yaml; job_workflow_ref names the callee.
   deploy_workflows = {
-    "dev/api"             = "api-deploy-dev.yaml"
-    "dev/image_processor" = "image-processor-deploy-dev.yaml"
-    "dev/infra"           = "infra-deploy-dev.yaml"
-    "dev/upload_cleanup"  = "upload-cleanup-deploy-dev.yaml"
-    "dev/web"             = "web-deploy-dev.yaml"
-    "dev/zip_export"      = "zip-export-deploy-dev.yaml"
-    "prod/api"            = "api-deploy-prod.yaml"
-    "prod/infra"          = "infra-deploy-prod.yaml"
+    "dev/api"              = "api-deploy-dev.yaml"
+    "dev/image_processor"  = "image-processor-deploy-dev.yaml"
+    "dev/infra"            = "infra-deploy-dev.yaml"
+    "dev/upload_cleanup"   = "upload-cleanup-deploy-dev.yaml"
+    "dev/web"              = "web-deploy-dev.yaml"
+    "dev/zip_export"       = "zip-export-deploy-dev.yaml"
+    "prod/api"             = "api-deploy-prod.yaml"
+    "prod/image_processor" = "image-processor-deploy-prod.yaml"
+    "prod/infra"           = "infra-deploy-prod.yaml"
+    "prod/upload_cleanup"  = "upload-cleanup-deploy-prod.yaml"
+    "prod/zip_export"      = "zip-export-deploy-prod.yaml"
   }
 }
 

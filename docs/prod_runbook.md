@@ -88,7 +88,7 @@ terraform -chdir=infra/environments/prod/app output -raw web_url
 
 ## 8. Releases
 
-Every deploy after the first setup goes through the **Release prod** workflow ([ADR 0029](adr/0029-release-prod-one-approval.md)). It covers infra, migrations and the API; the photo Lambdas and the web follow by hand (sections 4 and 6) until #401 and #402.
+Every deploy after the first setup goes through the **Release prod** workflow ([ADR 0029](adr/0029-release-prod-one-approval.md)). It covers infra, migrations, the API and the photo Lambdas; the web follows by hand (section 6) until #402.
 
 ### Once, before the first release
 
@@ -96,7 +96,7 @@ Every deploy after the first setup goes through the **Release prod** workflow ([
 |---|---|
 | Prod GitHub roles | `terraform -chdir=infra/bootstrap apply` |
 | GitHub Environments `prod` (no reviewer, `main` only) and `prod-approval` (one reviewer, `main` only) | [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments) |
-| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `AWS_GHA_ROLE_ARN_API`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL` | `gh variable set <NAME> --env prod --body <value>`; values from section 3's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
+| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME` | `gh variable set <NAME> --env prod --body <value>`; values from section 3's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`, `zip_export_function_name`; the other two follow `<project>-prod-<app>`) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
 | `prod` secrets: `DB_URL` (JDBC, direct host, not `-pooler`), `DB_USERNAME`, `DB_PASSWORD` | `gh secret set <NAME> --env prod`; the Neon **owner**, not `app` |
 
 ### Release
@@ -104,7 +104,7 @@ Every deploy after the first setup goes through the **Release prod** workflow ([
 1. GitHub → Actions → **Release prod** → Run workflow from `main`; leave `sha` empty for the tip of `main`.
 2. Read the Terraform plan in the run summary.
 3. Approve the `prod-approval` deployment once.
-4. Infra apply, migrations, then the API run on their own; the run ends with the API liveness check.
+4. Infra apply and migrations run on their own, then the API and the three photo Lambdas side by side; the API job ends with its liveness check.
 
 ### Roll back
 
