@@ -32,5 +32,6 @@ Prod is created by hand ([runbook](../prod_runbook.md)). Releases need infra, mi
 
 - ✅ One approval per release, after seeing the plan; a failed step stops the later ones.
 - ⚠️ Apply re-plans after approval: a change made between plan and apply is applied unseen.
+- ⚠️ The plan job holds the prod infra role before approval; only `main` can start it.
 - ⚠️ A rollback re-applies that commit's infrastructure too.
 - ⚠️ The photo Lambdas and the web join the release later (#401, #402).

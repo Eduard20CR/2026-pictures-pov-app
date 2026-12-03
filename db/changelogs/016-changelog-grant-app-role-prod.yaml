@@ -14,6 +14,7 @@ databaseChangeLog:
               ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app;
               ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO app;
               REVOKE ALL ON databasechangelog, databasechangeloglock FROM app;
+      # Rollback: CREATE on public stays revoked from PUBLIC, as in PostgreSQL 15+ defaults.
       rollback:
         - sql:
             sql: >
