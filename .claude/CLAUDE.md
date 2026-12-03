@@ -35,7 +35,7 @@ Full picture in `README.md`. Rules that span several documents:
 - Acceptance criteria live only in GitHub issues, never in the requirements documents.
 - Editing a requirements document bumps its version and adds a change-history row.
 - ADRs: rules and template in `docs/adr/README.md`; update its index. A decision's rationale lives only in its ADR.
-- `docs/c4_model.excalidraw` belongs to the user: never read or modify it. If the stack changes, update the README's Mermaid diagram and tell the user to update the C4.
+- If the stack changes, update the README's Mermaid diagram.
 
 ## Agent skills
 
