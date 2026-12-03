@@ -1,6 +1,6 @@
 # 0012. Single AWS account for development and production
 
-- **Status:** Partially superseded by [0019](0019-terraform-state-split-app-data.md) (state keys) and [0020](0020-ci-role-per-workflow.md) (one CI role per workflow)
+- **Status:** Partially superseded by [0019](0019-terraform-state-split-app-data.md) (state keys), [0020](0020-ci-role-per-workflow.md) (one CI role per workflow) and [0028](0028-deploy-settings-github-environments.md) (GitHub Environments)
 - **Date:** 2026-10-13
 
 ## Context

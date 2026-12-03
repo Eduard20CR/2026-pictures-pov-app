@@ -4,7 +4,8 @@ locals {
   # job_workflow_ref uses the repository name, not the immutable IDs.
   github_repo_path = "Eduard20CR/2026-pictures-pov-app"
 
-  # Each dev role trusts only its own deploy workflow on main.
+  # Each dev role trusts only its own deploy workflow on main, run in the
+  # GitHub Environment `dev` (ADR 0028).
   dev_deploy_workflows = {
     api             = "api-deploy-dev.yaml"
     image_processor = "image-processor-deploy-dev.yaml"
@@ -40,7 +41,7 @@ data "aws_iam_policy_document" "github_trust_dev" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_repo}:ref:refs/heads/main"]
+      values   = ["repo:${local.github_repo}:environment:dev"]
     }
 
     condition {
@@ -51,5 +52,5 @@ data "aws_iam_policy_document" "github_trust_dev" {
   }
 }
 
-# Prod roles are added with prod (#229): least-privilege, trusted only from a
-# protected GitHub `prod` environment limited to `main`.
+# Prod roles are added with prod (#395): least-privilege, trusted only from
+# `repo:${local.github_repo}:environment:prod` (ADR 0028).

@@ -65,7 +65,7 @@ flowchart LR
 | Photos | S3 with direct uploads (presigned URLs); WebP thumbnails with sharp | [0022](docs/adr/0022-thumbnails-sharp-heic-wasm.md) |
 | ZIP | Background Lambda via SQS | [0008](docs/adr/0008-background-zip-generation.md) |
 | Infrastructure | Terraform, one AWS account, state in S3 | [0007](docs/adr/0007-infrastructure-as-code-terraform.md), [0011](docs/adr/0011-terraform-state-amazon-s3.md), [0012](docs/adr/0012-single-aws-account.md) |
-| CI/CD | GitHub Actions with OIDC | — |
+| CI/CD | GitHub Actions with OIDC; settings per GitHub Environment (`dev`, `prod`), set as in [bootstrap](infra/bootstrap/README.md#github-environments) | [0020](docs/adr/0020-ci-role-per-workflow.md), [0028](docs/adr/0028-deploy-settings-github-environments.md) |
 
 ## Repository
 

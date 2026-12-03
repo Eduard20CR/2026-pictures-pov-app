@@ -1,6 +1,6 @@
 # 0020. One CI role per workflow per environment
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [0028](0028-deploy-settings-github-environments.md) (variables in GitHub Environments, trust by environment)
 - **Date:** 2026-11-18
 
 ## Context
