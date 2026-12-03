@@ -1,6 +1,6 @@
 # 0004. Aurora Serverless v2 database
 
-- **Status:** Accepted
+- **Status:** Superseded by [0026](0026-prod-database-neon.md)
 - **Date:** 2026-10-09
 
 ## Context

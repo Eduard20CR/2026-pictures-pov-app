@@ -1,6 +1,6 @@
 # 0014. Public Aurora endpoint with Lambda outside the VPC
 
-- **Status:** Accepted
+- **Status:** Superseded by [0026](0026-prod-database-neon.md)
 - **Date:** 2026-10-19
 
 ## Context
