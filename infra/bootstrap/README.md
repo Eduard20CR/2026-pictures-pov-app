@@ -80,15 +80,16 @@ The bootstrap also creates the GitHub OIDC roles, one per deploy workflow per en
 | Step | Command |
 | --- | --- |
 | Create `dev` | `gh api -X PUT repos/$R/environments/dev` |
-| Create `prod`: one reviewer, `main` only | `echo '{"reviewers":[{"type":"User","id":<github-user-id>}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \| gh api -X PUT repos/$R/environments/prod --input -` then `gh api -X POST repos/$R/environments/prod/deployment-branch-policies -f name=main -f type=branch` |
+| Create `prod`: `main` only, no reviewer | `echo '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \| gh api -X PUT repos/$R/environments/prod --input -` then `gh api -X POST repos/$R/environments/prod/deployment-branch-policies -f name=main -f type=branch` |
+| Create `prod-approval`: one reviewer, no settings ([ADR 0029](../../docs/adr/0029-release-prod-one-approval.md)) | Same as `prod`, with `"reviewers":[{"type":"User","id":<github-user-id>}]` in the JSON and `prod-approval` in both paths |
 | Variable | `gh variable set <NAME> --env <env> --body <value>` |
 | Secret (prompts for the value) | `gh secret set <NAME> --env <env>` |
 
 | Kind | Name | Value from |
 | --- | --- | --- |
-| Variable | `AWS_GHA_ROLE_ARN_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `_INFRA` | `terraform output github_actions_<env>_role_arns` here |
+| Variable | `AWS_GHA_ROLE_ARN_API`, `_WEB`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `_INFRA` | `terraform output github_actions_<env>_role_arns` here; prod has only `_API` and `_INFRA` so far |
 | Variable | `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME`, `WEB_BUCKET`, `WEB_DISTRIBUTION_ID`, `COGNITO_AUTHORITY`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | `terraform output` in `infra/environments/<env>/app`; `API_URL` = `api_endpoint`, `COGNITO_DOMAIN` = `cognito_login_domain`, `COGNITO_AUTHORITY` = `https://cognito-idp.<region>.amazonaws.com/<cognito_user_pool_id>`; function names not output follow `<project>-<env>-<component>` |
-| Secret | `DB_URL` (JDBC), `DB_USERNAME`, `DB_PASSWORD` | The environment's Neon migration role |
+| Secret | `DB_URL` (JDBC), `DB_USERNAME`, `DB_PASSWORD` | The environment's Neon migration role (in prod, the Neon owner; the API uses `app`) |
 
 Order: fill the environment **before** applying a trust policy that requires it, or its deploys cannot assume their roles. No deploy variable or secret stays at repository level (`gh variable list` and `gh secret list` show none).
 

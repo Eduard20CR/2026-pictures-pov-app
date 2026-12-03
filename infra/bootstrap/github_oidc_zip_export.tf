@@ -1,6 +1,6 @@
 resource "aws_iam_role" "github_actions_dev_zip_export" {
   name               = "${var.project}-dev-gha-zip-export"
-  assume_role_policy = data.aws_iam_policy_document.github_trust_dev["zip_export"].json
+  assume_role_policy = data.aws_iam_policy_document.github_trust["dev/zip_export"].json
 
   tags = {
     Environment = "dev"

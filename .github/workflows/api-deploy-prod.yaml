@@ -1,0 +1,90 @@
+name: API Deploy Prod
+
+# Called by release-prod.yaml only: its role trusts this file on main (ADR 0020).
+on:
+  workflow_call:
+    inputs:
+      sha:
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    environment: prod
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.upload.outputs.key }}
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.sha }}
+      - name: Set up Java
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
+        with:
+          distribution: corretto
+          java-version: "21"
+          cache: maven
+      - name: Build jar
+        run: ./mvnw -B -q clean package -DskipTests
+      - name: Package Lambda zip
+        run: |
+          cp target/api-0.0.1-SNAPSHOT.jar target/app.jar
+          zip -j target/api.zip run.sh target/app.jar
+          ls -lh target/api.zip
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502
+        with:
+          role-to-assume: ${{ vars.AWS_GHA_ROLE_ARN_API }}
+          aws-region: us-east-1
+      - name: Upload zip to S3
+        id: upload
+        run: |
+          KEY="api/builds/$(git rev-parse --short=7 HEAD).zip"
+          aws s3 cp target/api.zip "s3://${{ vars.API_ARTIFACTS_BUCKET }}/$KEY"
+          aws s3 cp target/api.zip "s3://${{ vars.API_ARTIFACTS_BUCKET }}/api/latest.zip"
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    environment: prod
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502
+        with:
+          role-to-assume: ${{ vars.AWS_GHA_ROLE_ARN_API }}
+          aws-region: us-east-1
+      - name: Update code and publish version
+        id: publish
+        run: |
+          VERSION=$(aws lambda update-function-code \
+            --function-name "${{ vars.API_FUNCTION_NAME }}" \
+            --s3-bucket "${{ vars.API_ARTIFACTS_BUCKET }}" \
+            --s3-key "${{ needs.build.outputs.key }}" \
+            --publish --query Version --output text)
+          echo "Published version $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Wait for SnapStart snapshot
+        run: |
+          aws lambda wait published-version-active \
+            --function-name "${{ vars.API_FUNCTION_NAME }}" \
+            --qualifier "${{ steps.publish.outputs.version }}"
+      - name: Point alias live to the new version
+        run: |
+          aws lambda update-alias \
+            --function-name "${{ vars.API_FUNCTION_NAME }}" \
+            --name live \
+            --function-version "${{ steps.publish.outputs.version }}"
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error \
+            --retry 3 --retry-delay 5 --max-time 30 \
+            "${{ vars.API_URL }}/api/actuator/health/liveness"

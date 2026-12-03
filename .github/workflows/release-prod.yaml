@@ -1,0 +1,76 @@
+name: Release Prod
+
+# Plan → one approval → infra → migrations → API (ADR 0029).
+# Rollback: run it with an earlier `sha`; migrations only go forward.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit on main to deploy (default: tip of main)"
+        required: false
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: release-prod
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Resolve the commit to deploy
+        id: sha
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Release prod runs only from main"; exit 1
+          fi
+          SHA=$(git rev-parse --verify "${INPUT_SHA:-$GITHUB_SHA}^{commit}")
+          if ! git merge-base --is-ancestor "$SHA" HEAD; then
+            echo "::error::$SHA is not on main"; exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Releasing \`$SHA\`: $(git log -1 --format=%s "$SHA")" >> "$GITHUB_STEP_SUMMARY"
+
+  plan:
+    needs: resolve
+    uses: ./.github/workflows/infra-deploy-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+      apply: false
+
+  approve:
+    needs: plan
+    environment: prod-approval
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Release approved"
+
+  infra:
+    needs: [resolve, approve]
+    uses: ./.github/workflows/infra-deploy-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+      apply: true
+
+  migrate:
+    needs: [resolve, infra]
+    uses: ./.github/workflows/db-migrate-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  api:
+    needs: [resolve, migrate]
+    uses: ./.github/workflows/api-deploy-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}

@@ -33,7 +33,8 @@ Key architecture decisions, one per file, in a short [MADR](https://adr.github.i
 | [0025](0025-camera-only-uploads.md) | Guests upload only photos taken with the camera | Accepted |
 | [0026](0026-prod-database-neon.md) | Neon for the prod database at launch | Accepted |
 | [0027](0027-one-app-stack-per-environment.md) | One app stack per environment, no data stack | Accepted |
-| [0028](0028-deploy-settings-github-environments.md) | Deploy settings in one GitHub Environment per environment | Accepted |
+| [0028](0028-deploy-settings-github-environments.md) | Deploy settings in one GitHub Environment per environment | Partially superseded by 0029 |
+| [0029](0029-release-prod-one-approval.md) | Release prod: one workflow, one approval | Accepted |
 
 ## Rules
 

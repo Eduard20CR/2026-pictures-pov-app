@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 16
+      author: "Oscar Vasquez"
+      context: prod
+      comment: "ADR 0026, #400: the API and Lambdas connect as `app`, which only reads and writes rows. Run by the Neon owner, so default privileges cover tables it creates later. Liquibase's own tables stay out of reach."
+      changes:
+        - sql:
+            sql: >
+              REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+              GRANT USAGE ON SCHEMA public TO app;
+              GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app;
+              GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO app;
+              REVOKE ALL ON databasechangelog, databasechangeloglock FROM app;
+      rollback:
+        - sql:
+            sql: >
+              ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE USAGE, SELECT ON SEQUENCES FROM app;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT, INSERT, UPDATE, DELETE ON TABLES FROM app;
+              REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM app;
+              REVOKE ALL ON ALL TABLES IN SCHEMA public FROM app;
+              REVOKE USAGE ON SCHEMA public FROM app;

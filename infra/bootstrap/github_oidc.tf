@@ -4,15 +4,18 @@ locals {
   # job_workflow_ref uses the repository name, not the immutable IDs.
   github_repo_path = "Eduard20CR/2026-pictures-pov-app"
 
-  # Each dev role trusts only its own deploy workflow on main, run in the
-  # GitHub Environment `dev` (ADR 0028).
-  dev_deploy_workflows = {
-    api             = "api-deploy-dev.yaml"
-    image_processor = "image-processor-deploy-dev.yaml"
-    infra           = "infra-deploy-dev.yaml"
-    upload_cleanup  = "upload-cleanup-deploy-dev.yaml"
-    web             = "web-deploy-dev.yaml"
-    zip_export      = "zip-export-deploy-dev.yaml"
+  # Each role trusts only its own deploy workflow on main, run in the GitHub
+  # Environment of its environment (ADR 0028). Prod workflows are reusable
+  # workflows called by release-prod.yaml; job_workflow_ref names the callee.
+  deploy_workflows = {
+    "dev/api"             = "api-deploy-dev.yaml"
+    "dev/image_processor" = "image-processor-deploy-dev.yaml"
+    "dev/infra"           = "infra-deploy-dev.yaml"
+    "dev/upload_cleanup"  = "upload-cleanup-deploy-dev.yaml"
+    "dev/web"             = "web-deploy-dev.yaml"
+    "dev/zip_export"      = "zip-export-deploy-dev.yaml"
+    "prod/api"            = "api-deploy-prod.yaml"
+    "prod/infra"          = "infra-deploy-prod.yaml"
   }
 }
 
@@ -21,8 +24,8 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
-data "aws_iam_policy_document" "github_trust_dev" {
-  for_each = local.dev_deploy_workflows
+data "aws_iam_policy_document" "github_trust" {
+  for_each = local.deploy_workflows
 
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -41,7 +44,7 @@ data "aws_iam_policy_document" "github_trust_dev" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_repo}:environment:dev"]
+      values   = ["repo:${local.github_repo}:environment:${split("/", each.key)[0]}"]
     }
 
     condition {
@@ -51,6 +54,3 @@ data "aws_iam_policy_document" "github_trust_dev" {
     }
   }
 }
-
-# Prod roles are added with prod (#395): least-privilege, trusted only from
-# `repo:${local.github_repo}:environment:prod` (ADR 0028).
