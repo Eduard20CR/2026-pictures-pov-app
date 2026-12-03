@@ -1,6 +1,6 @@
 name: Release Prod
 
-# Plan → one approval → infra → migrations → API and photo Lambdas (ADR 0020).
+# Plan → one approval → infra → migrations → API, photo Lambdas and web (ADR 0020).
 # Rollback: run it with an earlier `sha`; migrations only go forward.
 on:
   workflow_dispatch:
@@ -93,5 +93,12 @@ jobs:
   zip-export:
     needs: [resolve, migrate]
     uses: ./.github/workflows/zip-export-deploy-prod.yaml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  web:
+    # After the API's liveness check, so the new web never calls an old API.
+    needs: [resolve, api]
+    uses: ./.github/workflows/web-deploy-prod.yaml
     with:
       sha: ${{ needs.resolve.outputs.sha }}

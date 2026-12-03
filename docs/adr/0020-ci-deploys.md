@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-18
-- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas join the release (#401). Merged former 0028, 0029.
+- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas (#401) and web (#402) join the release. Merged former 0028, 0029.
 
 ## Context
 
@@ -32,6 +32,7 @@ One OIDC role per environment would carry every deploy's permissions. Prefixed r
 | Liquibase `--context-filter=prod`, as the Neon owner (no role) | `db-migrate-prod.yaml` |
 | API: build, publish to `live`, liveness check | `api-deploy-prod.yaml` |
 | Photo Lambdas, beside the API | `<app>-deploy-prod.yaml` |
+| Web, after the API | `web-deploy-prod.yaml` |
 
 ## Consequences
 
@@ -39,5 +40,5 @@ One OIDC role per environment would carry every deploy's permissions. Prefixed r
 - ✅ Rollback = run with an earlier `sha`; migrations only go forward, so they do nothing then.
 - ⚠️ A new deploy workflow needs its own role and variable; values are copied by hand from `terraform output`. Fill an environment before applying a trust policy that requires it.
 - ⚠️ Apply re-plans after approval; a rollback re-applies that commit's infrastructure too.
-- ⚠️ If one prod step fails, later ones stop; a Lambda failing beside the API leaves prod partly released until the next run.
-- ⚠️ The web joins the release later (#402).
+- ⚠️ If one prod step fails, later ones stop; a Lambda or the web failing beside the API leaves prod partly released until the next run.
+- ⚠️ The prod web role names the distribution ID, a bootstrap variable; recreating prod means updating it and re-applying the bootstrap.
