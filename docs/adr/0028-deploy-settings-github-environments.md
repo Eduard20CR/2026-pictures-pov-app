@@ -1,6 +1,6 @@
 # 0028. Deploy settings in one GitHub Environment per environment
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [0029](0029-release-prod-one-approval.md) (prod reviewer on `prod-approval`)
 - **Date:** 2026-12-03
 
 ## Context

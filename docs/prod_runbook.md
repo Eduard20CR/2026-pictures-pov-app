@@ -12,6 +12,8 @@ In the Neon SQL editor, **not** the console's Roles page (it grants `neon_superu
 CREATE ROLE app LOGIN PASSWORD '<strong-password>';
 ```
 
+Its grants (row reads and writes only) come from changelog `016` on the first release (section 8).
+
 ## 2. Database credentials (SSM)
 
 Names follow [ADR 0015](adr/0015-dev-database-neon-credentials-ssm.md). The URL is the Neon **pooler** host with the `jdbc:` prefix and only `sslmode=require` (drop `channel_binding`, a `psql` option).
@@ -83,3 +85,27 @@ Cognito emails a temporary password. Open the web URL and sign in:
 ```bash
 terraform -chdir=infra/environments/prod/app output -raw web_url
 ```
+
+## 8. Releases
+
+Every deploy after the first setup goes through the **Release prod** workflow ([ADR 0029](adr/0029-release-prod-one-approval.md)). It covers infra, migrations and the API; the photo Lambdas and the web follow by hand (sections 4 and 6) until #401 and #402.
+
+### Once, before the first release
+
+| Step | How |
+|---|---|
+| Prod GitHub roles | `terraform -chdir=infra/bootstrap apply` |
+| GitHub Environments `prod` (no reviewer, `main` only) and `prod-approval` (one reviewer, `main` only) | [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments) |
+| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `AWS_GHA_ROLE_ARN_API`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL` | `gh variable set <NAME> --env prod --body <value>`; values from section 3's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
+| `prod` secrets: `DB_URL` (JDBC, direct host, not `-pooler`), `DB_USERNAME`, `DB_PASSWORD` | `gh secret set <NAME> --env prod`; the Neon **owner**, not `app` |
+
+### Release
+
+1. GitHub → Actions → **Release prod** → Run workflow from `main`; leave `sha` empty for the tip of `main`.
+2. Read the Terraform plan in the run summary.
+3. Approve the `prod-approval` deployment once.
+4. Infra apply, migrations, then the API run on their own; the run ends with the API liveness check.
+
+### Roll back
+
+Run **Release prod** with the `sha` of the last good commit on `main`. Migrations only go forward, so they do nothing; a changelog that broke the old API needs a new forward changelog.
