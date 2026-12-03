@@ -131,7 +131,7 @@ After the first `terraform apply` of an environment, create its first admin:
 
 ### Production
 
-Creating prod from scratch, step by step with every command: [prod runbook](docs/prod_runbook.md).
+First-time setup, deploying, rolling back and the budget that covers prod: [prod runbook](docs/prod_runbook.md).
 
 ## Documentation
 

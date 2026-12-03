@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-13
-- **Changes:** 2026-12-03 one `app` stack per environment, no `data` stack. Merged former 0012, 0019, 0027.
+- **Changes:** 2026-12-03 one `app` stack per environment, no `data` stack. Merged former 0012, 0019, 0027; one account budget, not one per environment (#403).
 
 ## Context
 
@@ -24,7 +24,7 @@ dev and prod must be isolated (RNF-OPE-02), and Terraform ([0007](0007-infrastru
 | Rule | How |
 |---|---|
 | Naming | `<project>-<environment>-<component>`, e.g. `pictures-pov-dev-api` |
-| Tags | `Project`, `Environment`, `ManagedBy` via `default_tags`; one budget per `Environment` |
+| Tags | `Project`, `Environment`, `ManagedBy` via `default_tags`; one account-wide budget for both environments (#234) |
 | IAM | One CI role per workflow per environment ([0020](0020-ci-deploys.md)) |
 | State | `bootstrap/terraform.tfstate` for `infra/bootstrap/`; `<env>/app/terraform.tfstate` for `infra/environments/<env>/app/` |
 
