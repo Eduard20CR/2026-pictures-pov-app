@@ -131,21 +131,12 @@ After the first `terraform apply` of an environment, create its first admin:
 
 ### Production
 
-Prod has only an `app` stack; its database is a Neon project ([0026](docs/adr/0026-prod-database-neon.md)). First apply, by hand:
-
-| Step | Do |
-|---|---|
-| 1 | In the Neon SQL editor: `CREATE ROLE app LOGIN PASSWORD '...';` (not the console's Roles page) |
-| 2 | Store `spring.datasource.{url,username,password}` under `/pictures-pov/prod/db/` in SSM as SecureString ([0015](docs/adr/0015-dev-database-neon-credentials-ssm.md)) |
-| 3 | `terraform -chdir=infra/environments/prod/app apply -target=module.s3_artifacts_bucket` |
-| 4 | Copy each app's `latest.zip` from the dev artifacts bucket to the prod one |
-| 5 | `terraform -chdir=infra/environments/prod/app apply` |
-| 6 | Build `apps/web` with the prod `cognito_*` outputs in `.env`, `aws s3 sync dist/` to `web_bucket_name`, invalidate `web_distribution_id` |
-| 7 | Create the first administrator with the prod `cognito_user_pool_id` output |
+Creating prod from scratch, step by step with every command: [prod runbook](docs/prod_runbook.md).
 
 ## Documentation
 
 - [Functional requirements](docs/01_functional_requirements.md)
 - [Non-functional requirements](docs/02_non_functional_requirements.md)
+- [Prod runbook](docs/prod_runbook.md)
 - [Glossary](GLOSSARY.md)
 - [Architecture decisions (ADR)](docs/adr/README.md)
