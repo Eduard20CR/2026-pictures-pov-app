@@ -1,6 +1,6 @@
 # Prod runbook
 
-How to create prod from scratch, by hand from a laptop. Prod has only an `app` stack; its database is a Neon project ([ADR 0026](adr/0026-prod-database-neon.md)).
+How to create prod from scratch, by hand from a laptop. Prod has only an `app` stack; its database is a Neon project ([ADR 0004](adr/0004-database-neon-credentials-ssm.md)).
 
 Run everything from the repository root after `aws login`.
 
@@ -16,7 +16,7 @@ Its grants (row reads and writes only) come from changelog `016` on the first re
 
 ## 2. Database credentials (SSM)
 
-Names follow [ADR 0015](adr/0015-dev-database-neon-credentials-ssm.md). The URL is the Neon **pooler** host with the `jdbc:` prefix and only `sslmode=require` (drop `channel_binding`, a `psql` option).
+Names follow [ADR 0004](adr/0004-database-neon-credentials-ssm.md). The URL is the Neon **pooler** host with the `jdbc:` prefix and only `sslmode=require` (drop `channel_binding`, a `psql` option).
 
 ```bash
 aws ssm put-parameter --type SecureString --name /pictures-pov/prod/db/spring.datasource.url      --value 'jdbc:postgresql://<pooler-host>/<db>?sslmode=require'
@@ -88,7 +88,7 @@ terraform -chdir=infra/environments/prod/app output -raw web_url
 
 ## 8. Releases
 
-Every deploy after the first setup goes through the **Release prod** workflow ([ADR 0029](adr/0029-release-prod-one-approval.md)). It covers infra, migrations, the API and the photo Lambdas; the web follows by hand (section 6) until #402.
+Every deploy after the first setup goes through the **Release prod** workflow ([ADR 0020](adr/0020-ci-deploys.md)). It covers infra, migrations, the API and the photo Lambdas; the web follows by hand (section 6) until #402.
 
 ### Once, before the first release
 

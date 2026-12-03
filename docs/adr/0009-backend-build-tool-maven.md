@@ -5,7 +5,7 @@
 
 ## Context
 
-[0001](0001-backend-spring-boot-en-lambda.md) chose Gradle for `apps/api`. Before writing code, the project was generated with Maven instead. This ADR supersedes only the build tool of 0001.
+[0001](0001-backend-spring-boot-on-lambda.md) chose Gradle for `apps/api`. Before writing code, the project was generated with Maven instead. This ADR supersedes only the build tool of 0001.
 
 ## Options
 

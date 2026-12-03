@@ -1,6 +1,6 @@
 # Bootstrap
 
-Creates the S3 bucket that stores the Terraform state of all the infrastructure. Decision: [ADR 0011](../../docs/adr/0011-terraform-state-amazon-s3.md).
+Creates the S3 bucket that stores the Terraform state of all the infrastructure. Decision: [ADR 0011](../../docs/adr/0011-aws-account-terraform-state.md).
 
 ## What it creates
 
@@ -58,7 +58,7 @@ Delete the local `terraform.tfstate` and `terraform.tfstate.backup` only after c
 
 ### 3. Use the same bucket in every other configuration
 
-Each environment has one `app` configuration (`infra/environments/<environment>/app/`, [ADR 0027](../../docs/adr/0027-one-app-stack-per-environment.md)), with the same backend and its own `key`:
+Each environment has one `app` configuration (`infra/environments/<environment>/app/`, [ADR 0011](../../docs/adr/0011-aws-account-terraform-state.md)), with the same backend and its own `key`:
 
 | Configuration | `key` |
 | --- | --- |
@@ -75,13 +75,13 @@ terraform apply
 
 ## GitHub Environments
 
-The bootstrap also creates the GitHub OIDC roles, one per deploy workflow per environment ([ADR 0020](../../docs/adr/0020-ci-role-per-workflow.md)). Each trusts only jobs in its own GitHub Environment, which holds that environment's deploy settings ([ADR 0028](../../docs/adr/0028-deploy-settings-github-environments.md)). Set them with `gh`, from the repository root (`R=Eduard20CR/2026-pictures-pov-app`):
+The bootstrap also creates the GitHub OIDC roles, one per deploy workflow per environment ([ADR 0020](../../docs/adr/0020-ci-deploys.md)). Each trusts only jobs in its own GitHub Environment, which holds that environment's deploy settings. Set them with `gh`, from the repository root (`R=Eduard20CR/2026-pictures-pov-app`):
 
 | Step | Command |
 | --- | --- |
 | Create `dev` | `gh api -X PUT repos/$R/environments/dev` |
 | Create `prod`: `main` only, no reviewer | `echo '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \| gh api -X PUT repos/$R/environments/prod --input -` then `gh api -X POST repos/$R/environments/prod/deployment-branch-policies -f name=main -f type=branch` |
-| Create `prod-approval`: one reviewer, no settings ([ADR 0029](../../docs/adr/0029-release-prod-one-approval.md)) | Same as `prod`, with `"reviewers":[{"type":"User","id":<github-user-id>}]` in the JSON and `prod-approval` in both paths |
+| Create `prod-approval`: one reviewer, no settings ([ADR 0020](../../docs/adr/0020-ci-deploys.md)) | Same as `prod`, with `"reviewers":[{"type":"User","id":<github-user-id>}]` in the JSON and `prod-approval` in both paths |
 | Variable | `gh variable set <NAME> --env <env> --body <value>` |
 | Secret (prompts for the value) | `gh secret set <NAME> --env <env>` |
 

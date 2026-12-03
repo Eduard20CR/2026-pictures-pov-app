@@ -59,13 +59,13 @@ flowchart LR
 | Part | Technology | ADR |
 |---|---|---|
 | Frontend | React + Vite + TypeScript, npm, on S3 + CloudFront; CloudFront also routes `/api/*` to the API | [0002](docs/adr/0002-npm-without-workspaces.md), [0003](docs/adr/0003-frontend-react.md), [0017](docs/adr/0017-api-same-origin-cloudfront.md) |
-| Backend | Spring Boot 4.1.1 + Java 21, Maven, on Lambda as a zip with SnapStart and Lambda Web Adapter | [0001](docs/adr/0001-backend-spring-boot-en-lambda.md), [0013](docs/adr/0013-lambda-zip-snapstart-web-adapter.md), [0005](docs/adr/0005-compute-aws-lambda.md), [0009](docs/adr/0009-backend-build-tool-maven.md) |
-| Database | PostgreSQL on Neon, Liquibase in CI/CD | [0026](docs/adr/0026-prod-database-neon.md), [0015](docs/adr/0015-dev-database-neon-credentials-ssm.md), [0010](docs/adr/0010-database-migrations-liquibase.md) |
-| Sign-in | Amazon Cognito | [0006](docs/adr/0006-authentication-amazon-cognito.md) |
+| Backend | Spring Boot 4.1.1 + Java 21, Maven, on Lambda as a zip with SnapStart and Lambda Web Adapter | [0001](docs/adr/0001-backend-spring-boot-on-lambda.md), [0005](docs/adr/0005-compute-aws-lambda.md), [0009](docs/adr/0009-backend-build-tool-maven.md) |
+| Database | PostgreSQL on Neon, Liquibase in CI/CD | [0004](docs/adr/0004-database-neon-credentials-ssm.md), [0010](docs/adr/0010-database-migrations-liquibase.md) |
+| Sign-in | Amazon Cognito | [0006](docs/adr/0006-authentication-cognito-email-sign-up.md) |
 | Photos | S3 with direct uploads (presigned URLs); WebP thumbnails with sharp | [0022](docs/adr/0022-thumbnails-sharp-heic-wasm.md) |
 | ZIP | Background Lambda via SQS | [0008](docs/adr/0008-background-zip-generation.md) |
-| Infrastructure | Terraform, one AWS account, state in S3 | [0007](docs/adr/0007-infrastructure-as-code-terraform.md), [0011](docs/adr/0011-terraform-state-amazon-s3.md), [0012](docs/adr/0012-single-aws-account.md) |
-| CI/CD | GitHub Actions with OIDC; settings per GitHub Environment (`dev`, `prod`), set as in [bootstrap](infra/bootstrap/README.md#github-environments); prod through the manual `Release prod` workflow, one approval | [0020](docs/adr/0020-ci-role-per-workflow.md), [0028](docs/adr/0028-deploy-settings-github-environments.md), [0029](docs/adr/0029-release-prod-one-approval.md) |
+| Infrastructure | Terraform, one AWS account, state in S3 | [0007](docs/adr/0007-infrastructure-as-code-terraform.md), [0011](docs/adr/0011-aws-account-terraform-state.md) |
+| CI/CD | GitHub Actions with OIDC; settings per GitHub Environment (`dev`, `prod`), set as in [bootstrap](infra/bootstrap/README.md#github-environments); prod through the manual `Release prod` workflow, one approval | [0020](docs/adr/0020-ci-deploys.md) |
 
 ## Repository
 

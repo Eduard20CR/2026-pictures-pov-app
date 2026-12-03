@@ -5,7 +5,7 @@
 
 ## Context
 
-The repo was planned as a pnpm monorepo with a `packages/shared` package for the OpenAPI types. After [0001](0001-backend-spring-boot-en-lambda.md), the backend is Java, so `apps/web` is the only JavaScript project and the only consumer of those types.
+The repo was planned as a pnpm monorepo with a `packages/shared` package for the OpenAPI types. After [0001](0001-backend-spring-boot-on-lambda.md), the backend is Java, so `apps/web` is the only JavaScript project and the only consumer of those types.
 
 ## Options
 

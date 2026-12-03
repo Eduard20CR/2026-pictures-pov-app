@@ -17,7 +17,7 @@ All infrastructure must be code, deployed from GitHub Actions without manual cha
 
 ## Decision
 
-**Terraform**, with reusable modules and one configuration per environment in `infra/`. State storage is in [0011](0011-terraform-state-amazon-s3.md); environment layout in [0012](0012-single-aws-account.md).
+**Terraform**, with reusable modules and one configuration per environment in `infra/`. State storage and environment layout are in [0011](0011-aws-account-terraform-state.md).
 
 ## Consequences
 

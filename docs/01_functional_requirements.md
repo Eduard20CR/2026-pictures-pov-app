@@ -283,7 +283,7 @@ The following capabilities are not part of this version (priority W):
 | Capability | Note |
 |---|---|
 | Video uploads | — |
-| Sign-in with Google | Email and password only ([ADR 0018](adr/0018-self-sign-up-email-only.md)). |
+| Sign-in with Google | Email and password only ([ADR 0006](adr/0006-authentication-cognito-email-sign-up.md)). |
 | Payments and subscription plans | — |
 | Self-service event creation | Anyone can create an account (RF-AUT-06), but events are assigned only by an administrator, through an OWNER invitation (RN-04). |
 | Declining an invitation | A *Pending* invitation stays pending until accepted or removed (RF-ORG-23, RF-ADM-03). |
