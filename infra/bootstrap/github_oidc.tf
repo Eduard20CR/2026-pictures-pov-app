@@ -18,6 +18,7 @@ locals {
     "prod/image_processor" = "image-processor-deploy-prod.yaml"
     "prod/infra"           = "infra-deploy-prod.yaml"
     "prod/upload_cleanup"  = "upload-cleanup-deploy-prod.yaml"
+    "prod/web"             = "web-deploy-prod.yaml"
     "prod/zip_export"      = "zip-export-deploy-prod.yaml"
   }
 }
