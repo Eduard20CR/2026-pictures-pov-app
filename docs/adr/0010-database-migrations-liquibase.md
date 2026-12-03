@@ -5,7 +5,7 @@
 
 ## Context
 
-The schema ([0004](0004-database-aurora-serverless-v2.md)) must evolve in a versioned way across environments. Running migrations at startup would slow Lambda cold starts (RNF-REN-04) and open connections during the SnapStart init ([0001](0001-backend-spring-boot-en-lambda.md)).
+The schema ([0004](0004-database-neon-credentials-ssm.md)) must evolve in a versioned way across environments. Running migrations at startup would slow Lambda cold starts (RNF-REN-04) and open connections during the SnapStart init ([0001](0001-backend-spring-boot-on-lambda.md)).
 
 ## Options
 

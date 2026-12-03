@@ -5,7 +5,7 @@
 
 ## Context
 
-Every endpoint must look and behave the same so the frontend, the OpenAPI contract (RNF-OPE-06) and the error handling stay consistent. The API has one client, the SPA, deployed together with the backend. Guests have no account; organizers, moderators and admins log in with Cognito ([0006](0006-authentication-amazon-cognito.md)).
+Every endpoint must look and behave the same so the frontend, the OpenAPI contract (RNF-OPE-06) and the error handling stay consistent. The API has one client, the SPA, deployed together with the backend. Guests have no account; organizers, moderators and admins log in with Cognito ([0006](0006-authentication-cognito-email-sign-up.md)).
 
 ## Options
 

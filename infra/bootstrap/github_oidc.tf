@@ -5,7 +5,7 @@ locals {
   github_repo_path = "Eduard20CR/2026-pictures-pov-app"
 
   # Each role trusts only its own deploy workflow on main, run in the GitHub
-  # Environment of its environment (ADR 0028). Prod workflows are reusable
+  # Environment of its environment (ADR 0020). Prod workflows are reusable
   # workflows called by release-prod.yaml; job_workflow_ref names the callee.
   deploy_workflows = {
     "dev/api"              = "api-deploy-dev.yaml"
