@@ -96,7 +96,7 @@ Every deploy after the first setup goes through the **Release prod** workflow ([
 |---|---|
 | Prod GitHub roles | `terraform -chdir=infra/bootstrap apply` |
 | GitHub Environments `prod` (no reviewer, `main` only) and `prod-approval` (one reviewer, `main` only) | [Bootstrap: GitHub Environments](../infra/bootstrap/README.md#github-environments) |
-| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME` | `gh variable set <NAME> --env prod --body <value>`; values from section 3's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`), `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns`, and `pictures-pov-prod-<app>` for the photo Lambdas |
+| `prod` variables: `AWS_GHA_ROLE_ARN_INFRA`, `_API`, `_IMAGE_PROCESSOR`, `_UPLOAD_CLEANUP`, `_ZIP_EXPORT`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL`, `IMAGE_PROCESSOR_FUNCTION_NAME`, `UPLOAD_CLEANUP_FUNCTION_NAME`, `ZIP_EXPORT_FUNCTION_NAME` | `gh variable set <NAME> --env prod --body <value>`; values from section 3's `terraform output` (`api_endpoint`, `artifacts_bucket`, `api_function_name`, `zip_export_function_name`; the other two follow `<project>-prod-<app>`) and `terraform -chdir=infra/bootstrap output github_actions_prod_role_arns` |
 | `prod` secrets: `DB_URL` (JDBC, direct host, not `-pooler`), `DB_USERNAME`, `DB_PASSWORD` | `gh secret set <NAME> --env prod`; the Neon **owner**, not `app` |
 
 ### Release
