@@ -599,10 +599,10 @@ export interface components {
              */
             name?: string;
             /**
-             * @description New event color, from the palette
-             * @enum {string}
+             * @description New event color, #RRGGBB with at least 4.5:1 contrast with white; stored in upper case
+             * @example #E11D48
              */
-            color?: "#E11D48" | "#7C3AED" | "#0F766E" | "#C2410C" | "#2563EB" | "#BE185D";
+            color?: string;
         };
         MyEventResponse: {
             /** Format: uuid */
@@ -629,7 +629,7 @@ export interface components {
              */
             expectedGuests: number | null;
             /**
-             * @description Event color (RF-ORG-08); events created before the palette may hold another value
+             * @description Event color (RF-ORG-08), #RRGGBB
              * @example #E11D48
              */
             color: string;

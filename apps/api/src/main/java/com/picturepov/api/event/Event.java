@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.SQLRestriction;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.UUID;
 
 @Entity
@@ -66,9 +67,9 @@ public class Event {
         this.name = name.trim();
     }
 
-    /** RF-ORG-08. The color is a palette value, checked by the request. */
+    /** RF-ORG-08. The request checks the color is readable with white text. */
     void changeColor(String color) {
-        this.color = color;
+        this.color = color.toUpperCase(Locale.ROOT);
     }
 
     /** RF-ADM-03. A lower limit keeps the photos already uploaded; the device just has none left (RN-01, RN-03). */

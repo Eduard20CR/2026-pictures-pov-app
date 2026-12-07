@@ -99,14 +99,14 @@ class MyEventsServiceTest {
     }
 
     @Test
-    void organizerChangesTheColorAndKeepsTheName() {
+    void organizerChangesTheColorInUpperCaseAndKeepsTheName() {
         // Arrange
         Event event = EventFixtures.openEvent(10);
         when(eventRepository.findAcceptedInvitationRole(event.getId(), userId)).thenReturn(Optional.of(InvitationRole.OWNER));
         when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
 
         // Act
-        MyEventResponse response = sut.editEvent(event.getId(), userId, null, "#0F766E");
+        MyEventResponse response = sut.editEvent(event.getId(), userId, null, "#0f766e");
 
         // Assert
         assertThat(response.color()).isEqualTo("#0F766E");

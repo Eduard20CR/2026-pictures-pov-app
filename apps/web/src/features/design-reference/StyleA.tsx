@@ -363,7 +363,7 @@ function Settings() {
                 <Button fullWidth>Guardar nombre</Button>
             </Card>
             <Card className="flex flex-col gap-3">
-                <ColorPicker label="Color del evento" name="color" colors={EVENT_COLORS} selected={EVENT_COLORS[0].value} onSelect={() => {}} />
+                <ColorPicker label="Color del evento" name="color" colors={EVENT_COLORS} otherLabel="Otro color" selected={EVENT_COLORS[0].value} onSelect={() => {}} />
                 <p className="text-sm text-muted">Se usa en la página de los invitados.</p>
                 <Button fullWidth>Guardar color</Button>
             </Card>

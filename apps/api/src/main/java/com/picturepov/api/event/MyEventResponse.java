@@ -14,7 +14,7 @@ public record MyEventResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "The signed-in user's role on the event") InvitationRole role,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Per-device photo limit (RN-01)") int imagesPerUser,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = {"integer", "null"}, description = "Informative only; null when not set") Integer expectedGuests,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Event color (RF-ORG-08); events created before the palette may hold another value", example = "#E11D48") String color
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Event color (RF-ORG-08), #RRGGBB", example = "#E11D48") String color
 ) {
     static MyEventResponse from(Event event, InvitationRole role) {
         return new MyEventResponse(event.getId(), event.getPublicCode(), event.getName(),

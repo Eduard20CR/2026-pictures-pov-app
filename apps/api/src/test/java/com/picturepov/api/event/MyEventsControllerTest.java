@@ -129,16 +129,31 @@ class MyEventsControllerTest {
     }
 
     @Test
-    void colorOutsideThePaletteAnswers400AndChangesNothing() throws Exception {
+    void anyReadableColorAnswers200() throws Exception {
+        // Arrange
+        when(myEventsService.editEvent(event.id(), userId, null, "#1e3a8a")).thenReturn(event);
+
         // Act
-        ResultActions black = edit(event.id(), "{\"color\": \"#000000\"}");
-        ResultActions lowerCase = edit(event.id(), "{\"color\": \"#e11d48\"}");
+        ResultActions result = edit(event.id(), "{\"color\": \"#1e3a8a\"}");
 
         // Assert
-        black.andExpect(status().isBadRequest())
+        result.andExpect(status().isOk());
+    }
+
+    @Test
+    void colorUnreadableWithWhiteTextOrMalformedAnswers400AndChangesNothing() throws Exception {
+        // Act
+        ResultActions yellow = edit(event.id(), "{\"color\": \"#FFFF00\"}");
+        ResultActions named = edit(event.id(), "{\"color\": \"red\"}");
+        ResultActions shortHex = edit(event.id(), "{\"color\": \"#123\"}");
+
+        // Assert
+        yellow.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.errors[0].field").value("color"));
-        lowerCase.andExpect(status().isBadRequest())
+        named.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("color"));
+        shortHex.andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("color"));
         verifyNoInteractions(myEventsService);
     }

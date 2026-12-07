@@ -1,10 +1,5 @@
-import type { components } from '../api/schema'
-
-/** A palette color, as the API accepts it (RF-ORG-08). */
-export type EventColor = NonNullable<components['schemas']['EditMyEventRequest']['color']>
-
-/** The palette, in the API's order, with the names the organizer sees (the color is never shown alone). */
-export const EVENT_COLORS: readonly { value: EventColor; name: string }[] = [
+/** The suggested event colors (RF-ORG-08), with the names the organizer sees (the color is never shown alone). */
+export const EVENT_COLORS: readonly { value: string; name: string }[] = [
     { value: '#E11D48', name: 'Rosa' },
     { value: '#7C3AED', name: 'Violeta' },
     { value: '#0F766E', name: 'Verde azulado' },
@@ -13,8 +8,9 @@ export const EVENT_COLORS: readonly { value: EventColor; name: string }[] = [
     { value: '#BE185D', name: 'Fucsia' },
 ]
 
-export function isEventColor(value: string): value is EventColor {
-    return EVENT_COLORS.some((color) => color.value === value)
+/** Any #RRGGBB with at least 4.5:1 contrast with white text (RNF-USA-04), as the API checks it. */
+export function isReadableColor(value: string): boolean {
+    return /^#[0-9a-f]{6}$/i.test(value) && contrastWithWhite(value) >= 4.5
 }
 
 /** WCAG 2.1 contrast ratio between a #RRGGBB color and white, the text on accent surfaces. */

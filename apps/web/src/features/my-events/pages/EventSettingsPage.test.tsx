@@ -94,12 +94,29 @@ test('as organizer I see the palette by name, with the current color checked', (
     expect((screen.getByRole('radio', { name: 'Rosa' }) as HTMLInputElement).checked).toBe(true)
 })
 
-test('an event with a color outside the palette has none checked', () => {
+test('an event with a color outside the palette shows it as the other color', () => {
     givenEvent({ ...myEvent, color: '#000000' })
 
     renderPage()
 
     expect((screen.getAllByRole('radio') as HTMLInputElement[]).some((option) => option.checked)).toBe(false)
+    expect((screen.getByLabelText('Otro color') as HTMLInputElement).value).toBe('#000000')
+})
+
+test('as organizer I pick any other color and save it', () => {
+    renderPage()
+    fireEvent.change(screen.getByLabelText('Otro color'), { target: { value: '#1e3a8a' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar color' }))
+
+    expect(edit).toHaveBeenCalledWith({ color: '#1e3a8a' }, expect.anything())
+})
+
+test('a color too light for white text cannot be saved and says why', () => {
+    renderPage()
+    fireEvent.change(screen.getByLabelText('Otro color'), { target: { value: '#ffff00' } })
+
+    expect(screen.getByText('Este color no se lee bien con texto blanco. Elige uno más oscuro.')).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Guardar color' }) as HTMLButtonElement).disabled).toBe(true)
 })
 
 test('as organizer I pick a color and see it confirmed', () => {

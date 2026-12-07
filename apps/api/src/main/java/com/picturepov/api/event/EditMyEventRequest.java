@@ -11,9 +11,9 @@ public record EditMyEventRequest(
         @Schema(description = "New name, trimmed; not blank", example = "Boda Ana y Luis")
         @Pattern(regexp = "[\\s\\S]*\\S[\\s\\S]*", message = "must not be blank") @Size(max = Event.NAME_MAX_LENGTH) String name,
 
-        @Schema(description = "New event color, from the palette", allowableValues = {
-                EventColor.ROSE, EventColor.VIOLET, EventColor.TEAL, EventColor.ORANGE, EventColor.BLUE, EventColor.PINK})
-        @Pattern(regexp = EventColor.PATTERN, message = "must be a palette color") String color
+        @Schema(description = "New event color, #RRGGBB with at least 4.5:1 contrast with white; stored in upper case",
+                pattern = EventColor.HEX_PATTERN, example = "#E11D48")
+        @EventColor.Readable String color
 ) {
     @JsonIgnore
     @Schema(hidden = true)

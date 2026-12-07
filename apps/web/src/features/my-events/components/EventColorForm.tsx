@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { EVENT_COLORS, isEventColor } from '../../../shared/eventColors'
+import { EVENT_COLORS, isReadableColor } from '../../../shared/eventColors'
 import { useEditEvent } from '../hooks/useEditEvent'
 import { Button } from '../../../shared/ui/Button'
 import { Card } from '../../../shared/ui/Card'
@@ -14,7 +14,7 @@ export default function EventColorForm({ eventId, color }: { eventId: string; co
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
-        if (!isEventColor(selected)) return
+        if (!isReadableColor(selected)) return
         setSaved(false)
         editing.mutate({ color: selected }, { onSuccess: () => setSaved(true) })
     }
@@ -22,11 +22,12 @@ export default function EventColorForm({ eventId, color }: { eventId: string; co
     return (
         <Card>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                <ColorPicker label="Color del evento" name="color" colors={EVENT_COLORS} selected={selected}
+                <ColorPicker label="Color del evento" name="color" colors={EVENT_COLORS} otherLabel="Otro color" selected={selected}
                              onSelect={(value) => { setSelected(value); setSaved(false) }} />
                 <p className="text-sm text-muted">Se usa en la página de los invitados.</p>
+                {!isReadableColor(selected) && <ErrorText>Este color no se lee bien con texto blanco. Elige uno más oscuro.</ErrorText>}
                 {editing.isError && <ErrorText>No se pudo guardar el color. Intenta de nuevo.</ErrorText>}
-                <Button type="submit" disabled={editing.isPending || !isEventColor(selected)} fullWidth>
+                <Button type="submit" disabled={editing.isPending || !isReadableColor(selected)} fullWidth>
                     {editing.isPending ? 'Guardando...' : 'Guardar color'}
                 </Button>
                 {saved && <p role="status" className="text-sm">Color guardado.</p>}
