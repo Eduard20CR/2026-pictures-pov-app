@@ -4,9 +4,9 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.16 |
+| Version | 1.17 |
 | Status | Ready |
-| Date | 2026-12-02 |
+| Date | 2026-12-07 |
 | Owner | Oscar |
 
 ## Change history
@@ -39,6 +39,7 @@
 | 1.14 | 2026-12-02 | Guests upload only photos taken with the camera, one at a time ([ADR 0025](adr/0025-camera-only-uploads.md)). Updated RF-INV-02 and RF-INV-05; uploading from the device's photo library is out of scope (section 10). |
 | 1.15 | 2026-12-02 | The gallery is an animated display of the visible photos that the organizer can share through a gallery link. Added RN-12, RF-ORG-26 and RF-ORG-27. Updated sections 1.1, 6.3, 8 and 10. |
 | 1.16 | 2026-12-02 | RF-ADM-09: the administrator lists every user, with email, creation date and administrator role, and searches them by email. |
+| 1.17 | 2026-12-07 | Added RF-ADM-16: the administrator copies an event's guest link. |
 
 ---
 
@@ -144,6 +145,7 @@ Applies to users: anyone with an account. Guests do not authenticate.
 | RF-ADM-08 | The system must show the administrator, per event, the **number of photos and the storage used**. | S |
 | RF-ADM-14 | The system must allow the administrator to **close and reopen uploads** of an event (RN-06). | S |
 | RF-ADM-15 | The system must allow the administrator to **view deleted events** in a separate list, with their data but no photos (RN-06). | S |
+| RF-ADM-16 | The system must allow the administrator to **copy the guest link** of an event that is not deleted, the same link as in RF-ORG-02. | S |
 
 ### 5.2 User management
 

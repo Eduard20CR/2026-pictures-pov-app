@@ -78,3 +78,9 @@ test('"Usuarios" links to the users list', () => {
 
     expect(screen.getByRole('link', { name: 'Usuarios' }).getAttribute('href')).toBe('/admin/users')
 })
+
+test('the list has no copy buttons: the guest link is copied from the event page', () => {
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: 'Copiar enlace' })).toBeNull()
+})

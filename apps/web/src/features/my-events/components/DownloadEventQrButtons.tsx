@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { eventLink } from '../eventLink'
+import { eventLink } from '../../../shared/eventLink'
 import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
 import { Button } from '../../../shared/ui/Button'
 import { Icon } from '../../../shared/ui/Icon'
