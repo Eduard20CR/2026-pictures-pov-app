@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.17 |
+| Version | 1.18 |
 | Status | Ready |
 | Date | 2026-12-07 |
 | Owner | Oscar |
@@ -40,6 +40,7 @@
 | 1.15 | 2026-12-02 | The gallery is an animated display of the visible photos that the organizer can share through a gallery link. Added RN-12, RF-ORG-26 and RF-ORG-27. Updated sections 1.1, 6.3, 8 and 10. |
 | 1.16 | 2026-12-02 | RF-ADM-09: the administrator lists every user, with email, creation date and administrator role, and searches them by email. |
 | 1.17 | 2026-12-07 | Added RF-ADM-16: the administrator copies an event's guest link. |
+| 1.18 | 2026-12-07 | RF-ORG-03 and RF-MOD-05: the organizer and the moderator also show the QR code large on screen. Added RF-ADM-17: the administrator shows and downloads an event's QR code. |
 
 ---
 
@@ -146,6 +147,7 @@ Applies to users: anyone with an account. Guests do not authenticate.
 | RF-ADM-14 | The system must allow the administrator to **close and reopen uploads** of an event (RN-06). | S |
 | RF-ADM-15 | The system must allow the administrator to **view deleted events** in a separate list, with their data but no photos (RN-06). | S |
 | RF-ADM-16 | The system must allow the administrator to **copy the guest link** of an event that is not deleted, the same link as in RF-ORG-02. | S |
+| RF-ADM-17 | The system must allow the administrator to **show the QR code and download it (PNG and PDF)** of an event that is not deleted, as in RF-ORG-03. | S |
 
 ### 5.2 User management
 
@@ -172,7 +174,7 @@ Applies to users: anyone with an account. Guests do not authenticate.
 |---|---|---|
 | RF-ORG-01 | The system must allow the organizer to **view the list of their events**. | M |
 | RF-ORG-02 | The system must allow the organizer to **get the event link** to share it with guests. | M |
-| RF-ORG-03 | The system must allow the organizer to **download the event's QR code** in a printable format (PNG and PDF). | M |
+| RF-ORG-03 | The system must allow the organizer to **download the event's QR code** in a printable format (PNG and PDF) and **show it large on screen** to scan it. | M |
 | RF-ORG-04 | *Retired.* | — |
 | RF-ORG-05 | The system must show the organizer **event statistics**: uploaded photos, participating devices and hidden photos. | C |
 
@@ -232,7 +234,7 @@ A moderator can do only what this section lists, and only on events where they h
 | RF-MOD-02 | The system must allow the moderator to **view the gallery and review all photos** at full size (as in RF-ORG-24, RF-ORG-10 and RF-ORG-11). | M |
 | RF-MOD-03 | The system must allow the moderator to **filter and group photos by uploader** (as in RF-ORG-12). | S |
 | RF-MOD-04 | The system must show the moderator **event statistics** (as in RF-ORG-05). | C |
-| RF-MOD-05 | The system must allow the moderator to **get the event link and download its QR code** (as in RF-ORG-02 and RF-ORG-03). | M |
+| RF-MOD-05 | The system must allow the moderator to **get the event link and show and download its QR code** (as in RF-ORG-02 and RF-ORG-03). | M |
 | RF-MOD-06 | The system must allow the moderator to **hide** a photo and **show again** a hidden photo (as in RF-ORG-16 and RF-ORG-17). | M |
 | RF-MOD-07 | *Retired.* | — |
 | RF-MOD-08 | The system must allow the moderator to **ban a device** and **lift the ban** (as in RF-ORG-25). | S |

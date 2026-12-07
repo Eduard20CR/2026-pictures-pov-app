@@ -1,18 +1,26 @@
 import QRCode from 'qrcode'
 
-// Printable QR code of the public event link, drawn in the browser (RF-ORG-03, RF-MOD-05).
+// QR code of the public event link, drawn in the browser: on screen and printable (RF-ORG-03, RF-MOD-05, RF-ADM-17).
 
 const QUIET_ZONE = 4 // modules of white margin required by scanners
 const PNG_MODULE_PX = 24
 const PDF_EVENT_NAME_AREA_MM = 45 // room for an event name of up to two lines
 
-// Dark/light modules of the QR code, row by row; both formats are drawn from it.
+// Dark/light modules of the QR code, row by row; the screen, PNG and PDF are drawn from it.
 export function eventQrMatrix(link: string): boolean[][] {
     const { modules } = QRCode.create(link, { errorCorrectionLevel: 'M' })
     // BitMatrix.get takes (row, col); swapping them mirrors the code and phones stop scanning it.
     return Array.from({ length: modules.size }, (_, y) =>
         Array.from({ length: modules.size }, (_, x) => modules.get(y, x) === 1),
     )
+}
+
+// SVG path of the dark modules, one unit per module, for the QR shown on screen; size excludes the quiet zone.
+export function eventQrSvgPath(link: string): { path: string; size: number; quietZone: number } {
+    const matrix = eventQrMatrix(link)
+    let path = ''
+    forEachDarkModule(matrix, (x, y) => { path += `M${x} ${y}h1v1h-1z` })
+    return { path, size: matrix.length, quietZone: QUIET_ZONE }
 }
 
 export async function downloadEventQrPng(link: string, fileName: string): Promise<void> {
@@ -36,7 +44,7 @@ export async function downloadEventQrPng(link: string, fileName: string): Promis
 
 // A4 page with the event name, the QR code as vector squares (sharp at any print size) and the link.
 export async function downloadEventQrPdf(link: string, eventName: string, fileName: string): Promise<void> {
-    const { jsPDF } = await import('jspdf') // loaded on demand: only organizers and moderators need it
+    const { jsPDF } = await import('jspdf') // loaded on demand: only the PDF download needs it
     const doc = new jsPDF({ unit: 'mm', format: 'a4' })
     const pageWidth = doc.internal.pageSize.getWidth()
     const matrix = eventQrMatrix(link)

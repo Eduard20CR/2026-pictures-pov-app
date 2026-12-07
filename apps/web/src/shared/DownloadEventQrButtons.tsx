@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { eventLink } from '../../../shared/eventLink'
-import { downloadEventQrPdf, downloadEventQrPng } from '../qr/eventQrCode'
-import { Button } from '../../../shared/ui/Button'
-import { Icon } from '../../../shared/ui/Icon'
-import { ErrorText } from '../../../shared/ui/ErrorText'
+import { eventLink } from './eventLink'
+import { downloadEventQrPdf, downloadEventQrPng } from './eventQrCode'
+import { Button } from './ui/Button'
+import { Icon } from './ui/Icon'
+import { ErrorText } from './ui/ErrorText'
 
-// Printable QR code of the event link, for organizers and moderators alike (RF-ORG-03, RF-MOD-05).
+// Printable QR code of the event link, for organizers, moderators and administrators alike (RF-ORG-03, RF-MOD-05, RF-ADM-17).
 export default function DownloadEventQrButtons({ publicCode, eventName }: { publicCode: string; eventName: string }) {
     const [failed, setFailed] = useState(false)
     const fileBase = `qr-${publicCode}`
