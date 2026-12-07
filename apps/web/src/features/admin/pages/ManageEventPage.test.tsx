@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import ManageEventPage from './ManageEventPage'
@@ -294,4 +294,30 @@ test('a deleted event links back to the deleted events list', () => {
     renderPage()
 
     expect(screen.getByRole('link', { name: 'Atrás' }).getAttribute('href')).toBe('/admin/events/deleted')
+})
+
+test('copies the public guest link, the same one the organizer copies', async () => {
+    // Arrange
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    // Act
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar enlace' }))
+
+    // Assert
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/events/a`)
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Enlace copiado' })).toBeTruthy())
+})
+
+test('a clipboard that cannot be written shows "No se pudo copiar"', async () => {
+    // Arrange
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+
+    // Act
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar enlace' }))
+
+    // Assert
+    await waitFor(() => expect(screen.getByRole('button', { name: 'No se pudo copiar' })).toBeTruthy())
 })

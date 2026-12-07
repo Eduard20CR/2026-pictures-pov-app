@@ -1,8 +1,8 @@
 import { Card } from '../../../shared/ui/Card'
 import { EventScreen } from '../components/EventScreen'
-import CopyEventLinkButton from '../components/CopyEventLinkButton'
+import CopyEventLinkButton from '../../../shared/CopyEventLinkButton'
 import DownloadEventQrButtons from '../components/DownloadEventQrButtons'
-import { eventLink } from '../eventLink'
+import { eventLink } from '../../../shared/eventLink'
 
 // Private page: RequireAuth guarantees there is a session here.
 // The guest link and its printable QR code, for organizers and moderators alike (RF-ORG-02, RF-ORG-03, RF-MOD-05).

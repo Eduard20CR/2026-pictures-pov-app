@@ -390,7 +390,8 @@ function AdminEvents() {
             <List label="Eventos">
                 {ADMIN_EVENTS.map((e) => (
                     <ListItem key={e.name} icon="calendar" title={e.name} subtitle={`${e.date} · ${e.organizer ?? 'Sin organizador'}`}
-                              trailing={<Badge tone={statusTone(e.status)}>{e.status}</Badge>} to={to('admin')} />
+                              trailing={<Badge tone={statusTone(e.status)}>{e.status}</Badge>} to={to('admin')}
+                              action={<Button variant="secondary"><Icon name="link" />Copiar enlace</Button>} />
                 ))}
             </List>
             <Pager />

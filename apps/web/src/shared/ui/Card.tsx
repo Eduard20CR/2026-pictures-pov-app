@@ -40,9 +40,11 @@ type ListItemProps = {
     /** Right side: a badge or button. A row with `to` shows a chevron instead. */
     trailing?: ReactNode
     to?: string
+    /** Under the row, outside its link: a button a row with `to` cannot hold. */
+    action?: ReactNode
 }
 
-export function ListItem({ title, subtitle, icon, trailing, to }: ListItemProps) {
+export function ListItem({ title, subtitle, icon, trailing, to, action }: ListItemProps) {
     const content = (
         <>
             {icon && <IconBadge name={icon} />}
@@ -62,6 +64,7 @@ export function ListItem({ title, subtitle, icon, trailing, to }: ListItemProps)
             ) : (
                 <div className="flex items-center gap-3 p-4">{content}</div>
             )}
+            {action && <div className="flex px-4 pb-4">{action}</div>}
         </li>
     )
 }

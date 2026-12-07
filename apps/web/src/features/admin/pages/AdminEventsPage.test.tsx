@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import AdminEventsPage from './AdminEventsPage'
@@ -77,4 +77,20 @@ test('"Usuarios" links to the users list', () => {
     renderPage()
 
     expect(screen.getByRole('link', { name: 'Usuarios' }).getAttribute('href')).toBe('/admin/users')
+})
+
+test('"Copiar enlace" copies that event\'s public guest link', async () => {
+    // Arrange
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    // Act
+    renderPage()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Copiar enlace' })[1])
+
+    // Assert
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/events/b`)
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Enlace copiado' })).toBeTruthy())
+    // A button, not inside the row's link
+    expect(screen.getByRole('link', { name: /Boda/ }).querySelector('button')).toBeNull()
 })

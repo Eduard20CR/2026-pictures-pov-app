@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { eventLink } from '../eventLink'
-import { Button } from '../../../shared/ui/Button'
-import { Icon } from '../../../shared/ui/Icon'
+import { eventLink } from './eventLink'
+import { Button } from './ui/Button'
+import type { ButtonVariant } from './ui/buttonClasses'
+import { Icon } from './ui/Icon'
 
 type CopyState = 'idle' | 'copied' | 'failed'
 
@@ -11,8 +12,12 @@ const LABELS: Record<CopyState, string> = {
     failed: 'No se pudo copiar',
 }
 
-// Copies the public guest link of the event (RF-ORG-02, RF-MOD-05).
-export default function CopyEventLinkButton({ publicCode }: { publicCode: string }) {
+// Copies the public guest link of the event (RF-ORG-02, RF-MOD-05, RF-ADM-16).
+export default function CopyEventLinkButton({ publicCode, variant = 'primary', fullWidth = true }: {
+    publicCode: string
+    variant?: ButtonVariant
+    fullWidth?: boolean
+}) {
     const [state, setState] = useState<CopyState>('idle')
 
     function handleCopy() {
@@ -26,7 +31,7 @@ export default function CopyEventLinkButton({ publicCode }: { publicCode: string
     }
 
     return (
-        <Button onClick={handleCopy} fullWidth>
+        <Button variant={variant} onClick={handleCopy} fullWidth={fullWidth}>
             <Icon name={state === 'copied' ? 'check' : 'link'} />
             {LABELS[state]}
         </Button>
