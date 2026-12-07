@@ -2,7 +2,7 @@
 
 How to set up, deploy and roll back prod. Prod has only an `app` stack; its database is a Neon project ([ADR 0004](adr/0004-database-neon-credentials-ssm.md)). Deploys go through **Release prod** ([ADR 0020](adr/0020-ci-deploys.md)).
 
-Run everything from the repository root after `aws login`.
+Run everything from the repository root after `aws login`, with `export TF_VAR_alert_email=<email>` (the prod alerts address) for the `app` stack.
 
 ## First-time setup
 
@@ -17,6 +17,7 @@ Run everything from the repository root after `aws login`.
 | 7 | [First release](#deploy) |
 | 8 | [First administrator](#7-first-administrator) |
 | 9 | [End-to-end check](#8-end-to-end-check) |
+| 10 | [Alerts](#alerts): confirm the email and test |
 
 ### 1. Bootstrap
 
@@ -92,6 +93,7 @@ $SET WEB_DISTRIBUTION_ID           --body "$($OUT web_distribution_id)"
 $SET COGNITO_AUTHORITY             --body "https://cognito-idp.us-east-1.amazonaws.com/$($OUT cognito_user_pool_id)"
 $SET COGNITO_CLIENT_ID             --body "$($OUT cognito_client_id)"
 $SET COGNITO_DOMAIN                --body "https://$($OUT cognito_login_domain)"
+$SET ALERT_EMAIL                   --body "$TF_VAR_alert_email"
 
 # Prompts for each value: DB_URL is JDBC on the direct host (not -pooler); user and password are the Neon owner's.
 for s in DB_URL DB_USERNAME DB_PASSWORD; do gh secret set $s --env prod; done
@@ -151,6 +153,18 @@ fields @timestamp, @log, @message
 
 The first release after #90 imports the existing log groups (`imports.tf`) and sets their retention; older logs are deleted then. A plan that fails with "Cannot import non-existent remote object" means that Lambda never ran: invoke it once or remove its `import` block.
 
+## Alerts
+
+The API alarm `pictures-pov-prod-api-error-rate` emails `ALERT_EMAIL` through the SNS topic `pictures-pov-prod-alerts` when more than 5 % of requests return 5xx for 5 consecutive minutes, and again when it recovers (RNF-OPE-05). 4xx responses do not count.
+
+| When | Step |
+|---|---|
+| Before merging a change that adds SNS or alarms | `terraform -chdir=infra/bootstrap apply`: the infra roles need `sns:*` and the alarm actions on `pictures-pov-<env>-*` |
+| Before the first deploy | `ALERT_EMAIL` in the GitHub Environment: prod in [step 6](#6-github-environments); dev with `gh variable set ALERT_EMAIL --env dev --body <email>` |
+| After the first deploy | Open the "AWS Notification - Subscription Confirmation" email and confirm; until then nothing is delivered |
+| Test | `aws cloudwatch set-alarm-state --alarm-name pictures-pov-<env>-api-error-rate --state-value ALARM --state-reason test`: expect an ALARM email, then an OK email at the next evaluation |
+| Change the address | Update `ALERT_EMAIL`, deploy, confirm the new subscription |
+
 ## Cost
 
-Dev and prod share one AWS account and its budgets, set by hand in AWS Budgets (#89, #234): 25 USD/month with emails at 40 %, 80 % and 100 %, plus a zero-spend and a 1 USD budget. Prod adds no budget of its own (RNF-COS-01).
+Dev and prod share one AWS account and its budgets, set by hand in AWS Budgets (#89, #234): 25 USD/month with emails at 40 %, 80 % and 100 %, plus a zero-spend and a 1 USD budget. Prod adds no budget of its own (RNF-COS-01). The alarm's 2 metrics per environment fit CloudWatch's 10 free; SNS email is free up to 1,000 a month.

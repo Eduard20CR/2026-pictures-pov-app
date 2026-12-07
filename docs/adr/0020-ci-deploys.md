@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-18
-- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas (#401) and web (#402) join the release; prod rebuilds from the `sha` (#27). Merged former 0028, 0029; prod roles and settings listed (#403).
+- **Changes:** 2026-12-03 settings in GitHub Environments; prod through `release-prod` with one approval; photo Lambdas (#401) and web (#402) join the release; prod rebuilds from the `sha` (#27). Merged former 0028, 0029; prod roles and settings listed (#403); 2026-12-07 `ALERT_EMAIL` for the infra step (#91).
 
 ## Context
 
@@ -28,7 +28,7 @@ One OIDC role per environment would carry every deploy's permissions. Prefixed r
 
 | Prod step | Workflow | Role | `prod` settings |
 |---|---|---|---|
-| Plan into the run summary → approval → apply | `infra-deploy-prod.yaml` | `<project>-prod-gha-infra` | `AWS_GHA_ROLE_ARN_INFRA` |
+| Plan into the run summary → approval → apply | `infra-deploy-prod.yaml` | `<project>-prod-gha-infra` | `AWS_GHA_ROLE_ARN_INFRA`, `ALERT_EMAIL` |
 | Liquibase `--context-filter=prod`, as the Neon owner | `db-migrate-prod.yaml` | none | secrets `DB_URL` (direct host), `DB_USERNAME`, `DB_PASSWORD` |
 | API: build, publish to `live`, liveness check | `api-deploy-prod.yaml` | `<project>-prod-gha-api` | `AWS_GHA_ROLE_ARN_API`, `API_ARTIFACTS_BUCKET`, `API_FUNCTION_NAME`, `API_URL` |
 | Photo Lambdas, beside the API | `<app>-deploy-prod.yaml` | `<project>-prod-gha-<app>` (`image-processor`, `upload-cleanup`, `zip-export`) | `AWS_GHA_ROLE_ARN_<APP>`, `<APP>_FUNCTION_NAME`, `API_ARTIFACTS_BUCKET` |

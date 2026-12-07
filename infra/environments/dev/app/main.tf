@@ -128,3 +128,10 @@ module "cognito" {
     "http://localhost:5173/",
   ]
 }
+
+module "api_error_alarm" {
+  source      = "../../../modules/api_error_alarm"
+  name_prefix = local.name_prefix
+  api_id      = module.api_http.api_id
+  alert_email = var.alert_email
+}

@@ -20,6 +20,8 @@ jobs:
   terraform:
     environment: prod
     runs-on: ubuntu-latest
+    env:
+      TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
     defaults:
       run:
         working-directory: infra/environments/prod/app
