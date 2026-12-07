@@ -335,7 +335,7 @@ function Moderators() {
     )
 }
 
-/** features/my-events/pages/EventSharePage. */
+/** features/my-events/pages/EventSharePage (shared/EventQrCard, also on the admin event page). */
 function Share() {
     return (
         <EventSection title="QR y enlace">
@@ -347,6 +347,7 @@ function Share() {
             <Card className="flex flex-col gap-3">
                 <h2 className="text-lg font-bold">Código QR</h2>
                 <p className="text-sm text-muted">Imprímelo o compártelo: lleva a los invitados a la página del evento.</p>
+                <Button fullWidth><Icon name="qr" />Mostrar QR</Button>
                 <Button variant="secondary" fullWidth><Icon name="download" />Descargar QR (PNG)</Button>
                 <Button variant="secondary" fullWidth><Icon name="download" />Descargar QR (PDF)</Button>
             </Card>

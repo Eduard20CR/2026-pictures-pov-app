@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import ManageEventPage from './ManageEventPage'
@@ -10,6 +10,7 @@ import { useEditEvent } from '../hooks/useEditEvent'
 import { useReassignEvent } from '../hooks/useReassignEvent'
 import { useEventUsage } from '../hooks/useEventUsage'
 import { ApiError } from '../../../api/ApiError'
+import { downloadEventQrPdf } from '../../../shared/eventQrCode'
 import type { ChangeableEventStatus } from '../types'
 
 vi.mock('../hooks/useAdminEvent')
@@ -18,6 +19,11 @@ vi.mock('../hooks/useChangeEventStatus')
 vi.mock('../hooks/useEditEvent')
 vi.mock('../hooks/useReassignEvent')
 vi.mock('../hooks/useEventUsage')
+// Only the downloads are faked: the QR shown on screen is the real one.
+vi.mock('../../../shared/eventQrCode', async (importOriginal) => ({
+    ...await importOriginal<typeof import('../../../shared/eventQrCode')>(),
+    downloadEventQrPdf: vi.fn(),
+}))
 
 const mutate = vi.fn()
 const changeStatus = vi.fn()
@@ -320,4 +326,23 @@ test('a clipboard that cannot be written shows "No se pudo copiar"', async () =>
 
     // Assert
     await waitFor(() => expect(screen.getByRole('button', { name: 'No se pudo copiar' })).toBeTruthy())
+})
+
+test('"Mostrar QR" shows the QR of the guest link large, as for the organizer', () => {
+    // Act
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar QR' }))
+
+    // Assert
+    const dialog = screen.getByRole('dialog', { name: 'Boda Ana y Luis' })
+    expect(within(dialog).getByRole('img', { name: `Código QR de ${window.location.origin}/events/a` })).toBeTruthy()
+})
+
+test('downloads the same QR PDF the organizer gets', () => {
+    // Act
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar QR (PDF)' }))
+
+    // Assert
+    expect(downloadEventQrPdf).toHaveBeenCalledWith(`${window.location.origin}/events/a`, 'Boda Ana y Luis', 'qr-a.pdf')
 })
