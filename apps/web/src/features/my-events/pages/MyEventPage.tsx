@@ -4,7 +4,7 @@ import { EventScreen } from '../components/EventScreen'
 import { ROLE_LABELS, STATUS_LABELS, STATUS_TONES } from '../labels'
 
 // Private page: RequireAuth guarantees there is a session here.
-// The event's hub (#376): its facts and the sections my role may use; moderators see photos and QR and link only (RN-05).
+// The event's hub (#376): its facts and the sections my role may use; moderators see photos, gallery, and QR and link only (RN-05).
 export default function MyEventPage() {
     return (
         <EventScreen backTo="/my-events">
@@ -27,6 +27,7 @@ export default function MyEventPage() {
 
                         <List label="Secciones">
                             <ListItem icon="image" title="Fotos" to={`${base}/review`} />
+                            <ListItem icon="eye" title="Galería" to={`${base}/gallery`} />
                             {isOrganizer && <ListItem icon="users" title="Moderadores" to={`${base}/moderators`} />}
                             <ListItem icon="qr" title="QR y enlace" to={`${base}/share`} />
                             {isOrganizer && <ListItem icon="settings" title="Ajustes" to={`${base}/settings`} />}

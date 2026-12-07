@@ -32,7 +32,8 @@ Every endpoint must look and behave the same so the frontend, the OpenAPI contra
 | JSON | camelCase fields; ids as UUID strings |
 | Dates | Instants in ISO-8601 UTC with `Z` (`2026-12-05T18:30:00Z`); calendar dates as `YYYY-MM-DD` |
 | Errors | RFC 9457 Problem Details (formerly RFC 7807), `application/problem+json`, plus a `code` field in `UPPER_SNAKE_CASE` |
-| Pagination (guest and gallery lists) | `?limit=&cursor=`; response `{ "items": [...], "nextCursor": "..." }`, `nextCursor` is `null` on the last page |
+| Pagination (guest and review lists) | `?limit=&cursor=`; response `{ "items": [...], "nextCursor": "..." }`, `nextCursor` is `null` on the last page |
+| Gallery (#226) | Not paged: `{ "items": [...] }` with the latest P-14 visible photos |
 | Pagination (`/admin` lists) | `?page=&size=` (page from 0, size 1 to 100, default 20); response `{ "items": [...], "page", "size", "totalItems", "totalPages" }` |
 
 ### Example request
@@ -83,7 +84,8 @@ Content-Type: application/problem+json
 - ✅ Admin lists are small, so offset pagination with Spring Data `Pageable` gives page numbers and totals with no custom code.
 - ⚠️ Two pagination styles; admin lists run one extra `COUNT(*)` per page.
 - ⚠️ A breaking change needs expand/contract across two deployments.
-- ⚠️ No jump to an arbitrary gallery page.
+- ⚠️ No jump to an arbitrary review page.
+- ✅ The gallery is one capped list: each refresh replaces it whole, so hidden photos leave without paging again. ⚠️ Photos older than P-14 never reach the gallery.
 - ⚠️ Authorization inside `/me` is checked per event against the invitations (RNF-SEG-02), not by the route alone.
 
 ## References

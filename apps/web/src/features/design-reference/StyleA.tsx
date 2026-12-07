@@ -21,11 +21,12 @@ import { HeroCard, HeroStat } from '../../shared/ui/HeroCard'
 import { Icon, IconBadge, type IconName } from '../../shared/ui/Icon'
 import { IconButton } from '../../shared/ui/IconButton'
 import { NavItem } from '../../shared/ui/NavItem'
+import { PhotoWall } from '../../shared/ui/PhotoWall'
 import { PageLayout } from '../../shared/ui/PageLayout'
 import { StatusScreen } from '../../shared/ui/StatusScreen'
 import { Tabs } from '../../shared/ui/Tabs'
 import {
-    ADMIN_EVENTS, EVENT, GUESTS, INVITATIONS, MODERATORS, MY_EVENTS, PHOTOS, UPLOADS, USERS, type Screen,
+    ADMIN_EVENTS, EVENT, GUESTS, INVITATIONS, MODERATORS, MY_EVENTS, PHOTOS, UPLOADS, USERS, WALL_PHOTOS, type Screen,
 } from './mockData'
 
 const to = (screen: Screen) => `/design?screen=${screen}`
@@ -242,6 +243,7 @@ function EventHub() {
             </div>
             <List label="Secciones">
                 <ListItem icon="image" title="Fotos" to={to('photos')} />
+                <ListItem icon="eye" title="Galería" to={to('gallery')} />
                 <ListItem icon="users" title="Moderadores" to={to('moderators')} />
                 <ListItem icon="qr" title="QR y enlace" to={to('share')} />
                 <ListItem icon="settings" title="Ajustes" to={to('settings')} />
@@ -273,6 +275,26 @@ function PhotoGrid({ count = PHOTOS.length }: { count?: number }) {
                 </li>
             ))}
         </ul>
+    )
+}
+
+/** features/my-events/pages/GalleryPage: full screen, outside the app layout; the wall, or the event name and an empty message. */
+function Gallery({ empty }: { empty: boolean }) {
+    return (
+        <main className="relative flex h-dvh flex-col bg-stone-950 text-white">
+            <h1 className={empty ? 'px-4 pt-16 text-center text-3xl font-extrabold' : 'sr-only'}>{EVENT.name}</h1>
+            {empty ? (
+                <div className="mx-auto w-full max-w-sm px-4 pt-6">
+                    <EmptyState icon="image" title="Aún no hay fotos" text="Las fotos que suban los invitados aparecerán aquí." />
+                </div>
+            ) : (
+                <PhotoWall photos={WALL_PHOTOS} label="Galería" />
+            )}
+            <div className="absolute top-3 right-3 flex gap-2 opacity-40 transition-opacity hover:opacity-100 focus-within:opacity-100">
+                <IconButton icon="expand" aria-label="Pantalla completa" />
+                <IconButton icon="close" aria-label="Salir de la galería" />
+            </div>
+        </main>
     )
 }
 
@@ -429,7 +451,8 @@ function AdminUsers() {
     )
 }
 
-const SCREENS: Record<Screen, { nav: Nav; guest?: boolean; render: () => ReactNode }> = {
+/** bare: a screen outside the app layout (no header or footer). */
+const SCREENS: Record<Screen, { nav: Nav; guest?: boolean; bare?: boolean; render: () => ReactNode }> = {
     home: { nav: 'none', render: () => <Home /> },
     notfound: { nav: 'none', render: () => <NotFound /> },
     guest: { nav: 'none', guest: true, render: () => <Guest dialog={false} /> },
@@ -438,6 +461,8 @@ const SCREENS: Record<Screen, { nav: Nav; guest?: boolean; render: () => ReactNo
     events: { nav: 'events', render: () => <MyEvents /> },
     event: { nav: 'events', render: () => <EventHub /> },
     photos: { nav: 'events', render: () => <Review view="all" /> },
+    gallery: { nav: 'none', bare: true, render: () => <Gallery empty={false} /> },
+    galleryEmpty: { nav: 'none', bare: true, render: () => <Gallery empty /> },
     guests: { nav: 'events', render: () => <Review view="guests" /> },
     moderators: { nav: 'events', render: () => <Moderators /> },
     share: { nav: 'events', render: () => <Share qr={false} /> },
@@ -449,7 +474,10 @@ const SCREENS: Record<Screen, { nav: Nav; guest?: boolean; render: () => ReactNo
 
 /** The guest screens take the event color (`accent`); every other screen keeps the app's own accent. */
 export function StyleA({ screen, accent }: { screen: Screen; accent: string }) {
-    const { nav, guest, render } = SCREENS[screen] ?? SCREENS.home
+    const { nav, guest, bare, render } = SCREENS[screen] ?? SCREENS.home
+    if (bare) {
+        return render()
+    }
     // As in the app, the header and footer keep the app's accent; only the page takes the event color.
     return (
         <Shell nav={nav}>

@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/events/{id}/gallery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gallery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{publicCode}": {
         parameters: {
             query?: never;
@@ -721,6 +737,15 @@ export interface components {
             photoCount: number;
             /** @description true if the device can no longer upload to this event */
             banned: boolean;
+        };
+        GalleryPhotoResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @description Temporary signed link to the thumbnail (RNF-SEG-05) */
+            thumbnailUrl: string;
+        };
+        GalleryResponse: {
+            items: components["schemas"]["GalleryPhotoResponse"][];
         };
         GuestEventResponse: {
             publicCode: string;
@@ -2454,6 +2479,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EventGuestResponse"][];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No Accepted invitation to the event, or it does not exist or was deleted */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unexpected error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    gallery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The gallery: the latest visible photos (P-14), newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GalleryResponse"];
                 };
             };
             /** @description Missing or invalid access token */

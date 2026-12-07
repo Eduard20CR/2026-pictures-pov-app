@@ -1342,6 +1342,44 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
+  /me/events/{id}/gallery:
+    get:
+      tags:
+      - gallery-controller
+      operationId: gallery
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "The gallery: the latest visible photos (P-14), newest first"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GalleryResponse"
+        "401":
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "404":
+          description: "No Accepted invitation to the event, or it does not exist\
+            \ or was deleted"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+        "500":
+          description: Unexpected error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
   /events/{publicCode}:
     get:
       tags:
@@ -2183,6 +2221,27 @@ components:
       - guestId
       - name
       - photoCount
+    GalleryPhotoResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        thumbnailUrl:
+          type: string
+          description: Temporary signed link to the thumbnail (RNF-SEG-05)
+      required:
+      - id
+      - thumbnailUrl
+    GalleryResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GalleryPhotoResponse"
+      required:
+      - items
     GuestEventResponse:
       type: object
       properties:

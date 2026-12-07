@@ -10,6 +10,7 @@ export const myEventsKeys = {
     guests: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'guests'],
     zipExport: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'zip-export'],
     moderators: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'moderators'],
+    gallery: (userId: string | undefined, eventId: string) => [...myEventsKeys.event(userId, eventId), 'gallery'],
 }
 
 export const myInvitationsKeys = {

@@ -4,7 +4,7 @@
 |---|---|
 | Project | Pictures POV App |
 | Document | Functional requirements |
-| Version | 1.18 |
+| Version | 1.19 |
 | Status | Ready |
 | Date | 2026-12-07 |
 | Owner | Oscar |
@@ -41,6 +41,7 @@
 | 1.16 | 2026-12-02 | RF-ADM-09: the administrator lists every user, with email, creation date and administrator role, and searches them by email. |
 | 1.17 | 2026-12-07 | Added RF-ADM-16: the administrator copies an event's guest link. |
 | 1.18 | 2026-12-07 | RF-ORG-03 and RF-MOD-05: the organizer and the moderator also show the QR code large on screen. Added RF-ADM-17: the administrator shows and downloads an event's QR code. |
+| 1.19 | 2026-12-07 | Added P-14 (photos in the gallery) and P-15 (gallery refresh interval); RF-ORG-24 cites them. |
 
 ---
 
@@ -112,6 +113,8 @@ Identifier format `P-<NN>`, never reused.
 | P-11 | *Retired.* | — |
 | P-12 | Validity of a link to one photo's original, to view or download it | 15 minutes |
 | P-13 | Validity of a thumbnail view link | 15 minutes |
+| P-14 | Photos the gallery shows: the latest visible ones | 200 photos |
+| P-15 | Interval at which an open gallery picks up new, hidden and shown photos | 2 minutes |
 
 ---
 
@@ -194,7 +197,7 @@ The **gallery** shows an event's visible photos with animations, to display them
 
 | ID | Requirement | Priority |
 |---|---|---|
-| RF-ORG-24 | The system must allow the organizer to **view the event's gallery**. | M |
+| RF-ORG-24 | The system must allow the organizer to **view the event's gallery** (P-14, P-15). | M |
 | RF-ORG-10 | The system must allow the organizer to **review all photos** of their event, including hidden ones. | M |
 | RF-ORG-11 | The system must allow the organizer to **view each photo at full size** and navigate between them. | M |
 | RF-ORG-12 | The system must allow the organizer to **filter and group photos by uploader**. | S |

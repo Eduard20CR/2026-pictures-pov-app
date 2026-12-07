@@ -34,5 +34,6 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 | `Dialog` | Centered modal; mark the page behind `inert`. |
 | `FullScreenDialog` | Whole screen over a dark backdrop, to look at one thing (the event QR); closes by button, Escape or a tap outside. |
 | `EmptyState` | Empty lists. |
+| `PhotoWall` | The gallery's animated mosaic of thumbnails: tiles fade one by one to the photos waiting, new ones first. |
 | `StatusScreen` | Whole screen while signing in or out (spinner), or an error that stops the page. |
 | `Icon`, `IconBadge` | Line icons; add a path to `Icon.tsx` when one is missing. |

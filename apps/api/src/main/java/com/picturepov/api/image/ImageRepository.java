@@ -39,6 +39,15 @@ interface ImageRepository extends JpaRepository<Image, UUID> {
             """)
     List<Image> findGuestPageAfter(UUID eventId, UUID guestId, Instant createdAt, UUID id, Limit limit);
 
+    /** The gallery: the event's processed photos that are not hidden, newest first (RF-ORG-24). */
+    @Query("""
+            SELECT i FROM Image i
+            WHERE i.eventId = :eventId AND i.hidden = false
+              AND i.status = com.picturepov.api.image.ImageStatus.READY
+            ORDER BY i.createdAt DESC, i.id DESC
+            """)
+    List<Image> findGallery(UUID eventId, Limit limit);
+
     /** Hides every processed photo of one device in the event; ones still processing are left alone (RF-ORG-19, RF-MOD-09). */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
