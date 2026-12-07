@@ -28,6 +28,18 @@ data "aws_iam_policy_document" "github_actions_dev_infra" {
   }
 
   statement {
+    sid       = "DevAlerts"
+    actions   = ["sns:*"]
+    resources = ["arn:aws:sns:*:${data.aws_caller_identity.current.account_id}:${var.project}-dev-*"]
+  }
+
+  statement {
+    sid       = "DevAlarms"
+    actions   = ["cloudwatch:PutMetricAlarm", "cloudwatch:DeleteAlarms", "cloudwatch:DescribeAlarms", "cloudwatch:ListTagsForResource", "cloudwatch:TagResource", "cloudwatch:UntagResource"]
+    resources = ["arn:aws:cloudwatch:*:${data.aws_caller_identity.current.account_id}:alarm:${var.project}-dev-*"]
+  }
+
+  statement {
     sid       = "StateList"
     actions   = ["s3:ListBucket"]
     resources = [aws_s3_bucket.tfstate.arn]
@@ -86,6 +98,18 @@ data "aws_iam_policy_document" "github_actions_prod_infra" {
     sid       = "ProdBuckets"
     actions   = ["s3:*"]
     resources = ["arn:aws:s3:::${var.project}-prod-*", "arn:aws:s3:::${var.project}-prod-*/*"]
+  }
+
+  statement {
+    sid       = "ProdAlerts"
+    actions   = ["sns:*"]
+    resources = ["arn:aws:sns:*:${data.aws_caller_identity.current.account_id}:${var.project}-prod-*"]
+  }
+
+  statement {
+    sid       = "ProdAlarms"
+    actions   = ["cloudwatch:PutMetricAlarm", "cloudwatch:DeleteAlarms", "cloudwatch:DescribeAlarms", "cloudwatch:ListTagsForResource", "cloudwatch:TagResource", "cloudwatch:UntagResource"]
+    resources = ["arn:aws:cloudwatch:*:${data.aws_caller_identity.current.account_id}:alarm:${var.project}-prod-*"]
   }
 
   statement {

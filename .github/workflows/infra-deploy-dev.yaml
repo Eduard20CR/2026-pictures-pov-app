@@ -21,6 +21,8 @@ jobs:
   apply-app:
     environment: dev
     runs-on: ubuntu-latest
+    env:
+      TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
     defaults:
       run:
         working-directory: infra/environments/dev/app
