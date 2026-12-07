@@ -67,9 +67,17 @@ const GRADIENTS = [
 
 export const PHOTOS = GRADIENTS.map((gradient, i) => ({ id: i, gradient, hidden: i === 4, processing: i === 8 }))
 
+// Stand-ins for gallery thumbnails: more than the wall's 18 tiles, so tiles keep changing.
+const WALL_COLORS = ['#fbbf24', '#fb7185', '#38bdf8', '#818cf8', '#34d399', '#2dd4bf', '#e879f9', '#a78bfa', '#fb923c', '#f87171', '#a3e635', '#94a3b8']
+export const WALL_PHOTOS = Array.from({ length: 24 }, (_, i) => {
+    const [from, to] = [WALL_COLORS[i % 12], WALL_COLORS[(i * 5 + 3) % 12]]
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient><rect width="4" height="3" fill="url(#g)"/></svg>`
+    return { id: `w${i}`, thumbnailUrl: `data:image/svg+xml,${encodeURIComponent(svg)}` }
+})
+
 export type Screen =
     | 'home' | 'guest' | 'dialog' | 'closed'
-    | 'events' | 'event' | 'photos' | 'guests' | 'moderators' | 'share' | 'qr' | 'settings'
+    | 'events' | 'event' | 'photos' | 'gallery' | 'galleryEmpty' | 'guests' | 'moderators' | 'share' | 'qr' | 'settings'
     | 'admin' | 'users' | 'notfound'
 
 export const SCREENS: { key: Screen; name: string }[] = [
@@ -80,6 +88,8 @@ export const SCREENS: { key: Screen; name: string }[] = [
     { key: 'events', name: 'Mis eventos' },
     { key: 'event', name: 'Evento' },
     { key: 'photos', name: 'Fotos' },
+    { key: 'gallery', name: 'Galería' },
+    { key: 'galleryEmpty', name: 'Galería vacía' },
     { key: 'guests', name: 'Por invitado' },
     { key: 'moderators', name: 'Moderadores' },
     { key: 'share', name: 'QR' },

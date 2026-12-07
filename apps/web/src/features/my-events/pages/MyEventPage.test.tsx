@@ -82,26 +82,28 @@ test('says the event was not found when I cannot reach it', () => {
     expect(screen.getByText('Evento no encontrado')).toBeTruthy()
 })
 
-test('as organizer I reach photos, moderators, QR and link, and settings', () => {
+test('as organizer I reach photos, gallery, moderators, QR and link, and settings', () => {
     givenEvent(myEvent)
 
     renderPage()
 
     expect(sectionLinks()).toEqual([
         ['Fotos', '/my-events/1/review'],
+        ['Galería', '/my-events/1/gallery'],
         ['Moderadores', '/my-events/1/moderators'],
         ['QR y enlace', '/my-events/1/share'],
         ['Ajustes', '/my-events/1/settings'],
     ])
 })
 
-test('as moderator I see only photos and QR and link', () => {
+test('as moderator I see only photos, gallery, and QR and link', () => {
     givenEvent({ ...myEvent, role: 'MODERATOR' })
 
     renderPage()
 
     expect(sectionLinks()).toEqual([
         ['Fotos', '/my-events/1/review'],
+        ['Galería', '/my-events/1/gallery'],
         ['QR y enlace', '/my-events/1/share'],
     ])
 })

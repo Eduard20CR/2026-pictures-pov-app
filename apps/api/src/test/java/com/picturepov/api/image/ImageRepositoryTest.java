@@ -154,6 +154,24 @@ class ImageRepositoryTest {
                 .filteredOn(Image::isHidden).extracting(Image::getId).containsExactly(processed);
     }
 
+    @Test
+    void galleryIsTheEventsVisibleProcessedPhotosNewestFirstCutAtTheLimit() {
+        // Arrange
+        UUID oldest = data.photo(event, "2099-01-01T08:00:00Z", "READY");
+        UUID older = data.photo(event, "2099-01-01T09:00:00Z", "READY");
+        UUID newest = data.photo(event, "2099-01-01T11:00:00Z", "READY");
+        UUID hidden = data.photo(event, "2099-01-01T12:00:00Z", "READY");
+        jdbc.sql("UPDATE images SET hidden = true WHERE id = :id").param("id", hidden).update();
+        data.photo(event, "2099-01-01T13:00:00Z", "PENDING");
+        data.photo(data.event(), "2099-01-01T14:00:00Z", "READY");
+
+        // Act
+        List<Image> gallery = sut.findGallery(event, Limit.of(2));
+
+        // Assert
+        assertThat(gallery).extracting(Image::getId).containsExactly(newest, older);
+    }
+
     /** Same instant: the larger id comes first, as Postgres orders uuids. */
     private static List<UUID> newestFirst(UUID... sameInstant) {
         return Stream.of(sameInstant).sorted(Comparator.comparing(UUID::toString).reversed()).toList();

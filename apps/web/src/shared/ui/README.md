@@ -34,5 +34,6 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 | `Dialog` | Centered modal; mark the page behind `inert`. |
 | `FullScreenDialog` | Whole screen over a dark backdrop, to look at one thing (the event QR); closes by button, Escape or a tap outside. |
 | `EmptyState` | Empty lists. |
+| `gallery/GalleryScreen` | The gallery's full-screen stage: photos in one of `GALLERY_STYLES` (Mosaico, Carrusel, Polaroids, Presentación, Flotante), the style picker, full screen and exit. A new style is a component taking `GalleryStyleProps`, added to `gallery/styles.ts`. |
 | `StatusScreen` | Whole screen while signing in or out (spinner), or an error that stops the page. |
 | `Icon`, `IconBadge` | Line icons; add a path to `Icon.tsx` when one is missing. |

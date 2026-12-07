@@ -15,6 +15,7 @@ import AuthCallbackPage from './features/auth/pages/AuthCallbackPage.tsx'
 import MyEventsPage from './features/my-events/pages/MyEventsPage.tsx'
 import MyEventPage from './features/my-events/pages/MyEventPage.tsx'
 import ReviewPage from './features/my-events/pages/ReviewPage.tsx'
+import GalleryPage from './features/my-events/pages/GalleryPage.tsx'
 import EventModeratorsPage from './features/my-events/pages/EventModeratorsPage.tsx'
 import EventSharePage from './features/my-events/pages/EventSharePage.tsx'
 import EventSettingsPage from './features/my-events/pages/EventSettingsPage.tsx'
@@ -34,6 +35,11 @@ const router = createBrowserRouter([
   ...(import.meta.env.DEV
     ? [{ path: "/design", lazy: () => import("./features/design-reference/DesignReferencePage.tsx").then((m) => ({ Component: m.default })) }]
     : []),
+  // The gallery (#226): full screen, to show at the event, so outside the app layout.
+  {
+    element: <RequireAuth />,
+    children: [{ path: "/my-events/:id/gallery", element: <GalleryPage /> }],
+  },
   {
     element: <AppLayout />,
     children: [
