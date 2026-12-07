@@ -661,7 +661,7 @@ paths:
     patch:
       tags:
       - my-events-controller
-      operationId: renameEvent
+      operationId: editMyEvent
       parameters:
       - name: id
         in: path
@@ -673,17 +673,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RenameEventRequest"
+              $ref: "#/components/schemas/EditMyEventRequest"
         required: true
       responses:
         "200":
-          description: "The event with its new name, trimmed"
+          description: The event with the fields sent changed; the name trimmed
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MyEventResponse"
         "400":
-          description: Name blank or longer than 100 characters
+          description: "No field sent, name blank or longer than 100 characters, or\
+            \ color outside the palette"
           content:
             application/problem+json:
               schema:
@@ -695,7 +696,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiProblem"
         "403":
-          description: "Moderator of the event: renaming is organizer-only"
+          description: "Moderator of the event: editing is organizer-only"
           content:
             application/problem+json:
               schema:
@@ -1942,16 +1943,27 @@ components:
           - ACCEPTED
       required:
       - status
-    RenameEventRequest:
+    EditMyEventRequest:
       type: object
       properties:
         name:
           type: string
+          description: "New name, trimmed; not blank"
           example: Boda Ana y Luis
           maxLength: 100
           minLength: 0
-      required:
-      - name
+          pattern: (?s).*\S.*
+        color:
+          type: string
+          description: "New event color, from the palette"
+          enum:
+          - "#E11D48"
+          - "#7C3AED"
+          - "#0F766E"
+          - "#C2410C"
+          - "#2563EB"
+          - "#BE185D"
+          pattern: "#E11D48|#7C3AED|#0F766E|#C2410C|#2563EB|#BE185D"
     MyEventResponse:
       type: object
       properties:
@@ -1987,7 +1999,13 @@ components:
           - "null"
           format: int32
           description: Informative only; null when not set
+        color:
+          type: string
+          description: Event color (RF-ORG-08); events created before the palette
+            may hold another value
+          example: "#E11D48"
       required:
+      - color
       - eventDate
       - expectedGuests
       - id

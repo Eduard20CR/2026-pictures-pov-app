@@ -145,7 +145,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["renameEvent"];
+        patch: operations["editMyEvent"];
         trace?: never;
     };
     "/me/events/{id}/images/{imageId}": {
@@ -592,9 +592,17 @@ export interface components {
              */
             status: "ACCEPTED";
         };
-        RenameEventRequest: {
-            /** @example Boda Ana y Luis */
-            name: string;
+        EditMyEventRequest: {
+            /**
+             * @description New name, trimmed; not blank
+             * @example Boda Ana y Luis
+             */
+            name?: string;
+            /**
+             * @description New event color, from the palette
+             * @enum {string}
+             */
+            color?: "#E11D48" | "#7C3AED" | "#0F766E" | "#C2410C" | "#2563EB" | "#BE185D";
         };
         MyEventResponse: {
             /** Format: uuid */
@@ -620,6 +628,11 @@ export interface components {
              * @description Informative only; null when not set
              */
             expectedGuests: number | null;
+            /**
+             * @description Event color (RF-ORG-08); events created before the palette may hold another value
+             * @example #E11D48
+             */
+            color: string;
         };
         UpdateImageRequest: {
             /** @description true hides the photo from the gallery; false shows it again */
@@ -1641,7 +1654,7 @@ export interface operations {
             };
         };
     };
-    renameEvent: {
+    editMyEvent: {
         parameters: {
             query?: never;
             header?: never;
@@ -1652,11 +1665,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RenameEventRequest"];
+                "application/json": components["schemas"]["EditMyEventRequest"];
             };
         };
         responses: {
-            /** @description The event with its new name, trimmed */
+            /** @description The event with the fields sent changed; the name trimmed */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1665,7 +1678,7 @@ export interface operations {
                     "*/*": components["schemas"]["MyEventResponse"];
                 };
             };
-            /** @description Name blank or longer than 100 characters */
+            /** @description No field sent, name blank or longer than 100 characters, or color outside the palette */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1683,7 +1696,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
-            /** @description Moderator of the event: renaming is organizer-only */
+            /** @description Moderator of the event: editing is organizer-only */
             403: {
                 headers: {
                     [name: string]: unknown;

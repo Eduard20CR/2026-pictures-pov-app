@@ -47,8 +47,8 @@ afterEach(cleanup)
 
 test('shows each event with its name, date, my role and status in Spanish', () => {
     givenEvents([
-        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null },
-        { id: '2', publicCode: 'b', name: 'Navidad', eventDate: '2026-11-01', status: 'CLOSED', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null },
+        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null, color: '#E11D48' },
+        { id: '2', publicCode: 'b', name: 'Navidad', eventDate: '2026-11-01', status: 'CLOSED', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null, color: '#E11D48' },
     ])
 
     renderPage()
@@ -71,7 +71,7 @@ test('says so when I have no events', () => {
 
 test('each event links to its page', () => {
     givenEvents([
-        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null },
+        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null, color: '#E11D48' },
     ])
 
     renderPage()
@@ -81,7 +81,7 @@ test('each event links to its page', () => {
 
 test('shows my pending invitations with event name and role, above my events', () => {
     givenEvents([
-        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null },
+        { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null, color: '#E11D48' },
     ])
     givenPendingInvitations([{ id: '9', eventId: '2', eventName: 'Navidad', role: 'MODERATOR' }])
 

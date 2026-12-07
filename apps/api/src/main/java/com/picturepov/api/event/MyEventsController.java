@@ -46,18 +46,19 @@ class MyEventsController {
     }
 
     @PatchMapping("/me/events/{id}")
-    @ApiResponse(responseCode = "200", description = "The event with its new name, trimmed")
-    @ApiResponse(responseCode = "400", description = "Name blank or longer than " + Event.NAME_MAX_LENGTH + " characters",
+    @ApiResponse(responseCode = "200", description = "The event with the fields sent changed; the name trimmed")
+    @ApiResponse(responseCode = "400", description = "No field sent, name blank or longer than " + Event.NAME_MAX_LENGTH
+            + " characters, or color outside the palette",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "401", description = "Missing or invalid access token",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
-    @ApiResponse(responseCode = "403", description = "Moderator of the event: renaming is organizer-only",
+    @ApiResponse(responseCode = "403", description = "Moderator of the event: editing is organizer-only",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
     @ApiResponse(responseCode = "404", description = "No Accepted invitation to the event, or it does not exist or was deleted",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiProblem.class)))
-    MyEventResponse renameEvent(@PathVariable UUID id,
-                                @Valid @RequestBody RenameEventRequest request,
+    MyEventResponse editMyEvent(@PathVariable UUID id,
+                                @Valid @RequestBody EditMyEventRequest request,
                                 @AuthenticationPrincipal(expression = USER_ID) UUID userId) {
-        return myEventsService.renameEvent(id, userId, request.name());
+        return myEventsService.editEvent(id, userId, request.name(), request.color());
     }
 }

@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LandingHero } from '../general/components/LandingHero'
+import { EVENT_COLORS } from '../../shared/eventColors'
 import { AccentScope } from '../../shared/ui/AccentScope'
 import { Badge, type BadgeTone } from '../../shared/ui/Badge'
 import { Button } from '../../shared/ui/Button'
@@ -12,6 +13,7 @@ import { Card, List, ListItem, Stat } from '../../shared/ui/Card'
 import { Dialog } from '../../shared/ui/Dialog'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ErrorText } from '../../shared/ui/ErrorText'
+import { ColorPicker } from '../../shared/ui/ColorPicker'
 import { Checkbox, Field } from '../../shared/ui/Field'
 import { HeroCard, HeroStat } from '../../shared/ui/HeroCard'
 import { Icon, IconBadge, type IconName } from '../../shared/ui/Icon'
@@ -359,6 +361,11 @@ function Settings() {
             <Card className="flex flex-col gap-3">
                 <Field label="Nombre del evento" defaultValue={EVENT.name} />
                 <Button fullWidth>Guardar nombre</Button>
+            </Card>
+            <Card className="flex flex-col gap-3">
+                <ColorPicker label="Color del evento" name="color" colors={EVENT_COLORS} selected={EVENT_COLORS[0].value} onSelect={() => {}} />
+                <p className="text-sm text-muted">Se usa en la página de los invitados.</p>
+                <Button fullWidth>Guardar color</Button>
             </Card>
         </EventSection>
     )

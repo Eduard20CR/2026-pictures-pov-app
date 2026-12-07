@@ -1,6 +1,8 @@
 // DESIGN REFERENCE (#375): fake data for the reference screens.
-// Accent candidates for the guest page: all keep ≥ 4.5:1 contrast with white text.
-export const ACCENTS = ['#e11d48', '#7c3aed', '#0f766e', '#c2410c', '#2563eb', '#be185d']
+import { EVENT_COLORS } from '../../shared/eventColors'
+
+/** Guest page accents: the event color palette (RF-ORG-08). */
+export const ACCENTS = EVENT_COLORS.map((color) => color.value)
 
 export const EVENT = {
     name: 'Cumpleaños de Sofía',

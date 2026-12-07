@@ -15,7 +15,7 @@ vi.mock('../hooks/useInviteModerator')
 vi.mock('../hooks/useModerators')
 vi.mock('../hooks/useRemoveModerator')
 
-const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null }
+const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'OWNER', imagesPerUser: 10, expectedGuests: null, color: '#E11D48' }
 
 function givenEvent(event: MyEvent) {
     vi.mocked(useMyEvent).mockReturnValue(

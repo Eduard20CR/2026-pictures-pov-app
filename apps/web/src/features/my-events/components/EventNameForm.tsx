@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { EVENT_NAME_MAX_LENGTH } from '../../../shared/eventName'
-import { useRenameEvent } from '../hooks/useRenameEvent'
+import { useEditEvent } from '../hooks/useEditEvent'
 import { ApiError } from '../../../api/ApiError'
 import { Button } from '../../../shared/ui/Button'
 import { Card } from '../../../shared/ui/Card'
@@ -12,14 +12,14 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 /** Renames the event. Organizer only: the server answers 403 to a moderator (RN-05). */
 export default function EventNameForm({ eventId, name }: { eventId: string; name: string }) {
-    const renaming = useRenameEvent(eventId)
+    const renaming = useEditEvent(eventId)
     const [saved, setSaved] = useState(false)
     const errorCode = renaming.error instanceof ApiError ? renaming.error.code : ''
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
         setSaved(false)
-        renaming.mutate(String(new FormData(event.currentTarget).get('name')), { onSuccess: () => setSaved(true) })
+        renaming.mutate({ name: String(new FormData(event.currentTarget).get('name')) }, { onSuccess: () => setSaved(true) })
     }
 
     return (

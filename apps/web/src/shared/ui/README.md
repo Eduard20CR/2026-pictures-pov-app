@@ -23,6 +23,7 @@ Visual reference: style A "Crema cálida" from the #375 prototype, kept in `src/
 | `AccentScope` | Replaces the accent inside it (event color). |
 | `Button`, `buttonClasses` | Pill buttons: `primary`, `secondary`, `danger`, `light` (on an accent surface). `buttonClasses` styles a `Link` or a file-input `label` as a button. `big` (prop or flag) is for the bottom action. |
 | `Field`, `Checkbox` | Labelled input with hint and error. |
+| `ColorPicker` | Radio group of named color swatches (event color). |
 | `Card`, `Stat`, `List`, `ListItem` | Surfaces, figures and rows. `List outlined`: bordered tiles on the guest page. |
 | `HeroCard`, `HeroStat` | Accent-filled card that opens the guest page, with a big figure. |
 | `Badge` | Status: `success`, `warning`, `danger`, `neutral`. |
