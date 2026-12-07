@@ -8,7 +8,7 @@ export default function GuestLinkCard({ publicCode }: { publicCode: string }) {
         <Card className="flex flex-col gap-3">
             <h2 className="text-lg font-bold">Enlace para invitados</h2>
             <p className="rounded-2xl bg-stone-100 px-4 py-3 text-sm break-all">{eventLink(publicCode)}</p>
-            <CopyEventLinkButton publicCode={publicCode} fullWidth />
+            <CopyEventLinkButton publicCode={publicCode} />
         </Card>
     )
 }

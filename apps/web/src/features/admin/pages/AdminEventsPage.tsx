@@ -2,7 +2,6 @@ import { Link, useSearchParams } from 'react-router'
 import Pager from '../components/Pager'
 import { useAllEvents } from '../hooks/useAllEvents'
 import { STATUS_LABELS, STATUS_TONES } from '../labels'
-import CopyEventLinkButton from '../../../shared/CopyEventLinkButton'
 import { Badge } from '../../../shared/ui/Badge'
 import { buttonClasses } from '../../../shared/ui/buttonClasses'
 import { Card, List, ListItem } from '../../../shared/ui/Card'
@@ -10,8 +9,7 @@ import { EmptyState } from '../../../shared/ui/EmptyState'
 import { Icon } from '../../../shared/ui/Icon'
 import { PageLayout } from '../../../shared/ui/PageLayout'
 
-// Admin page: every event on the platform, newest event date first, 20 per page, each with its guest link (RF-ADM-16).
-// Deleted events are not listed here, so none shows a copy button.
+// Admin page: every event on the platform, newest event date first, 20 per page.
 export default function AdminEventsPage() {
     const [searchParams, setSearchParams] = useSearchParams()
     const page = Number(searchParams.get('page') ?? '0')
@@ -46,7 +44,6 @@ export default function AdminEventsPage() {
                                 subtitle={`${event.eventDate} · ${event.organizerEmail ?? 'Sin organizador'}`}
                                 trailing={<Badge tone={STATUS_TONES[event.status]}>{STATUS_LABELS[event.status]}</Badge>}
                                 to={`/admin/events/${event.id}`}
-                                action={<CopyEventLinkButton publicCode={event.publicCode} variant="secondary" />}
                             />
                         ))}
                     </List>
