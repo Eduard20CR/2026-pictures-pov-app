@@ -65,6 +65,8 @@ done
 terraform -chdir=infra/environments/prod/app apply
 ```
 
+On a fresh account, delete `infra/environments/prod/app/imports.tf` first: it imports Lambda log groups that do not exist yet.
+
 If `web_distribution_id` differs from `prod_web_distribution_id` in `infra/bootstrap/variables.tf`, update the variable and run `terraform -chdir=infra/bootstrap apply`: the prod web role names the distribution.
 
 ### 6. GitHub Environments
@@ -136,6 +138,18 @@ aws lambda list-versions-by-function --function-name $FN --query 'Versions[-3:].
 aws lambda get-alias --function-name $FN --name live --query FunctionVersion
 aws lambda update-alias --function-name $FN --name live --function-version <previous-version>
 ```
+
+## Logs
+
+Each Lambda logs to `/aws/lambda/<function-name>` for 30 days (RNF-OPE-04), as JSON lines. Every API response carries `X-Request-Id`; a ZIP export logs the same id as `correlationId`. To trace one request, run in CloudWatch → Logs Insights over the `pictures-pov-prod-*` groups:
+
+```
+fields @timestamp, @log, @message
+| filter @message like "<X-Request-Id>"
+| sort @timestamp asc
+```
+
+The first release after #90 imports the existing log groups (`imports.tf`) and sets their retention; older logs are deleted then. A plan that fails with "Cannot import non-existent remote object" means that Lambda never ran: invoke it once or remove its `import` block.
 
 ## Cost
 

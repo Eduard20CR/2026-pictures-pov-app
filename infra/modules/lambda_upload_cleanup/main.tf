@@ -50,6 +50,12 @@ resource "aws_iam_role_policy" "photos_read" {
   policy = data.aws_iam_policy_document.photos_read.json
 }
 
+# RNF-OPE-04: logs kept 30 days. Lambda created this group on its first run; the stack imports it.
+resource "aws_cloudwatch_log_group" "this" {
+  name              = "/aws/lambda/${var.name}"
+  retention_in_days = 30
+}
+
 resource "aws_lambda_function" "this" {
   function_name = var.name
   role          = aws_iam_role.this.arn
@@ -63,6 +69,11 @@ resource "aws_lambda_function" "this" {
 
   environment {
     variables = var.environment_variables
+  }
+
+  logging_config {
+    log_format = "JSON"
+    log_group  = aws_cloudwatch_log_group.this.name
   }
 
   lifecycle {
