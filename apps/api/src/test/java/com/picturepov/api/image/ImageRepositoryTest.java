@@ -172,6 +172,20 @@ class ImageRepositoryTest {
         assertThat(gallery).extracting(Image::getId).containsExactly(newest, older);
     }
 
+    @Test
+    void galleryLeavesOutAReadyPhotoWithoutAThumbnail() {
+        // Arrange: marked READY before thumbnails existed (#166 to #277)
+        UUID withThumbnail = data.photo(event, "2099-01-01T09:00:00Z", "READY");
+        UUID withoutThumbnail = data.photo(event, "2099-01-01T10:00:00Z", "READY");
+        jdbc.sql("UPDATE images SET thumb_key = NULL WHERE id = :id").param("id", withoutThumbnail).update();
+
+        // Act
+        List<Image> gallery = sut.findGallery(event, Limit.of(10));
+
+        // Assert
+        assertThat(gallery).extracting(Image::getId).containsExactly(withThumbnail);
+    }
+
     /** Same instant: the larger id comes first, as Postgres orders uuids. */
     private static List<UUID> newestFirst(UUID... sameInstant) {
         return Stream.of(sameInstant).sorted(Comparator.comparing(UUID::toString).reversed()).toList();

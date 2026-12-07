@@ -39,11 +39,15 @@ interface ImageRepository extends JpaRepository<Image, UUID> {
             """)
     List<Image> findGuestPageAfter(UUID eventId, UUID guestId, Instant createdAt, UUID id, Limit limit);
 
-    /** The gallery: the event's processed photos that are not hidden, newest first (RF-ORG-24). */
+    /**
+     * The gallery: the event's processed photos that are not hidden, newest first (RF-ORG-24).
+     * thumbKey IS NOT NULL: photos marked READY before thumbnails existed (#166 to #277) have none, and the gallery shows only thumbnails.
+     */
     @Query("""
             SELECT i FROM Image i
             WHERE i.eventId = :eventId AND i.hidden = false
               AND i.status = com.picturepov.api.image.ImageStatus.READY
+              AND i.thumbKey IS NOT NULL
             ORDER BY i.createdAt DESC, i.id DESC
             """)
     List<Image> findGallery(UUID eventId, Limit limit);
