@@ -46,7 +46,7 @@ export default function AdminEventsPage() {
                                 subtitle={`${event.eventDate} · ${event.organizerEmail ?? 'Sin organizador'}`}
                                 trailing={<Badge tone={STATUS_TONES[event.status]}>{STATUS_LABELS[event.status]}</Badge>}
                                 to={`/admin/events/${event.id}`}
-                                action={<CopyEventLinkButton publicCode={event.publicCode} variant="secondary" fullWidth={false} />}
+                                action={<CopyEventLinkButton publicCode={event.publicCode} variant="secondary" />}
                             />
                         ))}
                     </List>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import AdminEventsPage from './AdminEventsPage'
@@ -86,7 +86,8 @@ test('"Copiar enlace" copies that event\'s public guest link', async () => {
 
     // Act
     renderPage()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Copiar enlace' })[1])
+    const bodaRow = screen.getByRole('link', { name: /Boda/ }).closest('li') as HTMLElement
+    fireEvent.click(within(bodaRow).getByRole('button', { name: 'Copiar enlace' }))
 
     // Assert
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/events/b`)

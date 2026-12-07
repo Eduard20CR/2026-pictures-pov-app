@@ -13,8 +13,7 @@ import { IMAGES_PER_USER_MAX } from '../../../shared/imagesPerUser'
 import { STATUS_LABELS, STATUS_TONES } from '../labels'
 import { formatDeletedAt } from '../formatDeletedAt'
 import { formatBytes } from '../../../shared/formatBytes'
-import CopyEventLinkButton from '../../../shared/CopyEventLinkButton'
-import { eventLink } from '../../../shared/eventLink'
+import GuestLinkCard from '../../../shared/GuestLinkCard'
 import { Badge } from '../../../shared/ui/Badge'
 import { Button } from '../../../shared/ui/Button'
 import { Card, Stat } from '../../../shared/ui/Card'
@@ -63,7 +62,8 @@ export default function ManageEventPage() {
 
                         {!isDeleted && (
                             <div className="grid gap-4 lg:grid-cols-2">
-                                <GuestLink publicCode={adminEvent.publicCode} />
+                                {/* The same link organizers and moderators copy; a Deleted event has none, the guest page does not open it. */}
+                                <GuestLinkCard publicCode={adminEvent.publicCode} />
                                 <EventUsage eventId={adminEvent.id} />
                                 <ChangeStatus eventId={adminEvent.id} status={adminEvent.status === 'OPEN' ? 'OPEN' : 'CLOSED'} />
                                 <EditEvent event={adminEvent} />
@@ -93,17 +93,6 @@ function Fact({ icon, label, value }: { icon: IconName, label: string, value: st
                 <p className="font-semibold break-all">{value}</p>
                 <p className="text-sm text-muted">{label}</p>
             </div>
-        </Card>
-    )
-}
-
-// The same guest link organizers and moderators copy (RF-ADM-16); a Deleted event has none, the guest page does not open it.
-function GuestLink({ publicCode }: { publicCode: string }) {
-    return (
-        <Card className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">Enlace para invitados</h2>
-            <p className="rounded-2xl bg-stone-100 px-4 py-3 text-sm break-all">{eventLink(publicCode)}</p>
-            <CopyEventLinkButton publicCode={publicCode} />
         </Card>
     )
 }

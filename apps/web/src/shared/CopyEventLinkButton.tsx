@@ -13,7 +13,7 @@ const LABELS: Record<CopyState, string> = {
 }
 
 // Copies the public guest link of the event (RF-ORG-02, RF-MOD-05, RF-ADM-16).
-export default function CopyEventLinkButton({ publicCode, variant = 'primary', fullWidth = true }: {
+export default function CopyEventLinkButton({ publicCode, variant = 'primary', fullWidth = false }: {
     publicCode: string
     variant?: ButtonVariant
     fullWidth?: boolean
