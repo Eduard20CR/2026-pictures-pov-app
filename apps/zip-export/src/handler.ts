@@ -29,7 +29,7 @@ async function exportZip(record: SQSRecord): Promise<void> {
     const key = `zips/${exportId}.zip`;
     const size = await writeZip(bucket, key, originals);
     await markAvailable(exportId, key, originals.length, size);
-    await removeSuperseded(job.eventId, exportId);
+    await removeSuperseded(job.eventId, exportId, correlationId);
   } catch (error) {
     // Earlier receives throw only: SQS retries. The last one also records why.
     if (Number(record.attributes.ApproximateReceiveCount) >= maxReceiveCount) {
@@ -40,13 +40,13 @@ async function exportZip(record: SQSRecord): Promise<void> {
 }
 
 // Best effort: the new ZIP is already available. One not removed now is found again after the next ZIP.
-async function removeSuperseded(eventId: string, exportId: string): Promise<void> {
+async function removeSuperseded(eventId: string, exportId: string, correlationId?: string): Promise<void> {
   try {
     for (const old of await findSuperseded(eventId, exportId)) {
       await removeZip(bucket, old.s3Key);
       await markRemoved(old.id);
     }
   } catch (error) {
-    console.error(`Older ZIPs of event ${eventId} not removed`, error);
+    console.error(`Older ZIPs of event ${eventId} not removed`, { correlationId, error });
   }
 }

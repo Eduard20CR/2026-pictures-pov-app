@@ -37,17 +37,19 @@ class SqsZipExportQueueTest {
         ArgumentCaptor<SendMessageRequest> sent = ArgumentCaptor.forClass(SendMessageRequest.class);
         verify(sqsClient).sendMessage(sent.capture());
         assertThat(sent.getValue().messageBody()).isEqualTo("{\"exportId\":\"00000000-0000-0000-0000-000000000001\"}");
-        assertThat(sent.getValue().messageAttributes().get("correlationId").stringValue()).isEqualTo("req-1");
+        assertThat(sent.getValue().messageAttributes().get(SqsZipExportQueue.CORRELATION_ID_ATTRIBUTE).stringValue()).isEqualTo("req-1");
     }
 
     @Test
     void sendsWithoutCorrelationIdOutsideARequest() {
+        // Arrange: no request, so no correlation id in the MDC
+
         // Act
         sut.send(UUID.randomUUID());
 
         // Assert
         ArgumentCaptor<SendMessageRequest> sent = ArgumentCaptor.forClass(SendMessageRequest.class);
         verify(sqsClient).sendMessage(sent.capture());
-        assertThat(sent.getValue().messageAttributes()).doesNotContainKey("correlationId");
+        assertThat(sent.getValue().messageAttributes()).doesNotContainKey(SqsZipExportQueue.CORRELATION_ID_ATTRIBUTE);
     }
 }

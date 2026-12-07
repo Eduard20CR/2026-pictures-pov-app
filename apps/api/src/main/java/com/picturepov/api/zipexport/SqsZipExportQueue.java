@@ -18,6 +18,8 @@ import java.util.UUID;
 @Component
 class SqsZipExportQueue implements ZipExportQueue {
 
+    static final String CORRELATION_ID_ATTRIBUTE = "correlationId";
+
     private final SqsClient sqsClient;
     private final String queueUrl;
 
@@ -36,7 +38,7 @@ class SqsZipExportQueue implements ZipExportQueue {
                 .messageBody("{\"exportId\":\"" + exportId + "\"}");
         String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
         if (correlationId != null) {
-            message.messageAttributes(Map.of("correlationId", MessageAttributeValue.builder()
+            message.messageAttributes(Map.of(CORRELATION_ID_ATTRIBUTE, MessageAttributeValue.builder()
                     .dataType("String")
                     .stringValue(correlationId)
                     .build()));
