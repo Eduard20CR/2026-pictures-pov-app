@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-
-export type WallPhoto = { id: string; thumbnailUrl: string }
+import type { GalleryStyleProps, WallPhoto } from './types'
 
 // Tiles on screen: 3 × 6 upright, 6 × 3 on a landscape screen (TV, laptop).
 const TILES = 18
@@ -44,8 +43,8 @@ function swapped(wall: Wall): Wall {
     return { ...wall, tiles, waiting: [...wall.waiting.slice(1), wall.tiles[index]], turn: wall.turn + 1 }
 }
 
-/** The gallery's base animation: a full-screen mosaic whose tiles fade, one by one, to the photos not shown yet. */
-export function PhotoWall({ photos, label }: { photos: WallPhoto[]; label: string }) {
+/** Mosaico: a full-screen mosaic whose tiles fade, one by one, to the photos not shown yet. */
+export function PhotoWall({ photos, label }: GalleryStyleProps) {
     const [wall, setWall] = useState(() => firstWall(photos))
     // New photos from a refresh: adjust during render, as React advises for state that follows a prop.
     if (wall.photos !== photos) {

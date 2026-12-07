@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import GalleryPage from './GalleryPage'
@@ -39,11 +39,26 @@ function renderPage() {
 }
 
 function shownPhotos() {
-    return within(screen.getByRole('list', { name: 'Galería' })).queryAllByRole('img').map((img) => img.getAttribute('src'))
+    return within(screen.getByLabelText('Galería')).queryAllByRole('img').map((img) => img.getAttribute('src'))
+}
+
+const STYLES = ['Mosaico', 'Carrusel', 'Polaroids', 'Presentación', 'Flotante']
+
+function chooseStyle(name: string) {
+    fireEvent.click(screen.getByRole('button', { name: 'Estilo' }))
+    fireEvent.click(screen.getByRole('button', { name }))
+}
+
+function currentStyle() {
+    fireEvent.click(screen.getByRole('button', { name: 'Estilo' }))
+    const current = STYLES.filter((name) => screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    return current
 }
 
 beforeEach(() => {
     vi.resetAllMocks()
+    localStorage.clear()
     vi.useFakeTimers()
     givenEvent(myEvent)
 })
@@ -116,4 +131,35 @@ test('an event I cannot access shows not found', () => {
     renderPage()
 
     expect(screen.getByText('Evento no encontrado')).toBeTruthy()
+})
+
+test('the gallery starts with the mosaic style', () => {
+    givenGallery(photos('a'))
+
+    renderPage()
+
+    expect(currentStyle()).toEqual(['Mosaico'])
+})
+
+test('the chosen style is remembered for this event when the gallery opens again', () => {
+    givenGallery(photos('a'))
+    renderPage()
+
+    chooseStyle('Polaroids')
+    cleanup()
+    renderPage()
+
+    expect(currentStyle()).toEqual(['Polaroids'])
+})
+
+test.each(STYLES)('the %s style shows the gallery photos and nothing else', (style) => {
+    givenGallery(photos('a', 'b'))
+    renderPage()
+
+    chooseStyle(style)
+
+    // The slideshow shows one at a time; the others show both.
+    const shown = shownPhotos()
+    expect(shown.length).toBeGreaterThan(0)
+    expect(['https://s3.example/thumbs/a.webp?sig', 'https://s3.example/thumbs/b.webp?sig']).toEqual(expect.arrayContaining(shown))
 })

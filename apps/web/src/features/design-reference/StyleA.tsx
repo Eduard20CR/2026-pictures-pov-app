@@ -1,7 +1,7 @@
 // DESIGN REFERENCE (#375): style A "Crema cálida", one copy of every screen as the app shows it today.
 // Built only from shared/ui with fake data, so it cannot drift from the components. A real screen
 // that changes its layout updates its copy here in the same change.
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { LandingHero } from '../general/components/LandingHero'
 import { EVENT_COLORS } from '../../shared/eventColors'
@@ -21,7 +21,8 @@ import { HeroCard, HeroStat } from '../../shared/ui/HeroCard'
 import { Icon, IconBadge, type IconName } from '../../shared/ui/Icon'
 import { IconButton } from '../../shared/ui/IconButton'
 import { NavItem } from '../../shared/ui/NavItem'
-import { PhotoWall } from '../../shared/ui/PhotoWall'
+import { GalleryScreen } from '../../shared/ui/gallery/GalleryScreen'
+import type { GalleryStyle } from '../../shared/ui/gallery/styles'
 import { PageLayout } from '../../shared/ui/PageLayout'
 import { StatusScreen } from '../../shared/ui/StatusScreen'
 import { Tabs } from '../../shared/ui/Tabs'
@@ -278,24 +279,10 @@ function PhotoGrid({ count = PHOTOS.length }: { count?: number }) {
     )
 }
 
-/** features/my-events/pages/GalleryPage: full screen, outside the app layout; the wall, or the event name and an empty message. */
+/** features/my-events/pages/GalleryPage: full screen, outside the app layout; the Estilo button switches between the five styles. */
 function Gallery({ empty }: { empty: boolean }) {
-    return (
-        <main className="relative flex h-dvh flex-col bg-stone-950 text-white">
-            <h1 className={empty ? 'px-4 pt-16 text-center text-3xl font-extrabold' : 'sr-only'}>{EVENT.name}</h1>
-            {empty ? (
-                <div className="mx-auto w-full max-w-sm px-4 pt-6">
-                    <EmptyState icon="image" title="Aún no hay fotos" text="Las fotos que suban los invitados aparecerán aquí." />
-                </div>
-            ) : (
-                <PhotoWall photos={WALL_PHOTOS} label="Galería" />
-            )}
-            <div className="absolute top-3 right-3 flex gap-2 opacity-40 transition-opacity hover:opacity-100 focus-within:opacity-100">
-                <IconButton icon="expand" aria-label="Pantalla completa" />
-                <IconButton icon="close" aria-label="Salir de la galería" />
-            </div>
-        </main>
-    )
+    const [style, setStyle] = useState<GalleryStyle>('mosaic')
+    return <GalleryScreen title={EVENT.name} photos={empty ? [] : WALL_PHOTOS} style={style} onStyleChange={setStyle} onExit={() => {}} />
 }
 
 const REVIEW_TABS = [{ value: 'all', label: 'Todas' }, { value: 'guests', label: 'Por invitado' }] as const
