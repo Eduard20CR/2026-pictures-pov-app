@@ -69,7 +69,7 @@ export const PHOTOS = GRADIENTS.map((gradient, i) => ({ id: i, gradient, hidden:
 
 export type Screen =
     | 'home' | 'guest' | 'dialog' | 'closed'
-    | 'events' | 'event' | 'photos' | 'guests' | 'moderators' | 'share' | 'settings'
+    | 'events' | 'event' | 'photos' | 'guests' | 'moderators' | 'share' | 'qr' | 'settings'
     | 'admin' | 'users' | 'notfound'
 
 export const SCREENS: { key: Screen; name: string }[] = [
@@ -83,6 +83,7 @@ export const SCREENS: { key: Screen; name: string }[] = [
     { key: 'guests', name: 'Por invitado' },
     { key: 'moderators', name: 'Moderadores' },
     { key: 'share', name: 'QR' },
+    { key: 'qr', name: 'Mostrar QR' },
     { key: 'settings', name: 'Ajustes' },
     { key: 'admin', name: 'Admin' },
     { key: 'users', name: 'Usuarios' },

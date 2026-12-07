@@ -29,14 +29,15 @@ export default function EventQrCard({ publicCode, eventName }: { publicCode: str
     )
 }
 
-// Square as large as the screen allows, below the dialog header, so a 360 px phone or a laptop shows it whole.
-function EventQrImage({ link }: { link: string }) {
+// Fills FullScreenDialog's square card, so a 360 px phone or a laptop shows it whole.
+export function EventQrImage({ link }: { link: string }) {
     const { path, size, quietZone } = eventQrSvgPath(link)
     const side = size + quietZone * 2
 
     return (
         <svg role="img" aria-label={`Código QR de ${link}`} viewBox={`${-quietZone} ${-quietZone} ${side} ${side}`}
-             shapeRendering="crispEdges" className="aspect-square w-[min(calc(100vw-4rem),calc(100dvh-8rem))]">
+             shapeRendering="crispEdges" className="size-full">
+            {/* Black on white, never the accent: scanners need the contrast. */}
             <path d={path} fill="#000" />
         </svg>
     )

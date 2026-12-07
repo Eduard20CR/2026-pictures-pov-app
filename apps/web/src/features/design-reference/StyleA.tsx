@@ -5,12 +5,14 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { LandingHero } from '../general/components/LandingHero'
 import { EVENT_COLORS } from '../../shared/eventColors'
+import { EventQrImage } from '../../shared/EventQrCard'
 import { AccentScope } from '../../shared/ui/AccentScope'
 import { Badge, type BadgeTone } from '../../shared/ui/Badge'
 import { Button } from '../../shared/ui/Button'
 import { buttonClasses } from '../../shared/ui/buttonClasses'
 import { Card, List, ListItem, Stat } from '../../shared/ui/Card'
 import { Dialog } from '../../shared/ui/Dialog'
+import { FullScreenDialog } from '../../shared/ui/FullScreenDialog'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ErrorText } from '../../shared/ui/ErrorText'
 import { ColorPicker } from '../../shared/ui/ColorPicker'
@@ -335,8 +337,8 @@ function Moderators() {
     )
 }
 
-/** features/my-events/pages/EventSharePage (shared/EventQrCard, also on the admin event page). */
-function Share() {
+/** features/my-events/pages/EventSharePage (shared/EventQrCard, also on the admin event page); `qr` adds the QR shown large. */
+function Share({ qr }: { qr: boolean }) {
     return (
         <EventSection title="QR y enlace">
             <Card className="flex flex-col gap-3">
@@ -351,6 +353,11 @@ function Share() {
                 <Button variant="secondary" fullWidth><Icon name="download" />Descargar QR (PNG)</Button>
                 <Button variant="secondary" fullWidth><Icon name="download" />Descargar QR (PDF)</Button>
             </Card>
+            {qr && (
+                <FullScreenDialog title={EVENT.name} onClose={() => {}}>
+                    <EventQrImage link={EVENT.link} />
+                </FullScreenDialog>
+            )}
         </EventSection>
     )
 }
@@ -433,7 +440,8 @@ const SCREENS: Record<Screen, { nav: Nav; guest?: boolean; render: () => ReactNo
     photos: { nav: 'events', render: () => <Review view="all" /> },
     guests: { nav: 'events', render: () => <Review view="guests" /> },
     moderators: { nav: 'events', render: () => <Moderators /> },
-    share: { nav: 'events', render: () => <Share /> },
+    share: { nav: 'events', render: () => <Share qr={false} /> },
+    qr: { nav: 'events', render: () => <Share qr /> },
     settings: { nav: 'events', render: () => <Settings /> },
     admin: { nav: 'admin', render: () => <AdminEvents /> },
     users: { nav: 'admin', render: () => <AdminUsers /> },
