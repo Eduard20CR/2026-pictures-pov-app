@@ -34,7 +34,7 @@ vi.mock('../hooks/useRequestZipExport')
 
 const fetchNextPage = vi.fn()
 
-const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null }
+const myEvent: MyEvent = { id: '1', publicCode: 'a', name: 'Boda Ana y Luis', eventDate: '2026-12-12', status: 'OPEN', role: 'MODERATOR', imagesPerUser: 10, expectedGuests: null, color: '#E11D48' }
 
 function photo(id: string, overrides: Partial<ReviewImage> = {}): ReviewImage {
     return { id, thumbnailUrl: `https://s3.example/thumbs/${id}.webp?sig`, hidden: false, createdAt: '2026-12-12T18:00:00Z', guestName: null, ...overrides }

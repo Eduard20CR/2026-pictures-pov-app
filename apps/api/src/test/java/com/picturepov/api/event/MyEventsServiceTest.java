@@ -50,7 +50,7 @@ class MyEventsServiceTest {
 
         // Assert
         assertThat(response).isEqualTo(new MyEventResponse(
-                event.getId(), PUBLIC_CODE, "Boda Ana y Luis", LocalDate.of(2099, 12, 12), EventStatus.OPEN, role, 25, 120));
+                event.getId(), PUBLIC_CODE, "Boda Ana y Luis", LocalDate.of(2099, 12, 12), EventStatus.OPEN, role, 25, 120, "#E11D48"));
     }
 
     @Test
@@ -90,35 +90,53 @@ class MyEventsServiceTest {
         when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
 
         // Act
-        MyEventResponse response = sut.renameEvent(event.getId(), userId, "  Boda de Ana  ");
+        MyEventResponse response = sut.editEvent(event.getId(), userId, "  Boda de Ana  ", null);
 
         // Assert
         assertThat(response.name()).isEqualTo("Boda de Ana");
         assertThat(event.getName()).isEqualTo("Boda de Ana");
+        assertThat(event.getColor()).isEqualTo("#E11D48");
     }
 
     @Test
-    void moderatorCannotRenameTheEvent() {
+    void organizerChangesTheColorInUpperCaseAndKeepsTheName() {
+        // Arrange
+        Event event = EventFixtures.openEvent(10);
+        when(eventRepository.findAcceptedInvitationRole(event.getId(), userId)).thenReturn(Optional.of(InvitationRole.OWNER));
+        when(eventRepository.findById(event.getId())).thenReturn(Optional.of(event));
+
+        // Act
+        MyEventResponse response = sut.editEvent(event.getId(), userId, null, "#0f766e");
+
+        // Assert
+        assertThat(response.color()).isEqualTo("#0F766E");
+        assertThat(event.getColor()).isEqualTo("#0F766E");
+        assertThat(event.getName()).isEqualTo("Boda Ana y Luis");
+    }
+
+    @Test
+    void moderatorCannotEditTheEvent() {
         // Arrange
         Event event = EventFixtures.openEvent(10);
         when(eventRepository.findAcceptedInvitationRole(event.getId(), userId)).thenReturn(Optional.of(InvitationRole.MODERATOR));
 
         // Act
-        Throwable thrown = catchThrowable(() -> sut.renameEvent(event.getId(), userId, "Boda de Ana"));
+        Throwable thrown = catchThrowable(() -> sut.editEvent(event.getId(), userId, "Boda de Ana", "#0F766E"));
 
         // Assert
         assertThat(thrown).isInstanceOf(AccessDeniedException.class);
         assertThat(event.getName()).isEqualTo("Boda Ana y Luis");
+        assertThat(event.getColor()).isEqualTo("#E11D48");
     }
 
     @Test
-    void userWithoutAnAcceptedInvitationCannotRenameTheEvent() {
+    void userWithoutAnAcceptedInvitationCannotEditTheEvent() {
         // Arrange
         UUID eventId = UUID.randomUUID();
         when(eventRepository.findAcceptedInvitationRole(eventId, userId)).thenReturn(Optional.empty());
 
         // Act
-        Throwable thrown = catchThrowable(() -> sut.renameEvent(eventId, userId, "Boda de Ana"));
+        Throwable thrown = catchThrowable(() -> sut.editEvent(eventId, userId, "Boda de Ana", null));
 
         // Assert
         assertThat(thrown).isInstanceOf(NotFoundException.class)

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.SQLRestriction;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.UUID;
 
 @Entity
@@ -47,7 +48,6 @@ public class Event {
     public static final int NAME_MAX_LENGTH = 100;
     public static final int IMAGES_PER_USER_MAX = 100;
 
-    private static final String DEFAULT_COLOR = "#000000";
     private static final int DEFAULT_IMAGES_PER_USER = 10;
 
     static Event createOpen(String name, LocalDate eventDate, String publicCode) {
@@ -56,7 +56,7 @@ public class Event {
         event.rename(name);
         event.eventDate = eventDate;
         event.publicCode = publicCode;
-        event.color = DEFAULT_COLOR;
+        event.color = EventColor.DEFAULT;
         event.imagesPerUser = DEFAULT_IMAGES_PER_USER;
         event.status = EventStatus.OPEN;
         event.createdAt = Instant.now();
@@ -65,6 +65,11 @@ public class Event {
 
     void rename(String name) {
         this.name = name.trim();
+    }
+
+    /** RF-ORG-08. The request checks the color is readable with white text. */
+    void changeColor(String color) {
+        this.color = color.toUpperCase(Locale.ROOT);
     }
 
     /** RF-ADM-03. A lower limit keeps the photos already uploaded; the device just has none left (RN-01, RN-03). */

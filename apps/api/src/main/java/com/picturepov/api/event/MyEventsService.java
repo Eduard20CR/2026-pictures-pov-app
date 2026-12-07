@@ -33,12 +33,17 @@ class MyEventsService {
         return MyEventResponse.from(findEvent(eventId), role);
     }
 
-    /** RF-ORG-06; the organizer's only (RN-05). */
+    /** RF-ORG-06, RF-ORG-08; the organizer's only (RN-05). A null field stays as it is. */
     @Transactional
-    MyEventResponse renameEvent(UUID eventId, UUID userId, String name) {
+    MyEventResponse editEvent(UUID eventId, UUID userId, String name, String color) {
         eventAccess.requireOrganizer(eventId, userId);
         Event event = findEvent(eventId);
-        event.rename(name);
+        if (name != null) {
+            event.rename(name);
+        }
+        if (color != null) {
+            event.changeColor(color);
+        }
         return MyEventResponse.from(event, InvitationRole.OWNER);
     }
 

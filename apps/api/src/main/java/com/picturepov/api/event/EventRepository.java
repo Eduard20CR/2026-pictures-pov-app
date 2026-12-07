@@ -86,7 +86,7 @@ interface EventRepository extends JpaRepository<Event, UUID> {
     /** Same rule as {@link #findAcceptedInvitationRole}, for every event of the user. */
     @Query("""
         SELECT new com.picturepov.api.event.MyEventResponse(
-            e.id, e.publicCode, e.name, e.eventDate, e.status, i.role, e.imagesPerUser, e.expectedGuests)
+            e.id, e.publicCode, e.name, e.eventDate, e.status, i.role, e.imagesPerUser, e.expectedGuests, e.color)
         FROM Invitation i
         JOIN Event e ON e.id = i.eventId
         WHERE i.userId = :userId

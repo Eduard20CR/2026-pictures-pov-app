@@ -37,7 +37,7 @@ class MyEventsControllerTest {
 
     UUID userId = UUID.randomUUID();
     MyEventResponse event = new MyEventResponse(UUID.randomUUID(), "bodaAnaYLuis0000000000", "Boda Ana y Luis",
-            LocalDate.of(2099, 12, 12), EventStatus.OPEN, InvitationRole.OWNER, 10, null);
+            LocalDate.of(2099, 12, 12), EventStatus.OPEN, InvitationRole.OWNER, 10, null, "#E11D48");
 
     @Test
     void listingAnswers200WithTheSignedInUsersEvents() throws Exception {
@@ -67,7 +67,8 @@ class MyEventsControllerTest {
         result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Boda Ana y Luis"))
                 .andExpect(jsonPath("$.status").value("OPEN"))
-                .andExpect(jsonPath("$.role").value("OWNER"));
+                .andExpect(jsonPath("$.role").value("OWNER"))
+                .andExpect(jsonPath("$.color").value("#E11D48"));
     }
 
     @Test
@@ -88,7 +89,7 @@ class MyEventsControllerTest {
     @Test
     void renamingAnEventAnswers200WithIt() throws Exception {
         // Arrange
-        when(myEventsService.renameEvent(event.id(), userId, "Boda Ana y Luis")).thenReturn(event);
+        when(myEventsService.editEvent(event.id(), userId, "Boda Ana y Luis", null)).thenReturn(event);
 
         // Act
         ResultActions result = rename(event.id(), "Boda Ana y Luis");
@@ -115,9 +116,63 @@ class MyEventsControllerTest {
     }
 
     @Test
+    void changingTheColorAnswers200WithIt() throws Exception {
+        // Arrange
+        when(myEventsService.editEvent(event.id(), userId, null, "#E11D48")).thenReturn(event);
+
+        // Act
+        ResultActions result = edit(event.id(), "{\"color\": \"#E11D48\"}");
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.color").value("#E11D48"));
+    }
+
+    @Test
+    void anyReadableColorAnswers200() throws Exception {
+        // Arrange
+        when(myEventsService.editEvent(event.id(), userId, null, "#1e3a8a")).thenReturn(event);
+
+        // Act
+        ResultActions result = edit(event.id(), "{\"color\": \"#1e3a8a\"}");
+
+        // Assert
+        result.andExpect(status().isOk());
+    }
+
+    @Test
+    void colorUnreadableWithWhiteTextOrMalformedAnswers400AndChangesNothing() throws Exception {
+        // Act
+        ResultActions yellow = edit(event.id(), "{\"color\": \"#FFFF00\"}");
+        ResultActions named = edit(event.id(), "{\"color\": \"red\"}");
+        ResultActions shortHex = edit(event.id(), "{\"color\": \"#123\"}");
+
+        // Assert
+        yellow.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors[0].field").value("color"));
+        named.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("color"));
+        shortHex.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("color"));
+        verifyNoInteractions(myEventsService);
+    }
+
+    @Test
+    void emptyEditAnswers400() throws Exception {
+        // Act
+        ResultActions result = edit(event.id(), "{}");
+
+        // Assert
+        result.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        verifyNoInteractions(myEventsService);
+    }
+
+    @Test
     void moderatorRenamingAnswers403() throws Exception {
         // Arrange
-        when(myEventsService.renameEvent(event.id(), userId, "Boda de Ana"))
+        when(myEventsService.editEvent(event.id(), userId, "Boda de Ana", null))
                 .thenThrow(new AccessDeniedException("Organizer only"));
 
         // Act
@@ -145,10 +200,14 @@ class MyEventsControllerTest {
     }
 
     private ResultActions rename(UUID eventId, String name) throws Exception {
+        return edit(eventId, "{\"name\": \"" + name + "\"}");
+    }
+
+    private ResultActions edit(UUID eventId, String body) throws Exception {
         return mockMvc.perform(patch("/me/events/{id}", eventId)
                 .with(signedIn())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\": \"" + name + "\"}"));
+                .content(body));
     }
 
     private RequestPostProcessor signedIn() {

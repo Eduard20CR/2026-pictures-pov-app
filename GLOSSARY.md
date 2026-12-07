@@ -55,7 +55,7 @@ _Avoid_: Archived
 Number of attendees the administrator expects at an event. Informative only: it limits nothing.
 
 **Event color**:
-Main color the organizer picks for an event from a fixed palette. It decorates only the guest page; the rest of the app keeps its own color.
+Main color the organizer picks for an event: one of a few suggested colors or any other, as long as white text stays readable on it. It decorates only the guest page; the rest of the app keeps its own color.
 _Avoid_: Theme, brand color, accent
 
 ### Photos

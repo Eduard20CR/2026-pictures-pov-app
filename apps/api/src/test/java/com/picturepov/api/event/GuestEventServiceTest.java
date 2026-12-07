@@ -33,7 +33,7 @@ class GuestEventServiceTest {
 
         // Assert
         assertThat(response).isEqualTo(new GuestEventResponse(
-                PUBLIC_CODE, "Boda Ana y Luis", "#000000", LocalDate.of(2099, 12, 12), 10));
+                PUBLIC_CODE, "Boda Ana y Luis", "#E11D48", LocalDate.of(2099, 12, 12), 10));
     }
 
     @Test
