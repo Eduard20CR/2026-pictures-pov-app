@@ -113,6 +113,12 @@ resource "aws_iam_role_policy" "cognito_list_admins" {
   policy = data.aws_iam_policy_document.cognito_list_admins.json
 }
 
+# RNF-OPE-04: logs kept 30 days. Lambda created this group on its first run; the stack imports it.
+resource "aws_cloudwatch_log_group" "this" {
+  name              = "/aws/lambda/${var.name}"
+  retention_in_days = 30
+}
+
 resource "aws_lambda_function" "this" {
   function_name = var.name
   role          = aws_iam_role.this.arn
@@ -136,6 +142,12 @@ resource "aws_lambda_function" "this" {
       AWS_LWA_READINESS_CHECK_PATH = "/api/actuator/health/liveness"
       JAVA_TOOL_OPTIONS            = "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
     }, var.environment_variables)
+  }
+
+  # Spring Boot already writes JSON lines (logging.structured.format.console).
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.this.name
   }
 
   lifecycle {

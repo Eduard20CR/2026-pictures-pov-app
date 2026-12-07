@@ -20,10 +20,11 @@ vi.mock("../src/zip", () => ({ writeZip, removeZip }));
 
 const { handler } = await import("../src/handler");
 
-const message = (exportId: string, receiveCount = 1) => ({
+const message = (exportId: string, receiveCount = 1, correlationId?: string) => ({
   Records: [{
     body: JSON.stringify({ exportId }),
     attributes: { ApproximateReceiveCount: String(receiveCount) },
+    messageAttributes: correlationId ? { correlationId: { stringValue: correlationId, dataType: "String" } } : {},
   }],
 }) as unknown as SQSEvent;
 
@@ -48,6 +49,14 @@ describe("handler", () => {
     expect(findOriginals).toHaveBeenCalledWith("event-1");
     expect(writeZip).toHaveBeenCalledWith("photos", "zips/exp-1.zip", originals);
     expect(markAvailable).toHaveBeenCalledWith("exp-1", "zips/exp-1.zip", 2, 1234);
+  });
+
+  it("logs the export with the API request's correlation id, so the request can be traced", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+
+    await handler(message("exp-1", 1, "req-1"));
+
+    expect(info).toHaveBeenCalledWith("ZIP export started", { exportId: "exp-1", correlationId: "req-1" });
   });
 
   it("removes the event's older ZIPs once the new one is available", async () => {
