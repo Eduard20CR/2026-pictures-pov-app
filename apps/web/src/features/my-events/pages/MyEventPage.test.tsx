@@ -59,7 +59,7 @@ test('shows the photo limit per device and the expected guests the administrator
 })
 
 test('says when the expected guests are not set', () => {
-    givenEvent({ ...myEvent, expectedGuests: null, color: '#E11D48' })
+    givenEvent({ ...myEvent, expectedGuests: null })
 
     renderPage()
 

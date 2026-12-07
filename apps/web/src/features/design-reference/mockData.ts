@@ -1,7 +1,7 @@
 // DESIGN REFERENCE (#375): fake data for the reference screens.
 import { EVENT_COLORS } from '../../shared/eventColors'
 
-/** Guest page accents: the event color palette (RF-ORG-08). */
+/** The event colors the reference switches between (RF-ORG-08). */
 export const ACCENTS = EVENT_COLORS.map((color) => color.value)
 
 export const EVENT = {

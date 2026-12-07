@@ -13,6 +13,10 @@ export const EVENT_COLORS: readonly { value: EventColor; name: string }[] = [
     { value: '#BE185D', name: 'Fucsia' },
 ]
 
+export function isEventColor(value: string): value is EventColor {
+    return EVENT_COLORS.some((color) => color.value === value)
+}
+
 /** WCAG 2.1 contrast ratio between a #RRGGBB color and white, the text on accent surfaces. */
 export function contrastWithWhite(hex: string): number {
     const [r, g, b] = [1, 3, 5].map((start) => {

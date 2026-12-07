@@ -1952,7 +1952,7 @@ components:
           example: Boda Ana y Luis
           maxLength: 100
           minLength: 0
-          pattern: (?s).*\S.*
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
         color:
           type: string
           description: "New event color, from the palette"

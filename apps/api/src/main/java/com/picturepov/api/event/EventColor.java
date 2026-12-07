@@ -13,9 +13,6 @@ final class EventColor {
     static final String BLUE = "#2563EB";
     static final String PINK = "#BE185D";
 
-    /** For OpenAPI: the palette as an enum. */
-    static final String[] PALETTE = {ROSE, VIOLET, TEAL, ORANGE, BLUE, PINK};
-
     /** For bean validation: matches only a palette color. */
     static final String PATTERN = ROSE + "|" + VIOLET + "|" + TEAL + "|" + ORANGE + "|" + BLUE + "|" + PINK;
 

@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { EVENT_COLORS, type EventColor } from '../../../shared/eventColors'
+import { EVENT_COLORS, isEventColor } from '../../../shared/eventColors'
 import { useEditEvent } from '../hooks/useEditEvent'
 import { Button } from '../../../shared/ui/Button'
 import { Card } from '../../../shared/ui/Card'
@@ -14,8 +14,9 @@ export default function EventColorForm({ eventId, color }: { eventId: string; co
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
+        if (!isEventColor(selected)) return
         setSaved(false)
-        editing.mutate({ color: selected as EventColor }, { onSuccess: () => setSaved(true) })
+        editing.mutate({ color: selected }, { onSuccess: () => setSaved(true) })
     }
 
     return (
@@ -25,7 +26,7 @@ export default function EventColorForm({ eventId, color }: { eventId: string; co
                              onSelect={(value) => { setSelected(value); setSaved(false) }} />
                 <p className="text-sm text-muted">Se usa en la página de los invitados.</p>
                 {editing.isError && <ErrorText>No se pudo guardar el color. Intenta de nuevo.</ErrorText>}
-                <Button type="submit" disabled={editing.isPending || !EVENT_COLORS.some((c) => c.value === selected)} fullWidth>
+                <Button type="submit" disabled={editing.isPending || !isEventColor(selected)} fullWidth>
                     {editing.isPending ? 'Guardando...' : 'Guardar color'}
                 </Button>
                 {saved && <p role="status" className="text-sm">Color guardado.</p>}
